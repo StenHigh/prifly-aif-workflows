@@ -5,6 +5,8 @@
 Для проверки нужен released **Pri-Fly 0.13.90+**, Project profile `/3`–`/5` и точный проверенный source checkout.
 Core #22 закрыт. [Пакетная приёмка](acceptance.md) и полный CI завершены на выпущенном0.13.90.
 
+Для кандидата Classic 3.2.0 используйте [запись пилота эпиков](../classic-epic/release-guide.md).
+
 ## Новое поведение
 
 Пакет объявляет `task_description_limit` в `compile-parameters.yaml`.

@@ -10,6 +10,7 @@ workflows:
       Owned task schema and scoped composition points. Requires Pri-Fly 0.13.90+ and
       explicit composition-contracts1.2.0 installation. Project task consumers use
       schema_task; incompatible old consumers require explicit migration.
+      Optional Classic epic launch requires Pri-Fly 0.13.96 and a project-owned overlay.
     category: software-delivery
     repository: https://github.com/StenHigh/prifly-aif-workflows.git
     path: aif-classic

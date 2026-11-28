@@ -1,5 +1,13 @@
 # AI Factory classic workflow
 
+## Epic pilot in the 3.2.0 candidate
+
+The optional `epic-classic` launch uses Pri-Fly 0.13.96 and Codex App.
+It asks the operator after every exhausted series of three review rounds.
+Each approval allows one more series in the original Run, up to eight series.
+The ordinary `aif-classic` launch keeps its project review settings.
+[Project setup and GitLab pilot](../examples/classic-epic/README.md).
+
 ## Project task limit: 3.0.0 candidate
 
 Requires **Pri-Fly >=0.13.90** and Project profile `/3`, `/4` or `/5`.

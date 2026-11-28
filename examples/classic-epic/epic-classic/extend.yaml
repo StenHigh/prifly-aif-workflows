@@ -1,0 +1,7 @@
+authoring: prifly-extension/5
+settings:
+  review-batch: {epic_review_enabled: true}
+resources:
+  heavy:
+    limit: 1
+    stages: [implement]

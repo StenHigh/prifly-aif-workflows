@@ -1,0 +1,23 @@
+schema_version: prifly-project-profile/5
+title: Classic epic pilot
+hosts: {codex-app: .agents/skills}
+packages:
+  aif-classic: {source: .prifly/workflows/aif-classic}
+  epic-classic: {source: .prifly/workflows/epic-classic}
+  epic-coordinator: {source: .prifly/workflows/epic-coordinator}
+launches:
+  aif-classic:
+    kind: workflow
+    title: Classic
+    description: Run Classic on a single task.
+    workflow: .prifly/workflows/aif-classic/workflow.yaml
+  epic-classic:
+    kind: workflow
+    title: Classic epic task
+    description: Run a task with chat decisions between epic review series.
+    workflow: .prifly/workflows/epic-classic/workflow.yaml
+  epic-coordinator:
+    kind: workflow
+    title: Epic coordinator
+    description: Wait for the approved epic graph to complete.
+    workflow: .prifly/workflows/epic-coordinator/workflow.yaml

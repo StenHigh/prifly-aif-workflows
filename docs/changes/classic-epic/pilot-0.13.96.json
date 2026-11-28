@@ -1,0 +1,243 @@
+{
+  "outcome": "passed",
+  "core_binary_sha256": "c1ca18b5c712e4503fa1bede2213aec8543be316d5499a0da28981a2ca57a95e",
+  "live_pilot": {
+    "core": "0.13.96",
+    "classic_package": "3.1.0",
+    "epic_workflow": "1.0.0",
+    "codex": "0.167.1",
+    "host": "epic-host/1",
+    "adapter_source": "8d60adaa64bece27c5286e089f58aee903eeb665",
+    "gitlab_project": 89602982,
+    "task_chats": {
+      "B": "01a22402-651b-7993-80aa-0adadbc05f12",
+      "C": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+      "D": "01a22405-bc39-7223-9e80-b06732802f56"
+    },
+    "turns": [
+      {
+        "task": "B",
+        "chat": "01a22402-651b-7993-80aa-0adadbc05f12",
+        "turn": "01a22402-65fa-7d21-98d6-cc8ff56afc4a",
+        "chat_opened": true
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22402-7d37-7410-9d1a-82022586e99e",
+        "chat_opened": true
+      },
+      {
+        "task": "B",
+        "chat": "01a22402-651b-7993-80aa-0adadbc05f12",
+        "turn": "01a22402-f291-7901-bd44-2f7ba9a64190",
+        "sha": "7788243358eed0447a4550a772e902ef35116316",
+        "review": "PASS",
+        "round": 1
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22403-9f5a-7711-8072-824ab7342406",
+        "sha": "906aa7e8c7ac0ac6c337741a0fcd80bb64cadfe2",
+        "review": "BLOCK",
+        "round": 1
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22403-c208-7060-89a4-fa3bb9777f7b",
+        "sha": "315a22df10a7d5cd8f7282851d37452e2c1e5512",
+        "review": "BLOCK",
+        "round": 2
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22403-eaf9-7020-ab75-c0226f759e6e",
+        "sha": "f48421a707c58ae0465e29dee85cc575f92dc965",
+        "review": "BLOCK",
+        "round": 3
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22404-204c-7440-98b7-389ea88a9b28",
+        "operator_answer": "yes",
+        "request": "sha256:1f06271a32abf87aaed5e5a602d5308ab97b3771e19ce8c6eeeed89e8e0fa295"
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22404-6d9f-7410-8b25-e37f5dbb1a7e",
+        "sha": "ce2728d28e18c5ebc57d395754cb9e2d3ef3e944",
+        "review": "BLOCK",
+        "round": 4
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22404-903c-72c3-b7fc-fe96af90e60e",
+        "sha": "ff74ab06b69ea8b6c0eeed7aaab2352e7cf53eb2",
+        "review": "BLOCK",
+        "round": 5
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22404-b54b-7643-96a9-b823cc6f5e3f",
+        "sha": "c41eadc5c1a9dc281713382bba835e6e9ab9a3f4",
+        "review": "BLOCK",
+        "round": 6
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22404-fbe5-7fe2-936f-43f0463d764f",
+        "operator_answer": "yes",
+        "request": "sha256:395d9deb140e10f70ceba316ee0827205dca7d19b47bc3e19d38f575dd0c2eb3"
+      },
+      {
+        "task": "C",
+        "chat": "01a22402-7c3f-73c3-8d45-3ddd524e8f1b",
+        "turn": "01a22405-2a0c-7ab2-b5ce-95641704e15f",
+        "sha": "56345cbc777eac0e81a660f45780f1e6a7317f26",
+        "review": "PASS",
+        "round": 7
+      },
+      {
+        "task": "D",
+        "chat": "01a22405-bc39-7223-9e80-b06732802f56",
+        "turn": "01a22405-bd8c-7e00-a7c6-35c16507c4e8",
+        "chat_opened": true
+      }
+    ],
+    "coordinator": "run:e34535e5fea9f2c0633be79a25d920370ebc00392c7bfaeac8d38e03e047757f",
+    "task_runs": {
+      "B": "run:b12c561af4c4577b813851b8ebcba648b187d1e147e45f2a87d944593b115cc4",
+      "C": "run:6ee4a7b351a49bdf84d24cc23c9d4f7fef80a54cd9d7ca8f2119f95e7dcca1c7",
+      "D": "run:0665f6fec7c6c554c57a84305d3a07588173739a3382ad38d914fa5bd9134a3b"
+    },
+    "same_run_after_resource_wait": true,
+    "B": {
+      "run_id": "run:b12c561af4c4577b813851b8ebcba648b187d1e147e45f2a87d944593b115cc4",
+      "outcome": "succeeded",
+      "rounds": 1,
+      "requests": [],
+      "merge": {
+        "project": 89602982,
+        "target": "epic-issue19-acceptance",
+        "mr": 2,
+        "mr_url": "https://gitlab.com/stenhigh/prifly-aif-epic-issue-19/-/merge_requests/2",
+        "reviewed_sha": "7788243358eed0447a4550a772e902ef35116316",
+        "review_gate": {
+          "artifact_id": "artifact:4417c9957242da2eed910df6b62666e8659ad7e384084ccebd89ca4ad0169560",
+          "revision": 1,
+          "digest": "sha256:82a4d6dcabb96055b98c7446185c2381e999fb6b77307b945d7c163bac83ac64"
+        },
+        "pipeline": 3127382344,
+        "required_jobs": [
+          "acceptance"
+        ],
+        "merge_sha": "1cfa4e20ea0fd646ea1b640a8eb8f490f7bec60c",
+        "observed_target_sha": "1cfa4e20ea0fd646ea1b640a8eb8f490f7bec60c",
+        "required_job_url": "https://gitlab.com/stenhigh/prifly-aif-epic-issue-19/-/jobs/18456166345"
+      }
+    },
+    "C": {
+      "run_id": "run:6ee4a7b351a49bdf84d24cc23c9d4f7fef80a54cd9d7ca8f2119f95e7dcca1c7",
+      "outcome": "succeeded",
+      "rounds": 7,
+      "requests": [
+        "sha256:1f06271a32abf87aaed5e5a602d5308ab97b3771e19ce8c6eeeed89e8e0fa295",
+        "sha256:395d9deb140e10f70ceba316ee0827205dca7d19b47bc3e19d38f575dd0c2eb3"
+      ],
+      "merge": {
+        "project": 89602982,
+        "target": "epic-issue19-acceptance",
+        "mr": 3,
+        "mr_url": "https://gitlab.com/stenhigh/prifly-aif-epic-issue-19/-/merge_requests/3",
+        "reviewed_sha": "56345cbc777eac0e81a660f45780f1e6a7317f26",
+        "review_gate": {
+          "artifact_id": "artifact:d71dccdeee9a38d7e19f341205f74da948bc5d141cc4fb22baebf4970521a590",
+          "revision": 1,
+          "digest": "sha256:82a4d6dcabb96055b98c7446185c2381e999fb6b77307b945d7c163bac83ac64"
+        },
+        "pipeline": 3127385206,
+        "required_jobs": [
+          "acceptance"
+        ],
+        "merge_sha": "52b2292396eebe34f76f1f331c0b7204e2239b66",
+        "observed_target_sha": "52b2292396eebe34f76f1f331c0b7204e2239b66",
+        "required_job_url": "https://gitlab.com/stenhigh/prifly-aif-epic-issue-19/-/jobs/18456187811"
+      }
+    },
+    "D": {
+      "run_id": "run:0665f6fec7c6c554c57a84305d3a07588173739a3382ad38d914fa5bd9134a3b",
+      "status": "launched",
+      "requested_workspace_sha": "52b2292396eebe34f76f1f331c0b7204e2239b66",
+      "workspace_check": "Repeated from the same GitLab merges in a separate disposable authority"
+    },
+    "operator_messages": "Scripted operator messages in the bound live Codex chat",
+    "assisted_steps": "Scripted fixture changes and checks, with Codex reviewing the committed candidate"
+  },
+  "workspace_verification": {
+    "outcome": "passed",
+    "epic": "run:621bed1631692bc00317f2797dacde083adf497f12b1704935690f32e2939775",
+    "run_id": "run:0665f6fec7c6c554c57a84305d3a07588173739a3382ad38d914fa5bd9134a3b",
+    "workspace_sha": "52b2292396eebe34f76f1f331c0b7204e2239b66",
+    "contains": [
+      "B.txt",
+      "C.txt"
+    ],
+    "checks": [
+      "HEAD",
+      "merge ancestry",
+      "sh check.sh"
+    ],
+    "confirmations": {
+      "B": {
+        "run_id": "run:b12c561af4c4577b813851b8ebcba648b187d1e147e45f2a87d944593b115cc4",
+        "mr": 2,
+        "merge_sha": "1cfa4e20ea0fd646ea1b640a8eb8f490f7bec60c"
+      },
+      "C": {
+        "run_id": "run:6ee4a7b351a49bdf84d24cc23c9d4f7fef80a54cd9d7ca8f2119f95e7dcca1c7",
+        "mr": 3,
+        "merge_sha": "52b2292396eebe34f76f1f331c0b7204e2239b66"
+      }
+    },
+    "gitlab_writes": 0
+  },
+  "native_refusal": {
+    "answers": [
+      "yes",
+      "no"
+    ],
+    "outcome": "partial",
+    "rounds": 6,
+    "dependent_stayed_blocked": true,
+    "same_run_after_resource_wait": true
+  },
+  "release_checks": {
+    "verify": {
+      "packages": 8,
+      "components": 138,
+      "steps": 90
+    },
+    "compatibility": {
+      "launches": 5,
+      "distinct_builds": 4,
+      "trusted_packages": 6,
+      "state": "core-state/41"
+    },
+    "compiled_versions": {
+      "baseline": "v1.57.0",
+      "builds_each": 42,
+      "components": 3612,
+      "unique_identities": 942,
+      "candidate_source_digest": "sha256:509272b66bff045ce3ac29f9225800ffe48573071a683d103781752c15f9fb4c"
+    },
+    "ordinary_classic_also_passed_on": "0.13.90"
+  }
+}

@@ -1,0 +1,16 @@
+authoring: prifly-step/2
+id: aif-profiled:step/continue-review
+version: 1.0.0
+title: Ask the task chat whether to run three more review rounds
+kind: worker
+inputs:
+  gate: {schema_ref: "{{contract_schema_gate-result}}"}
+executor: {adapter_ref: "{{assisted_adapter}}", operation: session}
+instructions_ref: "{{context_continue-review}}"
+effects: {class: none, retry_class: pure}
+session_limits: {active_timeout_ms: null}
+result_schema_ref: "{{step_result_schema}}"
+model_profile:
+  requested: fast-draft
+  reason: >-
+    The operator decides whether review should continue after reading the last gate.
