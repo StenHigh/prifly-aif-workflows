@@ -98,6 +98,10 @@ jobs:
         run: python3 -B tests/probes/run_check.py --binary "$HOME/.local/bin/prifly" --check --resume
       - name: A Run cancelled at the gate resumes with the same workflow
         run: python3 -B tests/probes/run_check.py --binary "$HOME/.local/bin/prifly" --check --resume --verdict cancelled
+      - name: Classic epic keeps the same Run through a resource wait and repeated review decisions
+        run: |
+          python3 -B tests/probes/classic_epic.py --binary "$HOME/.local/bin/prifly"
+          python3 -B tests/probes/classic_epic.py --binary "$HOME/.local/bin/prifly" --decline
       - name: Bug workflow finishes direct, planned, repaired and resumed Runs
         run: python3 -B tests/probes/fix_check.py --binary "$HOME/.local/bin/prifly" --report /tmp/aif-fix-results.json
       - name: Project task limit survives repair continuation and package update

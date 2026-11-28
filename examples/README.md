@@ -5,6 +5,7 @@
 | Проверить версии перед выпуском и вывести старую сборку | [Compiled versions](compiled-versions/README.md) | Official Core0.13.90, полный checkout и PyYAML; сравнение compiled ID/version/SHA-256 и отдельный `package remove`. |
 | Настроить предел длинного task | [Task description limit](task-description-limit/README.md) | Classic/profiled/fix3.0.0 из exact source, Core0.13.90, owner config; compile/prepare/start/continue. |
 | Пройти полный цикл разработки | [Classic и profiled](classic/README.md) | Task, AI Factory skills, project checks; prepare/start/continue и отдельное opt-in review/UI/UX. |
+| Запустить эпик Classic | [Classic с Codex и GitLab](classic-epic/README.md) | Core 0.13.96, отдельный запуск, тестовый проект GitLab и чаты Codex. |
 | Проверить качество изменённых тестов | [OpenClaw test audit](test-audit/README.md) | Исходная база, patterns для Python/Node/monorepo; preview/start/continue. AI Factory skills не нужны. |
 | Вставить аудит тестов в свой маршрут | [Test audit через extend.yaml](test-audit-extension/README.md) | Собственный package/launch, producer typed request и evaluate; opt-in. |
 | Проверить текущую реализацию внутри своего workflow | [Review/UI/UX через native call в extend](review-uiux-extensions/README.md) | Три opt-in режима, project bundle, критерии и собственная браузерная среда; classic upstream сохраняется. |

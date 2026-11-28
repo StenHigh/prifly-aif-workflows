@@ -64,6 +64,11 @@ Run с повтором writer и проверок. Для partial-плана т
 входные JSON, команды и изолированную проверку на released Pri-Fly; новый
 workflow или отдельная очередь не добавляются.
 
+**Для пилота эпика** отдельный запуск `epic-classic` включает серии ревью
+с решениями в чате. Core 0.13.96 сохраняет Run при ожидании ресурса и ответа.
+Проект подтверждает слияния GitLab перед допуском зависимой задачи.
+[Настройка и команды](examples/classic-epic/README.md).
+
 **Для приёмки внутри своего workflow** есть [review/UI/UX через `extend`](examples/review-uiux-extensions/README.md): три opt-in варианта проверяют candidate текущего Run перед commit, с gate и отчётами. Текущий project-copy bundle **3.0.0** требует Core **≥0.13.90**, classic/profiled **3.0.0** и явную установку общих схем. Подключение проектное; шаблоны canonical classic/profiled не переписываются.
 
 **Для проверки готовых изменений** `aif-review-evidence` и `aif-ui-ux`

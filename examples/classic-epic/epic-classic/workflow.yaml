@@ -1,0 +1,22 @@
+authoring: prifly-project-workflow/3
+package:
+  id: aif-epic-example:package/classic
+  version: 1.0.0
+  description: Enable the Classic epic review route for this launch.
+  requires_core_protocol: "1"
+id: aif-epic-example:workflow/classic
+version: 1.0.0
+title: Classic with epic review
+extends: [aif-classic]
+decision_catalog:
+  - .prifly/workflows/epic-classic/decisions/plan/profile.yaml
+  - .prifly/workflows/epic-classic/decisions/plan/tests.yaml
+  - .prifly/workflows/epic-classic/decisions/plan/logging.yaml
+  - .prifly/workflows/epic-classic/decisions/plan/docs.yaml
+  - .prifly/workflows/epic-classic/decisions/plan/roadmap-linkage.yaml
+  - .prifly/workflows/epic-classic/decisions/plan/roadmap-milestone.yaml
+  - .prifly/workflows/epic-classic/decisions/plan/constraints.yaml
+  - .prifly/workflows/epic-classic/decisions/improve/apply.yaml
+  - .prifly/workflows/epic-classic/decisions/gates/checks.yaml
+  - .prifly/workflows/epic-classic/decisions/gates/warnings.yaml
+  - .prifly/workflows/epic-classic/decisions/gates/continue-review.yaml

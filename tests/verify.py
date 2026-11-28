@@ -233,7 +233,7 @@ def check_classic(binary, authority, repository, root):
     # 49 until 1.41.0; the second reviewer added a step, its findings schema and its bridge.
     # The parameterised task is now an owned reachable schema, beside the
     # exact shared contracts that remain external.
-    assert result["package"]["id"] == "aif:package/classic" and len(result["components"]) == 45, (result["package"], len(result["components"]))
+    assert result["package"]["id"] == "aif:package/classic" and len(result["components"]) == 49, (result["package"], len(result["components"]))
     catalog = by_id(json.loads((output / "decisions.json").read_text())["decisions"])
     assert {name: entry["phase"] for name, entry in catalog.items()} == CLASSIC_DECISIONS, sorted(catalog)
     assert catalog["plan_profile"]["destination"]["kind"] == "package_profile", catalog["plan_profile"]
@@ -244,7 +244,14 @@ def check_classic(binary, authority, repository, root):
     limit = json.loads((ROOT / "aif-classic" / "schemas" / "round-limit.yaml").read_text().split("maximum:")[1])
     assert limit == ROUND_CEILING, limit
     for workflow_id in ("aif:workflow/verify-batch", "aif:workflow/review-batch", "aif:workflow/improve-batch"):
-        repeat = next(stage for stage in documents[workflow_id]["definition"]["stages"].values() if stage["kind"] == "repeat")
+        stages = documents[workflow_id]["definition"]["stages"]
+        if workflow_id == "aif:workflow/review-batch":
+            assert stages["round"]["max_iterations"] == ROUND_CEILING
+            assert stages["choose-mode"]["default"] == "round"
+            assert stages["more-series"]["max_iterations"] > 1
+            assert documents["aif:workflow/review-series"]["definition"]["stages"]["round"]["max_iterations"] == 3
+            continue
+        repeat = next(stage for stage in stages.values() if stage["kind"] == "repeat")
         assert repeat["max_iterations"] == ROUND_CEILING, (workflow_id, repeat["max_iterations"])
 
     # A verdict with no declared handler ends the whole Run. The gates are the

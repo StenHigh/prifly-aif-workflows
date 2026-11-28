@@ -42,6 +42,7 @@ PROFILES = {
     "fix": ("deep-reasoning", "Fixing what a gate blocked is implementation under a narrower brief: the blockers, the tree, and nothing else."),
     "commit": ("fast-draft", "Commit reads the tree, removes Run working state and records the head; nothing here needs depth."),
     "continue-improve": ("fast-draft", "One declared question with a closed answer set; the cheapest session that can read the round's result is the right one."),
+    "continue-review": ("fast-draft", "The operator decides whether review should continue after reading the last gate."),
     "review-challenge": ("independent-review", "A second reader of the change, meant to be a different model than the one that wrote it and to share none of its context; its findings are checked by the review step, so care matters and independence matters more."),
 }
 
