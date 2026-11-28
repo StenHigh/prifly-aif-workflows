@@ -1,6 +1,6 @@
 # AI Factory classic workflow
 
-## Epic pilot in the 3.1.0 candidate
+## Epic pilot in the 3.2.0 candidate
 
 The optional `epic-classic` launch uses Pri-Fly 0.13.96 and Codex App.
 It asks the operator after every exhausted series of three review rounds.

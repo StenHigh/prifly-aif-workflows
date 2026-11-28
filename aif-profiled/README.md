@@ -1,6 +1,6 @@
 # AI Factory profiled workflow
 
-The 3.1.0 candidate derives its review graph from Classic.
+The 3.2.0 candidate derives its review graph from Classic.
 The [epic pilot](../examples/classic-epic/README.md) opts in through its own Classic launch.
 
 ## Project task limit: 3.0.0 candidate

@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
 schema_version: "4"
 id: aif:workflow/review-batch
-version: 1.14.0
+version: 1.15.0
 title: Review and fix until nothing blocks or the declared limit is reached
 refs:
   schema_task: "{{schema_task}}"
@@ -35,8 +35,9 @@ inputs:
 outputs:
   implementation: {schema_ref: schema_implementation, required_for: [succeeded]}
   gate: {schema_ref: schema_gate-result, required_for: [partial]}
-# Epic mode runs the first three-round series and up to seven more series.
-# Each later series includes its own decision attempt.
+# The compiler budgets even the inactive epic path. The ordinary package
+# profiles keep that path shorter than ordinary review. The epic launch
+# compiles the first three-round series and up to seven approved followups.
 limits: {max_step_instances: 128, max_control_transitions: 1024, max_parallelism: 1, max_child_depth: 5}
 policy_ref: local_policy
 features: {review: {input: review_enabled}}
@@ -52,20 +53,18 @@ entry: choose
 stages:
   choose:
     kind: choice
-    selection: exclusive
+    selection: first_match
     branches:
-      - id: enabled
-        predicate: {op: eq, left: $inputs.review_enabled, right: true}
-        next: choose-mode
-    default: unchanged
-  choose-mode:
-    kind: choice
-    selection: exclusive
-    branches:
+      - id: disabled
+        predicate: {op: eq, left: $inputs.review_enabled, right: false}
+        next: unchanged
       - id: epic
         predicate: {op: eq, left: $inputs.epic_review_enabled, right: true}
         next: first-series
-    default: round
+      - id: enabled
+        predicate: {op: eq, left: $inputs.review_enabled, right: true}
+        next: round
+    default: unchanged
   unchanged:
     kind: finish
     outcome: succeeded
@@ -126,7 +125,7 @@ stages:
       gate: $iteration.gate
     continue_on: [partial]
     until: false
-    max_iterations: 7
+    max_iterations: "{{epic_review_followups}}"
     on_complete: {succeeded: epic-passed, rejected: epic-standing, no_work: unstarted}
     on_limit: epic-standing
   epic-passed:

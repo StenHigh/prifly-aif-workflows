@@ -247,9 +247,9 @@ def check_classic(binary, authority, repository, root):
         stages = documents[workflow_id]["definition"]["stages"]
         if workflow_id == "aif:workflow/review-batch":
             assert stages["round"]["max_iterations"] == ROUND_CEILING
-            assert stages["choose-mode"]["default"] == "round"
-            assert stages["more-series"]["max_iterations"] > 1
-            assert documents["aif:workflow/review-series"]["definition"]["stages"]["round"]["max_iterations"] == 3
+            assert stages["choose"]["branches"][-1]["next"] == "round"
+            assert stages["more-series"]["max_iterations"] == 1
+            assert documents["aif:workflow/review-series"]["definition"]["stages"]["round"]["max_iterations"] == 1
             continue
         repeat = next(stage for stage in stages.values() if stage["kind"] == "repeat")
         assert repeat["max_iterations"] == ROUND_CEILING, (workflow_id, repeat["max_iterations"])

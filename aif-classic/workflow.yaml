@@ -1,21 +1,27 @@
 authoring: prifly-project-workflow/3
 package:
   id: aif:package/classic
-  version: 3.1.0
+  version: 3.2.0
   description: Canonical AI Factory development workflow with bounded plan improvement.
   requires_core_protocol: "1"
   profiles:
     default: fast
     values:
       fast:
+        epic_review_rounds: 1
+        epic_review_followups: 1
         plan_capture:
           kind: exact_file
           path: .ai-factory/PLAN.md
       full:
+        epic_review_rounds: 1
+        epic_review_followups: 1
         plan_capture:
           kind: direct_child_file
           path: .ai-factory/plans
       ultra:
+        epic_review_rounds: 1
+        epic_review_followups: 1
         plan_capture:
           kind: direct_child_tree
           path: .ai-factory/plans
@@ -40,7 +46,7 @@ package:
     workspace_tree_manifest: core:schema/workspace-tree-manifest@1.0.0
 id: aif:workflow/classic
 schema_version: "8"
-version: 3.1.0
+version: 3.2.0
 title: AI Factory classic development workflow
 refs:
   schema_task: "{{schema_task}}"

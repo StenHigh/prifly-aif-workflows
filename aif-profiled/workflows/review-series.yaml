@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
 schema_version: "4"
 id: aif-profiled:workflow/review-series
-version: 1.0.0
+version: 1.1.0
 title: Review and fix in a series of up to three rounds
 refs:
   task: "{{schema_task}}"
@@ -28,7 +28,7 @@ stages:
     next_bindings: {task: $inputs.task, implementation: $iteration.implementation, handoff: $inputs.handoff, plan: $inputs.plan}
     continue_on: [partial]
     until: false
-    max_iterations: 3
+    max_iterations: "{{epic_review_rounds}}"
     on_complete: {succeeded: passed, rejected: standing, no_work: unstarted}
     on_limit: exhausted
   passed:

@@ -40,6 +40,10 @@ class EpicStand(Stand):
     def open(self):
         _, documents = verify.compile_package(self.binary, self.authority, self.repo, "epic-classic",
                                               self.root / "compiled", host="codex-app")
+        batch = documents["aif:workflow/review-batch"]["definition"]["stages"]
+        series = documents["aif:workflow/review-series"]["definition"]["stages"]
+        assert batch["more-series"]["max_iterations"] == 7
+        assert series["round"]["max_iterations"] == 3
         root = documents["aif-epic-example:workflow/classic"]
         schema = root["outputs"]["implementation"]["schema_ref"]
         ticket = self.root / "ticket.json"
