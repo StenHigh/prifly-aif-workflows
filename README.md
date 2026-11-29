@@ -72,7 +72,7 @@ workflow или отдельная очередь не добавляются.
 Проект подтверждает слияния GitLab перед допуском зависимой задачи.
 [Настройка и команды](examples/classic-epic/README.md).
 
-**Для приёмки внутри своего workflow** используйте [review/UI/UX через `extend`](examples/review-uiux-extensions/README.md). Три варианта W6 проверяют текущий Run перед commit. В кандидате W6 **3.2.0** использует общие схемы **2.0.0**.
+**Для приёмки внутри своего workflow** используйте [review/UI/UX через `extend`](examples/review-uiux-extensions/README.md). Три варианта W6 проверяют текущий Run перед commit. В кандидате W6 **3.3.0** использует общие схемы **2.0.0**.
 
 **Для проверки готовых изменений** `aif-review-evidence` и `aif-ui-ux`
 возвращают отчёты и итог приёмки; исправление кода и commit остаются отдельным
@@ -86,12 +86,12 @@ workflow или отдельная очередь не добавляются.
 Проектные компоненты читают схему задачи через `{{schema_task}}`.
 [Руководство выпуска](docs/releases/v1.59.0.md) · [Готовые входы](examples/task-description-limit/README.md)
 
-**Кандидат следующего выпуска** использует один самостоятельный пакет схем **2.0.0**. Fix вызывает публичный UI/UX из `before-quality` через один типизированный шаг. [Руководство кандидата](docs/releases/modern-workflow-contracts.md) · [Пример Fix](examples/fix-uiux/README.md)
+**Кандидат следующего выпуска** использует один самостоятельный пакет схем **2.0.0**. Все восемь пакетов используют формат папки `/3` и расширения `/5`. Fix вызывает публичный UI/UX из `before-quality` через один типизированный шаг. [Руководство кандидата](docs/releases/modern-workflow-contracts.md) · [Пример Fix](examples/fix-uiux/README.md)
 
 | Вариант | Контракт описания задачи | Подключение |
 | --- | --- | --- |
 | Classic, Profiled и Fix из v1.59.0 | Собственная схема task 1.2.0 с проектным пределом | [Самостоятельный запуск и обновление](examples/task-description-limit/README.md) |
-| W6 project-copy bundle 3.2.0 (кандидат) | Проверяет текущий кандидат перед commit в Classic или Profiled | [Отдельное opt-in подключение](examples/review-uiux-extensions/README.md) |
+| W6 project-copy bundle 3.3.0 (кандидат) | Проверяет текущий кандидат перед commit в Classic или Profiled | [Отдельное opt-in подключение](examples/review-uiux-extensions/README.md) |
 | Public UI/UX 3.0.0 (кандидат) | Общий `review-task`, полный текст и контрольная сумма задачи Fix | [Публичный UI/UX внутри Fix](examples/fix-uiux/README.md) |
 
 **Выпуск v1.57.0: unified composition `/5`.** Classic/profiled/fix/UIUX2.0.0

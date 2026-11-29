@@ -105,7 +105,7 @@ def qualify(binary, case, root, record):
     try:
         (repository / 'owner.txt').write_text('Preserve owner work\n')
         (repository / '.prifly/workflows/aif-feature/extend.yaml').write_text(
-            'profile: backend\nsettings:\n  quality: {limit: 3}\n  feature: {review_mode: sequential}\nexclude: []\nextensions: []\n')
+            'authoring: prifly-extension/5\nprofile: backend\nsettings:\n  quality: {limit: 3}\n  feature: {review_mode: sequential}\nexclude: []\nextensions: []\n')
         verify.git('-C', repository, 'add', '.')
         verify.git('-C', repository, 'commit', '-qm', 'Isolated feature queue fixture')
         typed = json.loads((verify.ROOT / 'examples/small-feature/backend.task.json').read_text())
@@ -147,7 +147,7 @@ def qualify(binary, case, root, record):
         assert inventory() == {'run': [], 'claim': []}
         launch = (*common, '--input', 'task=' + str(typed_path))
         prepared = cli('project', 'questionnaire', *launch, '--prepare')
-        assert prepared['schema_version'] == 'project-launch-summary/4'
+        assert prepared['schema_version'] == 'project-launch-summary/7', prepared['schema_version']
         assert prepared['queue_task']['task_id'] == task_id
         assert prepared['queue_task']['request_digest'] == digest(request_raw)
         assert prepared['input_digests']['task'] == digest(typed_path.read_bytes())

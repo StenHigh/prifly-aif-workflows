@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
-schema_version: "4"
+schema_version: "8"
 id: aif:workflow/improve-pass
-version: 1.3.0
+version: 1.4.0
 title: Fan out independent plan-review perspectives once
 refs:
   schema_plan: "{{schema_plan}}"
@@ -64,6 +64,7 @@ stages:
       needs_revision: stopped
       fail: stopped
       no_work: stopped
+      blocked: stopped
   apply:
     kind: step
     step_ref: step_apply
@@ -75,6 +76,7 @@ stages:
       needs_revision: stopped
       fail: stopped
       no_work: stopped
+      blocked: stopped
   done:
     kind: finish
     outcome: succeeded

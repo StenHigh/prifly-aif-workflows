@@ -1,7 +1,6 @@
 # Самостоятельный OpenClaw test audit
 
-Примеры используют пакет OpenClaw Test Audit `1.2.0` из [v1.59.0](../../docs/releases/v1.59.0.md).
-Установите его через каталог по умолчанию. Нужны Pri-Fly ≥0.13.77, Python 3 и coding host. AI Factory и установленный OpenClaw skill не требуются.
+Примеры используют OpenClaw Test Audit `2.0.0` из текущего checkout. Подготовьте Pri-Fly 0.13.98, Python 3 и coding host. Шаг аудита использует инструкцию из пакета.
 
 | Проект | Шаблон | Какие пути выбрать |
 | --- | --- | --- |
@@ -20,7 +19,10 @@ fixture файл, подходящий под pattern, попадает в ау�
 Из корня целевого инициализированного проекта установите пакет:
 
 ```sh
-prifly project workflows add openclaw-test-audit --repository .
+SOURCE=/absolute/path/to/aif-workflows
+REF=$(git -C "$SOURCE" rev-parse HEAD)
+prifly project workflows add "$SOURCE" --path openclaw-test-audit --ref "$REF" --repository .
+prifly project compile --repository . --package openclaw-test-audit --host codex-cli --output /tmp/test-audit-compiled
 prifly project local set --repository . --allow-executable python=/absolute/path/to/python3
 ```
 

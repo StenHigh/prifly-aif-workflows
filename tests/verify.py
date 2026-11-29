@@ -540,6 +540,7 @@ def check_profiled(binary, authority, repository, root):
 
 def check_fanout(binary, authority, repository, root):
     result, documents = compile_package(binary, authority, repository, "aif-fanout", root / "fanout")
+    assert result["package"]["version"].startswith("0.0.0-b2."), result["package"]
     assert result["package"]["id"] == "aif:package/fanout", result["package"]
     stages = documents["aif:workflow/fanout"]["definition"]["stages"]
     assert stages["improve"]["on"]["no_work"] == "abandoned"

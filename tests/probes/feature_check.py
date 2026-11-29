@@ -455,7 +455,7 @@ def run_case(binary, case, host='codex-cli', library=None, live=False, artifacts
                 path=repository/'.ai-factory/config.yaml';path.parent.mkdir(exist_ok=True);path.write_text('paths:\n  plan: other/PLAN.md\n')
             package=repository/'.prifly/workflows/aif-feature'
             limit=quality_limit if quality_limit is not None else 8 if case == 'max-budget' else 2 if case == 'exhaustion' else 3
-            (package/'extend.yaml').write_text(f'profile: {"frontend" if frontend else "backend"}\nsettings:\n  quality: {{limit: {limit}}}\n  feature: {{review_mode: {review_mode}}}\nexclude: []\nextensions: []\n')
+            (package/'extend.yaml').write_text(f'authoring: prifly-extension/5\nprofile: {"frontend" if frontend else "backend"}\nsettings:\n  quality: {{limit: {limit}}}\n  feature: {{review_mode: {review_mode}}}\nexclude: []\nextensions: []\n')
             if adapter_factory:
                 adapter = adapter_factory(root, repository, package)
                 path = package/'extend.yaml'

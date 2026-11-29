@@ -7,6 +7,7 @@ from verify import HOSTS, ROOT, STEP_VERDICTS, compile_package, run
 
 def check_feature(binary, authority, repository, root):
     result, documents=compile_package(binary,authority,repository,'aif-feature',root/'feature')
+    assert result['package']['version'].startswith('0.0.0-b2.'), result['package']
     assert result['package']['id']=='aif-feature:package/feature'
     assert len(documents)==45
     graph=documents['aif-feature:workflow/feature']

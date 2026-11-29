@@ -1,14 +1,8 @@
-# Самостоятельные review evidence и UI/UX
+# Самостоятельные Review Evidence и UI/UX
 
-Этот пример закрепляет прежние версии пакетов. Для пакетов2.0.0 и явной установки
-общих схем используйте [руководство v1.57.0](../../docs/releases/v1.57.0.md) и
-[основной пример /5](../unified-composition/README.md). Команды ниже сохраняют
-заявленные исторические tags; они не обновляют owner extensions автоматически.
-
-Нужны Pri-Fly0.13.82, Python3.10+, Git и AI Factory2.19.0 review skill выбранного host.
-Примеры используют codex-cli и существующий Git-проект с начальным commit.
-`SOURCE` — абсолютный путь к checkout этого репозитория.
-Пакеты1.1.0 опубликованы в v1.55.0.
+Пример использует Review Evidence 2.0.0 или UI/UX 3.0.0 из текущего checkout.
+Подготовьте Pri-Fly 0.13.98, Python 3 и Git-проект с начальным коммитом.
+Добавьте review skill AI Factory 2.19.0 для выбранного host.
 
 ```text
 request → capture → review → evaluate → report + gate
@@ -19,9 +13,14 @@ configuration → capture → environment → UI → UX → evaluate → release
 
 ```sh
 SOURCE=/absolute/path/to/aif-workflows
-prifly project init --repository . --host codex-cli
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-review-evidence --ref v1.55.0 --repository .
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-ui-ux --ref v1.55.0 --repository .
+REF=$(git -C "$SOURCE" rev-parse HEAD)
+AUTHORITY=/absolute/path/to/project-authority
+BIN=$(command -v prifly)
+prifly project init --repository . --state-root "$AUTHORITY" --host codex-cli
+prifly project workflows add "$SOURCE" --path aif-review-evidence --ref "$REF" --repository .
+prifly project workflows add "$SOURCE" --path aif-ui-ux --ref "$REF" --repository .
+# Для запуска UI/UX.
+python3 -B "$SOURCE/tools/install_composition_contracts.py" --binary "$BIN" --project "$AUTHORITY"
 prifly project local set --repository . --allow-executable python=/absolute/path/to/python3
 cp "$SOURCE/examples/review-ui-ux/request.json" /tmp/review-request.json
 cp "$SOURCE/aif-ui-ux/examples/configuration.json" /tmp/uiux-configuration.json
@@ -42,12 +41,13 @@ Input/evidence не должны содержать секреты. Конфиг
 ## Review: preview и start
 
 ```sh
+prifly project compile --repository . --package aif-review-evidence --host codex-cli --output /tmp/review-compiled
 prifly project questionnaire --repository . --launch aif-review-evidence --host codex-cli --workspace checkout --input request=/tmp/review-request.json --allow-execution --prepare
 prifly project start --repository . --launch aif-review-evidence --host codex-cli --workspace checkout --input request=/tmp/review-request.json --allow-execution --expected-launch-digest REVIEW_DIGEST
 ```
 
 `REVIEW_DIGEST` — точное поле review_digest просмотренной сводки.
-Checkout проверяет текущие tracked, staged и untracked изменения.
+Новый запуск с `checkout` требует чистое рабочее дерево. Зафиксируйте проверяемое изменение относительно исходной базы перед запуском.
 Runner исполняет assisted task; отсутствие независимой сессии отражается в отчёте.
 Пакет возвращает evidence/gate, без repair и commit.
 

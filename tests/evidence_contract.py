@@ -4,6 +4,7 @@ from verify import HOSTS, STEP_VERDICTS, compile_package, run
 
 def check_evidence(binary, authority, repository, root):
     result, documents = compile_package(binary, authority, repository, 'aif-review-evidence', root / 'evidence')
+    assert result['package']['version'].startswith('0.0.0-b2.'), result['package']
     assert result['package']['id'] == 'aif-evidence:package/review-evidence'
     assert len(documents) == 6
     workflow = documents['aif-evidence:workflow/review-evidence']

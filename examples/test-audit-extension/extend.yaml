@@ -1,3 +1,4 @@
+authoring: prifly-extension/5
 extensions:
 - id: audit
   workflow: test-audit-extension

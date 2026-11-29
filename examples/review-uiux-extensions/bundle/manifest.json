@@ -1,6 +1,6 @@
 {
   "protocol": "w6-project-bundle/1",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "sources": {
     "aif-review-evidence/contexts/aif-review.yaml": "sha256:f5dea1cb9bb89b170dea3ac2437b7bde9f01b9a28bf9546ff84d876ed41ce925",
     "aif-review-evidence/contexts/review-bridge.yaml": "sha256:8d7510a675899b1d0ac4f9743d4e5dfacd76bfcbf594a7a48e8227066f7458e0",
@@ -13,8 +13,8 @@
     "aif-review-evidence/steps/capture.yaml": "sha256:3241a79a0669c116e9794f76a30b083014393371351ddf79b5e26816ccc4f94d",
     "aif-review-evidence/steps/evaluate.yaml": "sha256:05ca21acd1cb91511caf84dbc65ce543f899fd11220ffd4e36311195dbb46410",
     "aif-review-evidence/steps/review.yaml": "sha256:7f4f89efd5a8a45d03bc2a87e91be98c4ce10b4658f9d2a2cc2c387d21c7e8dd",
-    "aif-review-evidence/workflows/quality.yaml": "sha256:34e5b3540d5999776d875411d0f24dcd30c08d9b475ba3f3633619620f9912cf",
-    "aif-review-evidence/workflow.yaml": "sha256:2b5ee469fe3fcb539ab203ad5dd89416f5398e0e098c34b017aeaa04dfb0a42d",
+    "aif-review-evidence/workflows/quality.yaml": "sha256:245869402556b92f95401d7946531f603307b3e1463a7c450dbf4dd9bfcf9703",
+    "aif-review-evidence/workflow.yaml": "sha256:a3e97bcb5c0792bd197c79063cd1521f04369b20dc073c98584bb874c9b2f177",
     "aif-ui-ux/contexts/aif-review.yaml": "sha256:f5dea1cb9bb89b170dea3ac2437b7bde9f01b9a28bf9546ff84d876ed41ce925",
     "aif-ui-ux/contexts/environment-bridge.yaml": "sha256:0948949e80554461325ca1a6bc549038e8d6df5de8073667c99155469046e4a7",
     "aif-ui-ux/instructions/environment-bridge.md": "sha256:a4164fbafb0e6c61f29d814eb8b79c18a8d7eb2d223868923cc61b7b47614cd4",
@@ -616,7 +616,7 @@
     "project/workflows/w6-combined.yaml": "sha256:4e1da44ec78659b7ecb625a72b4d23285376ca785abfb80a517a2a9c9e81dd82",
     "project/workflows/w6-committed.yaml": "sha256:eaa269ead64d3b5d8c5342ce81de4989c1f460cfb914e07b82580e2aecf13acc",
     "project/workflows/w6-product-quality.yaml": "sha256:05c465647eab5b5012b4d6d810d47b8429a353a7705cc036ef6e473855d88607",
-    "project/workflows/w6-review-quality.yaml": "sha256:e0f6057e15444f604d158e235e13ee968b96533f6a00687ea744e7dd39a601ff",
+    "project/workflows/w6-review-quality.yaml": "sha256:d457435bb450d6c5adef6d18c5d08cdec2ee216b4ced88779c29e515c0f7f3f6",
     "project/workflows/w6-review.yaml": "sha256:784c81a882c2228545ff004f396cc0a2677321533b3f5c96386f5707a75f23d5",
     "project/workflows/w6-uiux.yaml": "sha256:dbe8c2c5fd7d28f8b4aad5085fea33a5e361c42542d9447f42a69b678983eacd"
   }

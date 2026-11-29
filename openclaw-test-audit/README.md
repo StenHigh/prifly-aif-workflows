@@ -3,9 +3,8 @@
 Краткая находка в gate содержит до 4000 Unicode-символов вместе с путём.
 Полный путь и полный текст доступны в отдельных полях артефакта `report`.
 
-Самостоятельный пакет `openclaw:package/test-audit@1.2.0`, launch
-**openclaw-test-audit**, для released Pri-Fly **0.13.77** и Python 3 stdlib.
-Пакет входит в [v1.59.0](../docs/releases/v1.59.0.md).
+Самостоятельный пакет `openclaw:package/test-audit@2.0.0`, запуск **openclaw-test-audit**.
+Используйте Pri-Fly **0.13.98** и Python 3. Пакет использует формат папки `/3`, расширения `/5` и WorkflowRevision v8.
 
 Префикс `openclaw-` отражает источник checklist. Это наша адаптация для Pri-Fly;
 AI Factory skills в пакете не используются.
@@ -32,10 +31,9 @@ configure → quality { select changed test paths
 Из корня инициализированного проекта:
 
 ```sh
-prifly project workflows add openclaw-test-audit --repository .
-# Или напрямую из release tag:
-prifly project workflows add StenHigh/prifly-aif-workflows \
-  --path openclaw-test-audit --ref v1.55.0 --repository .
+SOURCE=/absolute/path/to/aif-workflows
+REF=$(git -C "$SOURCE" rev-parse HEAD)
+prifly project workflows add "$SOURCE" --path openclaw-test-audit --ref "$REF" --repository .
 ```
 
 Каталог закрепляет tag и точный source commit. Установка объявляет package и
@@ -87,7 +85,7 @@ prifly project start --repository . --launch openclaw-test-audit \
   --allow-execution --expected-launch-digest DIGEST
 ```
 
-На released 0.13.77 старт с `checkout` требует чистого репозитория
+Старт с `checkout` требует чистого репозитория
 (`checkout_dirty` иначе). Самостоятельный запуск проверяет сохранённые в commit
 изменения относительно исходной базы. Новый `worktree` также начинается с tracked
 состояния своего commit. Staged/dirty/untracked изменения, возникшие уже в дереве

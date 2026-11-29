@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
-schema_version: '6'
+schema_version: '8'
 id: aif-feature:workflow/quality-round
-version: 1.4.0
+version: 1.5.0
 title: Bounded feature quality-round
 refs:
   policy: '{{policy}}'

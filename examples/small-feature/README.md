@@ -1,10 +1,8 @@
 # Одна небольшая фича
 
-Примеры подходят для выпущенного `aif-feature@1.2.3` и выпущенного readability-пакета1.3.0.
-Пакет1.3.0 опубликован в [v1.55.0](../../docs/releases/v1.55.0.md).
-Прямая установка: `prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.55.0 --repository .`.
-Нужны Pri-Fly ≥0.13.77, Python 3 и skills AI Factory (квалификация на2.19.0).
-Workflow пишет локальный commit; push, merge и MR в него не входят.
+Пример использует Feature 2.0.0 из текущего checkout, Pri-Fly 0.13.98 и Python 3.
+Подготовьте Git-проект с начальным коммитом и skills AI Factory 2.19.0 для host.
+Workflow завершает работу локальным коммитом.
 
 Для запуска из существующей native queue есть
 [отдельный пример Task → Run → ревью → continue](../native-queue/README.md).
@@ -18,11 +16,17 @@ typed input с критериями фичи.
 | Backend с отдельными ревьюерами | backend task | [parallel-backend](parallel-backend.extend.yaml) | Подключить reviewed Codex CLI host helper к runner. |
 | Frontend с параллельными UI/UX | frontend task | [parallel-ui-ux](parallel-ui-ux.extend.yaml) | Подключить CLI helper и pinned owned-loopback browser adapter; отдельные contexts/identities, capacity≥2. |
 
-Установите пакет из каталога:
+Из корня целевого проекта установите пакет из коммита с этим примером.
+Подставьте абсолютный путь к checkout в `SOURCE`.
 
 ```sh
-prifly project workflows add aif-feature --repository .
+SOURCE=/absolute/path/to/aif-workflows
+REF=$(git -C "$SOURCE" rev-parse HEAD)
+prifly project init --repository . --host codex-cli
+prifly project workflows add "$SOURCE" --path aif-feature --ref "$REF" --repository .
 ```
+
+Пропустите init, если проект уже настроен.
 
 Скопируйте выбранный task в файл проекта и замените объём и критерии на свои.
 В `.prifly/workflows/aif-feature/extend.yaml` перенесите нужные настройки,
@@ -34,6 +38,8 @@ prifly project workflows add aif-feature --repository .
 ```sh
 python3 -B .prifly/workflows/aif-feature/files/preview.py \
   --task /absolute/backend.task.json --profile backend
+prifly project compile --repository . --package aif-feature --host codex-cli \
+  --package-profile backend --output /tmp/aif-feature-compiled
 prifly project local set --repository . --allow-executable python=/absolute/python3
 prifly project questionnaire --repository . --launch aif-feature --host codex-cli \
   --workspace worktree --input task=/absolute/backend.task.json --package-profile backend \
@@ -68,8 +74,7 @@ adapter и не запускает отдельные CLI actors. Квалифи
 
 ## Продолжение после отмены пишущего шага
 
-Для этого маршрута нужен **Pri-Fly ≥0.13.81**. Проверка consumer описана в
-[E3](../../docs/changes/add-bounded-feature-workflow/engine-followup.md).
+Для этого маршрута используйте Pri-Fly 0.13.98.
 Root, inputs и `extend.yaml` сохраняются; новый workflow не устанавливается.
 Сам `run resolve` подтверждает осмотр эффектов, а новый reviewed Run повторяет
 writer и последующие checks/security/review.

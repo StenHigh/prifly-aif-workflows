@@ -86,7 +86,7 @@ def check(binary, package, case):
         stand.close()
 
 
-def check_fanout(binary):
+def check_fanout(binary, verdict):
     with tempfile.TemporaryDirectory(prefix="audit-fanout-") as directory:
         root = Path(directory)
         repository, authority = verify.prepare_repository(binary, root)
@@ -113,18 +113,28 @@ def check_fanout(binary):
                     break
                 for task in tasks:
                     if "selection" in task["context"]["outputs"]:
-                        submit(binary, authority, run_id, task, "no_work", {})
+                        assert verdict != "pass", task
+                        submit(binary, authority, run_id, task, verdict, {})
                         chosen = True
                     else:
                         profile = input_value(task, "profile")
-                        proposal = {"profile": profile["name"], "verdict": "changes_suggested",
-                                    "suggestions": [{"id": "one", "description": "One small improvement",
-                                                     "rationale": "Fixture requests a choice"}]}
-                        submit(binary, authority, run_id, task, "needs_revision", {"proposal": proposal})
+                        proposal = {"profile": profile["name"], "verdict": "no_changes_needed", "suggestions": []}
+                        if verdict != "pass":
+                            proposal.update(verdict="changes_suggested", suggestions=[{
+                                "id": "one", "description": "One small improvement",
+                                "rationale": "Fixture requests a choice",
+                            }])
+                        submit(binary, authority, run_id, task, "needs_revision" if proposal["suggestions"] else "pass",
+                               {"proposal": proposal})
             run = call("run", "status", run_id)["run"]
-            assert chosen and (run["status"], run["outcome"]) == ("completed", "rejected"), run
-            assert run["output_artifacts"] == {}, run["output_artifacts"]
-            return {"package": "aif-fanout", "case": "no_work", "outcome": "rejected"}
+            expected = "succeeded" if verdict == "pass" else "rejected"
+            assert (run["status"], run["outcome"]) == ("completed", expected), run
+            assert chosen == (verdict != "pass")
+            if verdict == "pass":
+                assert run["output_artifacts"]["plan"] == run["input_artifacts"]["plan"], run
+            else:
+                assert run["output_artifacts"] == {}, run["output_artifacts"]
+            return {"package": "aif-fanout", "case": verdict, "outcome": expected}
         finally:
             host.clean(binary, authority, runs)
             verify.forget_authority(authority)
@@ -139,4 +149,6 @@ if __name__ == "__main__":
     binary = args.binary.resolve(strict=True)
     if (args.package == "aif-fanout") != (args.case == "fanout"):
         parser.error("The fanout case requires --package aif-fanout and vice versa")
-    print(json.dumps(check_fanout(binary) if args.case == "fanout" else check(binary, args.package, args.case)))
+    result = ([check_fanout(binary, verdict) for verdict in ("pass", "no_work", "blocked")]
+              if args.case == "fanout" else check(binary, args.package, args.case))
+    print(json.dumps(result))
