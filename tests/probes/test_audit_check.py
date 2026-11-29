@@ -13,7 +13,7 @@ from test_test_audit import a, report, settings
 from evidence_check import read
 from run_check import clean, git_out
 
-CASES = ('pass', 'skip', 'untracked', 'failed', 'unavailable', 'missing', 'stale-request',
+CASES = ('pass', 'long-finding', 'skip', 'untracked', 'failed', 'unavailable', 'missing', 'stale-request',
          'stale-production', 'needs-revision', 'reader-blocked', 'session-unavailable',
          'partial-resume', 'cancel-resume', 'extension-pass', 'extension-failed', 'extension-skip')
 
@@ -98,8 +98,10 @@ def run_case(binary, case, host='codex-cli'):
                             verify.run(binary, '--project', authority, 'run', 'cancel', run_id, '--reason', 'Synthetic reviewer cancelled')
                             verify.run(binary, '--project', authority, 'run', 'drive', run_id)
                             return verify.run(binary, '--project', authority, 'run', 'status', run_id)['run']
-                        status = 'unavailable' if case in ('unavailable', 'reader-blocked') or case == 'partial-resume' and iteration == 0 else 'failed' if case in ('failed', 'needs-revision', 'extension-failed') else 'passed'
+                        status = 'unavailable' if case in ('unavailable', 'reader-blocked') or case == 'partial-resume' and iteration == 0 else 'failed' if case in ('failed', 'needs-revision', 'extension-failed', 'long-finding') else 'passed'
                         value = report(request, status)
+                        if case == 'long-finding':
+                            value['files'][0]['findings'] = ['Ж' * 4000]
                         value['request_digest'] = task['context']['inputs']['request']['ref']['digest']
                         if case == 'missing': value['files'] = []
                         if case == 'stale-request': value['request_digest'] = 'sha256:' + '1' * 64
@@ -133,8 +135,11 @@ def run_case(binary, case, host='codex-cli'):
                 exported = root / (name + '.json')
                 verify.run(binary, '--project', authority, 'artifact', 'export', '--ref', reference, '--output', exported)
                 values[name] = json.loads(exported.read_bytes())
-            expected = 'skipped' if case in ('skip', 'extension-skip') else 'failed' if case in ('failed', 'needs-revision', 'extension-failed') else 'passed' if case in ('pass', 'untracked', 'partial-resume', 'cancel-resume', 'extension-pass') else 'blocked'
+            expected = 'skipped' if case in ('skip', 'extension-skip') else 'failed' if case in ('failed', 'needs-revision', 'extension-failed', 'long-finding') else 'passed' if case in ('pass', 'untracked', 'partial-resume', 'cancel-resume', 'extension-pass') else 'blocked'
             assert values['gate']['status'] == expected, values
+            if case == 'long-finding':
+                assert len(values['gate']['findings'][0]) == 4000
+                assert values['report']['files'][0]['findings'] == ['Ж' * 4000]
             assert state['outcome'] == ('succeeded' if expected in ('passed', 'skipped') else 'partial'), state['outcome']
             assert len(delivered) == (0 if expected == 'skipped' else 2 if case in ('partial-resume', 'cancel-resume', 'untracked') else 1)
             if expected == 'skipped':

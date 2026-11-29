@@ -126,15 +126,15 @@ class GitLabEpic:
         finally:
             os.close(descriptor)
 
-    def merge(self, identity, number, source, jobs):
+    def merge(self, identity, number, source, jobs, *, retry_pending=False):
         self.journal.mkdir(mode=0o700, parents=True, exist_ok=True)
         key = hashlib.sha256(f"{self.project}/{self.target}".encode()).hexdigest()
         path = self.journal / f"{key}.json"
         with (self.journal / f"{key}.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            return self.merge_locked(path, identity, number, source, jobs)
+            return self.merge_locked(path, identity, number, source, jobs, retry_pending=retry_pending)
 
-    def merge_locked(self, path, identity, number, source, jobs):
+    def merge_locked(self, path, identity, number, source, jobs, *, retry_pending=False):
         view = self.view()
         require(view["status"] == "active", "The epic must be active before integration")
         task = next(task for task in view["tasks"] if task["definition"]["id"] == identity)
@@ -158,15 +158,24 @@ class GitLabEpic:
                 self.save(path, {**prior, "status": "confirmed", "evidence": evidence})
             return evidence
         if pending:
-            require(mr["state"] == "merged", "The merge outcome is unknown. Check the saved operation in GitLab.")
+            require(prior["gate"] == gate and prior["jobs"] == jobs,
+                    "The pending merge must use the recorded review gate and required jobs")
             operation = prior
         else:
+            require(not retry_pending, "No journaled merge to retry")
+        if not pending or mr["state"] != "merged":
+            if pending:
+                require(retry_pending and mr["state"] == "opened",
+                        "The pending merge is unresolved. Check GitLab; an open MR can be retried with --retry-pending.")
             require(mr["state"] == "opened" and not mr["draft"] and not mr["has_conflicts"] and
                     mr["detailed_merge_status"] == "mergeable", "GitLab must mark the MR mergeable")
             self.target_sha()
             pipeline = self.check_pipeline(mr, head, jobs)
             operation = {"status": "pending", "key": key, "pipeline": pipeline, "jobs": jobs, "gate": gate}
             self.save(path, operation)
+            # GitLab accepts a merge only for the reviewed head. Recovery keeps
+            # the same journal lock, MR, target and SHA even if the first PUT
+            # was accepted but its response did not arrive.
             self.api(f"merge_requests/{number}/merge", method="PUT",
                      payload={"sha": head, "should_remove_source_branch": False})
             mr = self.read_mr(number, head, source)
@@ -225,11 +234,14 @@ if __name__ == "__main__":
     merge.add_argument("mr", type=int)
     merge.add_argument("source")
     merge.add_argument("--required-job", required=True, action="append")
+    merge.add_argument("--retry-pending", action="store_true",
+                       help="retry the existing journaled merge after verifying the MR is still open")
     commit = sub.add_parser("dependent-commit")
     commit.add_argument("task")
     args = parser.parse_args()
     epic = GitLabEpic(args.binary, args.authority, args.repository, args.gitlab_project, args.target, args.epic, args.journal)
     if args.action == "merge":
-        print(json.dumps(epic.merge(args.task, args.mr, args.source, args.required_job)))
+        print(json.dumps(epic.merge(args.task, args.mr, args.source, args.required_job,
+                                    retry_pending=args.retry_pending)))
     else:
         print(epic.dependent_commit(args.task))

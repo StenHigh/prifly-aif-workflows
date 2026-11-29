@@ -59,6 +59,26 @@ class ProductReviewTest(unittest.TestCase):
         a[5]['ui']['model_profile']='honoured';a[5]['ui']['model']='fixture-declaration'
         a[5]['ux']['model_profile']='honoured';a[5]['ux']['model']='fixture-declaration'
         self.assertEqual(p.evaluate(*a)['status'],'passed')
+    def test_maximum_description_keeps_configuration_and_request_bound(self):
+        value = configuration()
+        value['ui']['checks'][0]['description'] = 'Ж' * 4000
+        args = fixture(value)
+        self.assertEqual(p.evaluate(*args)['status'], 'warnings')
+        self.assertLessEqual(len(args[1]['checks'][0]['description']), 4000)
+        changed = copy.deepcopy(value)
+        changed['scenarios'][0]['expectations'] = ['A different acceptance requirement']
+        self.assertNotEqual(p.project(changed, 'ui'), args[1])
+        self.assertEqual(value['ui']['checks'][0]['description'], 'Ж' * 4000)
+
+    def test_evidence_capacity_checked_by_lens_and_check(self):
+        value = configuration()
+        original = value['scenarios'][0]
+        value['scenarios'] = [dict(original, id=f'ui-{index}') for index in range(40)] + [value['scenarios'][-1]]
+        self.assertEqual(p.evaluate(*fixture(value))['status'], 'warnings')
+        value['scenarios'].append(dict(original, id='ui-extra'))
+        with self.assertRaisesRegex(p.w1.Invalid, 'ui_acceptance.*40'):
+            p.configuration(value)
+
     def test_missing_browser_required_and_optional(self):
         self.assertEqual(p.evaluate(*fixture(status='unavailable'))['status'],'blocked')
         for policy,blocking in [('ignore',False),('stop',True)]:

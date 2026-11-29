@@ -1,5 +1,9 @@
 <h1 align="center">Pri-Fly workflows</h1>
 
+[Исправления после ревью v1.58.0](docs/changes/workflow-audit-fixes.md)
+описывают подготовленные версии, совместимость и команды проверки.
+Опубликованные записи каталога закрепляют выпущенные теги.
+
 <p align="center">
   Сценарии разработки и проверки для
   <a href="https://github.com/StenHigh/prifly">Pri-Fly</a>:

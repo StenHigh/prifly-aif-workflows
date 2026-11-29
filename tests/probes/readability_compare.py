@@ -10,7 +10,7 @@ CASES=('owner-only','exhausted','disabled','clean','repaired','fail','no_work','
 def input_value(task,port):
     return json.loads((Path(task['workspace'])/task['context']['inputs'][port]['path']).read_text())
 
-def submit(binary,authority,run_id,task,verdict,values):
+def submit(binary,authority,run_id,task,verdict,values,*,expect_ok=True):
     template=verify.run(binary,'--project',authority,'session','submit','--template','--run',run_id,'--attempt',task['attempt_id'])
     template['result']['outputs']={name:slot for name,slot in template['result']['outputs'].items() if name in values}
     for port,value in values.items():
@@ -23,7 +23,7 @@ def submit(binary,authority,run_id,task,verdict,values):
     if task.get('model_profile'):
         template['model_profile']={'outcome':'unavailable','reason':'Deterministic script; no model used.'}
     report=Path(task['workspace'])/'submission.json';report.write_text(json.dumps(template))
-    verify.run(binary,'--project',authority,'session','submit','--file',report)
+    return verify.run(binary,'--project',authority,'session','submit','--file',report,expect_ok=expect_ok)
 
 def check(binary,source,case):
     with tempfile.TemporaryDirectory(prefix='readable-route-') as temporary:

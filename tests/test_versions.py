@@ -8,7 +8,12 @@ arrives, nothing says it changed.
 
 from pathlib import Path
 import subprocess
+import sys
+import tempfile
 import unittest
+from unittest.mock import patch
+
+from release_baseline import previous_release
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ("aif-classic", "aif-fanout", "aif-fix", "aif-profiled", "aif-review-evidence", "aif-ui-ux", "aif-feature", "openclaw-test-audit")
@@ -35,12 +40,15 @@ def released_source(tag, path):
 
 class ReleasedVersionTest(unittest.TestCase):
     def setUp(self):
-        # No release yet means no version anyone can already hold. A shallow
-        # clone reaches no tag either, so CI checks out the full history.
-        self.tag = git("describe", "--tags", "--abbrev=0", "--match", "v*", ok=(0, 128)).strip()
+        # A local edit on a released checkout must move relative to that
+        # release. A clean commit tagged by CI must move relative to its predecessor.
+        dirty = bool(git("status", "--porcelain", "--", *PACKAGES).strip())
+        self.tag = previous_release(ROOT, include_head=dirty)
         if not self.tag:
-            self.skipTest("no release tag is reachable from HEAD")
-        self.changed = [path for path in git("diff", "--name-only", self.tag).splitlines() if path.split("/")[0] in PACKAGES]
+            self.skipTest("no preceding stable release tag is reachable")
+        changed = set(git("diff", "--name-only", self.tag, "--", *PACKAGES).splitlines())
+        changed.update(git("ls-files", "--others", "--exclude-standard", "--", *PACKAGES).splitlines())
+        self.changed = sorted(changed)
 
     def test_a_changed_component_declares_a_new_version(self):
         for path in self.changed:
@@ -126,6 +134,37 @@ class ReleasedVersionTest(unittest.TestCase):
                 before = next((line for line in released.splitlines() if line.startswith(field)), None)
                 after = next((line for line in current.splitlines() if line.startswith(field)), None)
                 self.assertNotEqual(before, after, f"{package} changed since {self.tag} while {manifest} still declares {before!r}")
+
+
+class TagBaselineTest(unittest.TestCase):
+    def test_tagged_package_change_still_requires_version_bump(self):
+        with tempfile.TemporaryDirectory(prefix="aif-release-base-") as temporary:
+            root = Path(temporary)
+            with patch.object(sys.modules[__name__], "ROOT", root):
+                git("init", "-q", "-b", "main")
+                git("config", "user.name", "Release baseline fixture")
+                git("config", "user.email", "fixture@example.invalid")
+                git("config", "commit.gpgsign", "false")
+                package = root / "aif-classic"
+                package.mkdir()
+                (package / "workflow.yaml").write_text("package:\n  version: 1.0.0\nversion: 1.0.0\n")
+                documentation = package / "README.md"
+                documentation.write_text("before\n")
+                git("add", ".")
+                git("commit", "-qm", "release")
+                git("tag", "v1.0.0")
+                documentation.write_text("after\n")
+                git("add", ".")
+                git("commit", "-qm", "candidate")
+                git("tag", "v1.1.0-rc1")
+                for tag in (None, "v1.1.0"):
+                    if tag:
+                        git("tag", tag)
+                    with self.subTest(tag=tag):
+                        guard = ReleasedVersionTest("test_a_changed_package_declares_a_new_package_version")
+                        result = guard.run()
+                        self.assertEqual(guard.tag, "v1.0.0")
+                        self.assertEqual(len(result.failures), 1, result)
 
 
 if __name__ == "__main__":

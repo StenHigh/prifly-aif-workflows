@@ -15,8 +15,11 @@ def exact(value, fields, label):
         raise Invalid(label + ': missing or unknown fields')
 
 
+MAX_TEXT = 4000
+
+
 def text(value, label):
-    if not isinstance(value, str) or not value.strip() or len(value) > 4000:
+    if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT:
         raise Invalid(label + ': expected nonempty text (at most 4000 characters)')
 
 
@@ -75,6 +78,8 @@ def prepare(tree, settings):
 
 
 def gate(status, findings):
+    # The audit report retains the full path and finding as separate fields.
+    findings = [item if len(item) <= MAX_TEXT else item[:MAX_TEXT - 1] + '…' for item in findings]
     return {'gate': 'test-audit', 'status': status, 'blocking': status in ('failed', 'blocked'),
             'findings': findings}
 

@@ -1,23 +1,24 @@
 # Shared composition contracts
 
-`aif:package/composition-contracts@1.2.0` exports the applicability schema and
-pins `composition-contracts@1.0.0` as an exact native dependency. The dependency
-exports 16 shared schemas; the complete closure contains 17. Neither package
-declares programs, effects or capabilities. `lock.json` pins all bytes and the
-dependency lock. The current manifest digest is
-`sha256:36c5f25d2bebb8c5cd9d77967ec5a2c8f2d6cec71f04b0b864c339bd8ef8eb6d`.
+Current `aif:package/composition-contracts@1.3.0` exports
+`aif:schema/gate-result@1.3.0` and pins `composition-contracts@1.2.0`.
+The gate requires `blocking: true` when `blocking_owner_only` is true.
+Version `1.2.0` exports applicability and pins `1.0.0`, which exports
+16 shared schemas. The three exact packages coexist and export 18 schemas.
+They declare no programs, effects or capabilities.
 
-The `baselines/admitted-1.0.0/` bytes were already admitted in an acceptance
-authority. They are frozen, not a claim of a public repository release. The
-additive package never re-exports an existing schema identity: native admission
-rejects overlapping exports, even when the bytes match. Both versions coexist.
+`lock.json` pins the current package bytes and the first dependency lock.
+Each historical lock pins its own payload and dependencies. The installer
+imports the closure in dependency order. Old gate `1.2.0` remains available
+for saved Runs and packages using the prior contracts.
 
-Classic/profiled/fix 3.0.0 and UI/UX 2.0.0 explicitly depend on this package.
+Classic, Profiled and Fix in this checkout use `1.3.0`. Public UI/UX can
+still use `1.2.0`. The same installer makes both available in one authority.
 Run the following command once for each authority before compiling these packages:
 
 ```sh
 python3 tools/install_composition_contracts.py \
-  --binary /absolute/path/to/prifly-v0.13.86 \
+  --binary /absolute/path/to/prifly-v0.13.96 \
   --project /absolute/path/to/authority
 ```
 

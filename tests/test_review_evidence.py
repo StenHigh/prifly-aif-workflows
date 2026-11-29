@@ -31,6 +31,18 @@ def report(request, basis, status='executed', result='passed'):
 
 
 class CoverageTest(unittest.TestCase):
+    def test_gate_keeps_valid_maximum_length_reason(self):
+        raw = 'Ж' * 4000
+        request = config()
+        basis = self.basis
+        supplied = report(request, basis, 'executed', 'failed')
+        supplied['checks'][0]['reason'] = raw
+        gate = evidence.evaluate(request, basis, supplied, basis)
+        self.assertEqual(gate['status'], 'failed')
+        self.assertEqual(len(gate['findings'][0]), 4000)
+        self.assertTrue(gate['findings'][0].startswith('acceptance: '))
+        self.assertEqual(supplied['checks'][0]['reason'], raw)
+
     def setUp(self):
         values = {'base_commit': '0' * 40, 'head_commit': '1' * 40, 'index_digest': 'sha256:' + '2' * 64, 'files_digest': 'sha256:' + '3' * 64}
         self.basis = {'algorithm': 'git-candidate/1', **values, 'digest': evidence.digest(evidence.encoded(values))}

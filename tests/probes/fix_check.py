@@ -24,7 +24,7 @@ GOOD = 'def total(value):\n    return 0 if value is None else value\n'
 INCOMPLETE = 'def total(value):\n    return value\n'
 CASES = ('direct', 'install', 'security-off', 'extension', 'escalation', 'decision-wait', 'custom', 'blocked-plan', 'blocked-execution', 'repair-review', 'repair-check', 'repair-limit',
          'repair-security', 'blocked-chain', 'cancel-check', 'cancel-review',
-         'blocked-fix', 'owner-review', 'foreign-plan', 'plan-stop',
+         'blocked-fix', 'owner-review', 'foreign-plan', 'plan-stop', 'plan-invalid-outcome',
          'effect-refusal', 'missing-output', 'blocked-pass-check', 'blocked-pass-security', 'blocked-pass-review', 'empty-question-answer')
 
 
@@ -122,7 +122,7 @@ class Host:
             if self.case == 'blocked-fix' and self.blocked == 0:
                 self.blocked += 1
                 return 'blocked', {'implementation': implementation(tree, self.base), 'result': result('environment_unavailable', before)}
-            if self.case in ('escalation', 'decision-wait', 'custom', 'plan-stop', 'blocked-plan', 'blocked-execution'):
+            if self.case in ('escalation', 'decision-wait', 'custom', 'plan-stop', 'plan-invalid-outcome', 'blocked-plan', 'blocked-execution'):
                 assert before_rc != 0
                 (tree / 'tracked.txt').write_text('partial work\n')
                 (tree / 'untracked.txt').write_text('preserve this work\n')
@@ -168,6 +168,9 @@ class Host:
                 assert path.read_bytes() == saved
                 task.clear(); task.update(delivered)
             planned = {**prior, 'outcome': 'planned', 'execute_plan': task['decision_context']['fix_plan_execution']}
+            if self.case == 'plan-invalid-outcome':
+                planned['outcome'] = 'owner_required'
+                assert planned['execute_plan'] is True
             return 'pass', {'implementation': implementation(tree, self.base), 'result': planned}
         if step == 'fix-from-plan':
             memo = json.loads((Path(task['workspace']) / 'workspace-trees.json').read_text())
@@ -375,9 +378,10 @@ extensions:
                 assert state['outcome'] == 'partial'
                 assert [entry['step'] for entry in probe.seen] == ['warmup', 'fix-task', 'check-change', 'repair']
                 assert 'gate' in state['output_artifacts'] and command(probe.tree)[0] == 0
-            elif case in ('foreign-plan', 'plan-stop'):
+            elif case in ('foreign-plan', 'plan-stop', 'plan-invalid-outcome'):
                 assert state['outcome'] == 'partial'
                 assert 'gate' not in state['output_artifacts']
+                assert 'fix-from-plan' not in [entry['step'] for entry in probe.seen]
             elif case in ('effect-refusal', 'missing-output', 'empty-question-answer'):
                 assert probe.refusals
                 expected = 'effect_not_permitted' if case == 'effect-refusal' else 'answered_questions_invalid' if case == 'empty-question-answer' else 'output'
@@ -404,13 +408,13 @@ extensions:
                 assert (probe.tree / '.ai-factory/PLAN.md').read_text() == 'Other task ordinary plan\n'
                 assert (probe.tree / '.ai-factory/FIX_PLAN.md').read_text() == 'Other task fix plan\n'
                 assert 'fix-plan' not in [entry['step'] for entry in probe.seen]
-            if case in ('escalation', 'decision-wait', 'custom', 'plan-stop', 'blocked-plan', 'blocked-execution'):
+            if case in ('escalation', 'decision-wait', 'custom', 'plan-stop', 'plan-invalid-outcome', 'blocked-plan', 'blocked-execution'):
                 assert 'fix_plan' in state['output_artifacts']
                 assert (probe.tree / 'tracked.txt').read_text() == 'partial work\n'
                 assert (probe.tree / 'untracked.txt').read_text() == 'preserve this work\n'
                 path = probe.tree / ('.ai-factory/fix-plans/FIX_PLAN.md' if case == 'custom' else '.ai-factory/FIX_PLAN.md')
                 assert path.exists() == (case == 'custom')
-                if case not in ('plan-stop', 'blocked-plan', 'blocked-execution'): assert [p['stage'] for p in probe.captures] == ['create', 'materialize']
+                if case not in ('plan-stop', 'plan-invalid-outcome', 'blocked-plan', 'blocked-execution'): assert [p['stage'] for p in probe.captures] == ['create', 'materialize']
             return {'case': case, 'host': host, 'outcome': state.get('outcome'), 'status': state['status'],
                     'steps': [entry['step'] for entry in probe.seen], 'runs': len(probe.runs),
                     'claim_generations': sorted(set(probe.generations)), 'captures': probe.captures,

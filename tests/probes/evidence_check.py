@@ -13,7 +13,7 @@ import verify
 from run_check import clean, git_out
 from test_review_evidence import config, report
 
-CASES = ('pass', 'required-unavailable', 'missing', 'duplicate', 'unknown', 'browser-substitution',
+CASES = ('pass', 'long-finding', 'required-unavailable', 'missing', 'duplicate', 'unknown', 'browser-substitution',
          'optional-ignore', 'optional-stop', 'excluded', 'not-applicable', 'failed',
          'stale-dirty', 'stale-index', 'stale-untracked', 'stale-delete', 'stale-mode',
          'stale-request', 'session-unavailable', 'blocked-resume', 'cancel-resume', 'chained-resume', 'upgrade', 'upgrade-refusal')
@@ -104,7 +104,10 @@ def run_case(binary, case, host='codex-cli'):
                         elif case == 'duplicate': item['checks'] *= 2
                         elif case == 'unknown': item['checks'][0]['id'] = 'unknown'
                         elif case == 'browser-substitution': item['checks'][0]['evidence'][0]['method'] = 'code'
-                        elif case == 'failed': item = report(cfg, captured, result='failed')
+                        elif case in ('failed', 'long-finding'):
+                            item = report(cfg, captured, result='failed')
+                            if case == 'long-finding':
+                                item['checks'][0]['reason'] = 'Ж' * 4000
                         if case == 'session-unavailable': item['session'] = 'unavailable'
                         # Only static observations are invented by this synthetic host;
                         # the program's candidate measurement/evaluation are real.
@@ -168,6 +171,17 @@ def run_case(binary, case, host='codex-cli'):
             expected = 'succeeded' if case in ('pass', 'optional-ignore', 'excluded', 'not-applicable', 'blocked-resume', 'cancel-resume', 'chained-resume', 'upgrade', 'upgrade-refusal') else 'partial'
             assert state.get('outcome') == expected, {k:state.get(k) for k in ('status','outcome','diagnostics')}
             assert {'gate', 'report'} <= state['output_artifacts'].keys()
+            if case == 'long-finding':
+                for port in ('gate', 'report'):
+                    ref = root / (port + '-ref.json')
+                    value = root / (port + '.json')
+                    ref.write_text(json.dumps(state['output_artifacts'][port]))
+                    verify.run(binary, '--project', authority, 'artifact', 'export', '--ref', ref, '--output', value)
+                    data = json.loads(value.read_bytes())
+                    if port == 'gate':
+                        assert data['status'] == 'failed' and len(data['findings'][0]) == 4000
+                    else:
+                        assert data['checks'][0]['reason'] == 'Ж' * 4000
             assert len(claims) == 1 and set(bases) == {base}
             assert not any(a.get('step_id','').endswith(('/repair','/commit')) for a in state['attempts'].values())
             return {'case':case,'host':host,'outcome':state['outcome'],'runs':len(runs),'reader_deliveries':len(rounds),'candidate_changed':len(set(rounds))>1}

@@ -9,28 +9,18 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 
 import yaml
 
+from release_baseline import previous_release
 from verify import ROOT, PACKAGES, HOSTS, compile_package, forget_authority, prepare_repository, run
 
 
 def git(repository, *arguments):
     return subprocess.run(["git", "-C", str(repository), *arguments], check=True,
                           capture_output=True, text=True, timeout=60).stdout.strip()
-
-
-def previous_release(repository):
-    # A tag build must compare with the preceding release, not with itself.
-    tags = git(repository, "tag", "--points-at", "HEAD").splitlines()
-    revision = "HEAD^" if any(re.fullmatch(r"v\d+\.\d+\.\d+", tag) for tag in tags) else "HEAD"
-    tag = git(repository, "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "--exclude", "v*-*", revision)
-    if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
-        raise ValueError(f"Expected a stable release tag, got {tag!r}; specify --baseline")
-    return tag
 
 
 def fingerprint(raw):
@@ -177,6 +167,8 @@ def main():
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     baseline = args.baseline or previous_release(ROOT)
+    if baseline is None:
+        parser.error("No preceding stable release tag; specify --baseline")
     # Resolve before archive; never interpolate a ref into a shell command.
     commit = git(ROOT, "rev-parse", "--verify", f"{baseline}^{{commit}}")
     with tempfile.TemporaryDirectory(prefix="aif-compiled-versions-") as temporary:

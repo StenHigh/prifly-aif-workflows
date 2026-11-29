@@ -1,7 +1,7 @@
 authoring: prifly-project-workflow/1
 package:
   id: aif:package/fanout
-  version: 1.5.0
+  version: 1.6.0
   description: Optional AI Factory plan refinement with independent review perspectives.
   requires_core_protocol: "1"
   references:
@@ -11,7 +11,7 @@ package:
     step_result_schema: core:schema/step-result@1.0.0
 id: aif:workflow/fanout
 schema_version: "4"
-version: 1.5.0
+version: 1.6.0
 title: AI Factory fan-out plan refinement
 refs:
   schema_plan: "{{schema_plan}}"
@@ -34,8 +34,9 @@ stages:
     kind: call
     workflow_ref: workflow_improve-pass
     input_bindings: {plan: $inputs.plan}
-    on: {succeeded: done}
+    on: {succeeded: done, no_work: abandoned}
   done:
     kind: finish
     outcome: succeeded
     output_bindings: {plan: $stages.improve.plan}
+  abandoned: {kind: finish, outcome: rejected}

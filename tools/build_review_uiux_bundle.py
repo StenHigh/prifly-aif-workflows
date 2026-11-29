@@ -246,7 +246,7 @@ def build(target):
     common.append(put("project/workflows/w6-committed.yaml", post))
     manifest = {
         "protocol": "w6-project-bundle/1",
-        "version": "3.0.0",
+        "version": "3.1.0",
         "sources": sources,
         "dependencies": ["aif:package/composition-contracts@1.2.0"],
             "references": {**{"w6-" + k: v for k, v in CORE.items()}, "contract_schema_implementation": "aif:schema/implementation@1.2.0"},

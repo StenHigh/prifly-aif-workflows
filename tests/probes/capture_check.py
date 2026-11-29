@@ -16,7 +16,6 @@ CAPTURE = """outputs:
 
 def stand(binary, base, name, with_capture, profile):
     root = (base / name).resolve()
-    shutil.rmtree(root, ignore_errors=True)
     root.mkdir(parents=True)
     repository, authority = verify.prepare_repository(binary, root)
     warmup = repository / ".prifly" / "workflows" / "aif-classic" / "steps" / "warmup.yaml"
@@ -46,30 +45,30 @@ def main():
     parser.add_argument("--work", default="capture-check", type=Path)
     arguments = parser.parse_args()
     binary = arguments.binary.resolve(strict=True)
-    base = arguments.work.resolve()
-    shutil.rmtree(base, ignore_errors=True)
-    print(f"prifly {verify.run(binary, 'version')['version']}")
-    ordinary = {}
-    for name, with_capture, profile in (("nocapture", False, None), ("fast", True, "fast"), ("full", True, "full"), ("ultra", True, "ultra")):
-        documents, context, memo = stand(binary, base, name, with_capture, profile)
-        outputs = context["outputs"]
-        declared = documents["aif:step/warmup"].get("workspace_trees")
-        ordinary[name] = {port: value["path"] for port, value in outputs.items() if port != "plan"}
-        print(f"\n{name}:")
-        print(f"  context.json outputs      : {sorted(outputs)}")
-        print(f"  captured port in outputs  : {'plan' in outputs}")
-        print(f"  memo                      : {'absent' if memo is None else memo['ports'][0]['capture']}")
-        print(f"  declared in compiled step : {declared[0]['capture'] if declared else '<none>'}")
-        if memo and declared:
-            print(f"  memo matches the step     : {memo['ports'][0]['capture'] == declared[0]['capture']}")
-        print(f"  memo keys                 : {sorted(memo['ports'][0]) if memo else '-'}")
-        print(f"  ordinary ports            : {ordinary[name]}")
-    print(f"\nordinary ports identical across all four stands: {all(v == ordinary['nocapture'] for v in ordinary.values())}")
-    # Four Runs were started to answer this; a test Run is removed by whoever
-    # started it — the directories and the registry entries their starts left.
-    forgotten = sum(verify.forget_authority(path) for path in base.glob("*/authority"))
-    shutil.rmtree(base)
-    print(f"cleaned: 4 stands removed, {forgotten} registry entries removed")
+    base = arguments.work.absolute()
+    base.mkdir(parents=True)
+    try:
+        print(f"prifly {verify.run(binary, 'version')['version']}")
+        ordinary = {}
+        for name, with_capture, profile in (("nocapture", False, None), ("fast", True, "fast"), ("full", True, "full"), ("ultra", True, "ultra")):
+            documents, context, memo = stand(binary, base, name, with_capture, profile)
+            outputs = context["outputs"]
+            declared = documents["aif:step/warmup"].get("workspace_trees")
+            ordinary[name] = {port: value["path"] for port, value in outputs.items() if port != "plan"}
+            print(f"\n{name}:")
+            print(f"  context.json outputs      : {sorted(outputs)}")
+            print(f"  captured port in outputs  : {'plan' in outputs}")
+            print(f"  memo                      : {'absent' if memo is None else memo['ports'][0]['capture']}")
+            print(f"  declared in compiled step : {declared[0]['capture'] if declared else '<none>'}")
+            if memo and declared:
+                print(f"  memo matches the step     : {memo['ports'][0]['capture'] == declared[0]['capture']}")
+            print(f"  memo keys                 : {sorted(memo['ports'][0]) if memo else '-'}")
+            print(f"  ordinary ports            : {ordinary[name]}")
+        print(f"\nordinary ports identical across all four stands: {all(v == ordinary['nocapture'] for v in ordinary.values())}")
+    finally:
+        forgotten = sum(verify.forget_authority(path) for path in base.glob("*/authority"))
+        shutil.rmtree(base)
+    print(f"cleaned: owned stand removed, {forgotten} registry entries removed")
 
 if __name__ == "__main__":
     main()

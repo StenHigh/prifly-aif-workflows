@@ -61,6 +61,21 @@ class Installation(unittest.TestCase):
         )
         return install.plan(**{**args, **overrides})
 
+    def test_preserves_scoped_overlay_authoring_or_refuses_before_write(self):
+        overlay = self.folder / "extend.yaml"
+        scoped = [{"id": "owner", "point": "before-verify", "call": "owner-measure"}]
+        for version in ("4", "5"):
+            overlay.write_text(json.dumps({"authoring": f"prifly-extension/{version}", "extensions": scoped}))
+            _, changes = self.plan()
+            after = json.loads(changes[overlay])
+            self.assertEqual(after["authoring"], f"prifly-extension/{version}")
+            self.assertEqual(after["extensions"][:1], scoped)
+        overlay.write_text(json.dumps({"authoring": "prifly-extension/2", "extensions": scoped}))
+        old = overlay.read_bytes()
+        with self.assertRaisesRegex(ValueError, "scoped extension points"):
+            self.plan()
+        self.assertEqual(overlay.read_bytes(), old)
+
     def test_preserves_root_and_existing_overlay_and_profile4(self):
         original = (self.folder / "workflow.yaml").read_bytes()
         extension = install.load((self.folder / "extend.yaml").read_text())

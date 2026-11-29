@@ -114,8 +114,12 @@ def obj(value, fields, where):
         raise Invalid(where + ': missing or unknown fields')
 
 
+MAX_TEXT = 4000
+MAX_CHECK_EVIDENCE = 40
+
+
 def text(value, where):
-    if not isinstance(value, str) or not value.strip() or len(value) > 4000:
+    if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT:
         raise Invalid(where + ': expected nonempty text')
 
 
@@ -156,6 +160,8 @@ def request(value):
 
 
 def gate(status, findings, blocking=False, owner=False):
+    # Findings here are summaries. The sealed reader report keeps full evidence.
+    findings = [item if len(item) <= MAX_TEXT else item[:MAX_TEXT - 1] + '…' for item in findings]
     return {'gate': 'review', 'status': status, 'blocking': blocking, 'blocking_owner_only': owner,
             'findings': findings, 'suggested_next': '/aif-fix' if blocking and not owner else 'continue'}
 
@@ -201,7 +207,7 @@ def evaluate(config, before, report, current, request_digest=None):
             status = check['status']
             if status not in ('executed', 'unavailable', 'excluded', 'not_applicable') or check['result'] not in ('passed', 'failed', 'warnings', 'not_run'):
                 raise Invalid('Invalid check status/result')
-            if not isinstance(check['evidence'], list) or len(check['evidence']) > 40 or not isinstance(check['reason'], str):
+            if not isinstance(check['evidence'], list) or len(check['evidence']) > MAX_CHECK_EVIDENCE or not isinstance(check['reason'], str):
                 raise Invalid('Invalid reason/evidence')
             expected = 'excluded' if not spec['enabled'] else 'not_applicable' if not spec['applicable'] else None
             if expected and status != expected or not expected and status in ('excluded', 'not_applicable'):

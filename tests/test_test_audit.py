@@ -53,6 +53,17 @@ class AuditTest(unittest.TestCase):
         git(self.tree, 'commit', '-qm', 'Independent baseline')
         self.config = settings(git(self.tree, 'rev-parse', 'HEAD'))
 
+    def test_path_prefix_keeps_valid_maximum_length_finding(self):
+        request = self.changed()
+        supplied = report(request, 'failed')
+        raw = 'Ж' * 4000
+        supplied['files'][0]['findings'] = [raw]
+        gate = a.evaluate(self.tree, request, supplied, supplied["request_digest"])
+        self.assertEqual(gate['status'], 'failed')
+        self.assertEqual(len(gate['findings'][0]), 4000)
+        self.assertTrue(gate['findings'][0].startswith('tests/test_greeting.py: '))
+        self.assertEqual(supplied['files'][0]['findings'], [raw])
+
     def changed(self):
         self.test.write_text(self.test.read_text() + 'def test_name():\n    assert greet("Ada") == "Hello Ada"\n')
         return a.prepare(self.tree, self.config)
