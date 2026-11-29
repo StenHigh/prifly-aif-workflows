@@ -12,7 +12,7 @@
 
 Завершите работу активных Run в текущем проекте. Сохраните изменения проекта в Git. Сохраните отдельно локальные настройки из `.prifly/local.yaml` и критерии из `PROJECT.md` вашего runner. Для клона зафиксируйте в Git действующий профиль и проектные расширения. Посмотрите `packages` и `launches` в `.prifly/project.yaml`. Запишите имена установленных пакетов, их `origin` и имена нужных запусков.
 
-Подставьте абсолютные пути. `AUTHORITY` — каталог состояния из `authority_root` в `.prifly/local.yaml`. `SOURCE` — отдельный checkout этого репозитория. Для `TARGET_REF` возьмите тег нового выпуска. До публикации используйте согласованный коммит кандидата.
+Подставьте абсолютные пути. `AUTHORITY` — каталог состояния из `authority_root` в `.prifly/local.yaml`. `SOURCE` — отдельный checkout этого репозитория. `TARGET_REF` выбирает выпуск `v1.60.0`.
 
 ```bash
 BIN=/absolute/path/to/prifly
@@ -20,7 +20,7 @@ PROJECT=/absolute/path/to/project
 AUTHORITY=/absolute/path/to/project-authority
 SOURCE=/absolute/path/to/aif-workflows
 SCRATCH=/absolute/path/to/new-scratch
-TARGET_REF=REPLACE_WITH_RELEASE_TAG_OR_COMMIT
+TARGET_REF=v1.60.0
 HOST=codex-cli
 
 "$BIN" version --json

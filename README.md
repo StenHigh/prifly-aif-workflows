@@ -1,7 +1,7 @@
 <h1 align="center">Pri-Fly workflows</h1>
 
-[Выпуск v1.59.0](docs/releases/v1.59.0.md) включает исправления после архитектурного ревью.
-[Команды и результаты аудита](docs/changes/workflow-audit-fixes.md) описывают проверенные сценарии.
+[Выпуск v1.60.0](docs/releases/modern-workflow-contracts.md) обновляет форматы всех восьми workflow.
+[Руководство по переходу](docs/upgrade-workflows.md) помогает перенести настройки существующих проектов.
 
 <p align="center">
   Сценарии разработки и проверки для
@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/StenHigh/prifly-aif-workflows/actions/workflows/verify.yml"><img src="https://github.com/StenHigh/prifly-aif-workflows/actions/workflows/verify.yml/badge.svg" alt="verify"></a>
   <a href="https://github.com/StenHigh/prifly-aif-workflows/tags"><img src="https://img.shields.io/github/v/tag/StenHigh/prifly-aif-workflows?label=release&amp;color=1f6feb" alt="latest tag"></a>
-  <img src="https://img.shields.io/badge/pri--fly-%E2%89%A5%200.13.90-00ADD8" alt="Pri-Fly ≥ 0.13.90">
+  <img src="https://img.shields.io/badge/pri--fly-%E2%89%A5%200.13.98-00ADD8" alt="Pri-Fly ≥ 0.13.98">
   <img src="https://img.shields.io/badge/hosts-codex--cli%20%C2%B7%20codex--app%20%C2%B7%20claude--code-4b5563" alt="hosts">
 </p>
 
@@ -68,11 +68,11 @@ Run с повтором writer и проверок. Для partial-плана т
 workflow или отдельная очередь не добавляются.
 
 **Для пилота эпика** отдельный запуск `epic-classic` включает серии ревью
-с решениями в чате. Core 0.13.96 сохраняет Run при ожидании ресурса и ответа.
+с решениями в чате. Pri-Fly сохраняет Run при ожидании ресурса и ответа.
 Проект подтверждает слияния GitLab перед допуском зависимой задачи.
 [Настройка и команды](examples/classic-epic/README.md).
 
-**Для приёмки внутри своего workflow** используйте [review/UI/UX через `extend`](examples/review-uiux-extensions/README.md). Три варианта W6 проверяют текущий Run перед commit. В кандидате W6 **3.3.0** использует общие схемы **2.0.0**.
+**Для приёмки внутри своего workflow** используйте [review/UI/UX через `extend`](examples/review-uiux-extensions/README.md). Три варианта W6 проверяют текущий Run перед commit. W6 **3.3.0** использует общие схемы **2.0.0**.
 
 **Для проверки готовых изменений** `aif-review-evidence` и `aif-ui-ux`
 возвращают отчёты и итог приёмки; исправление кода и commit остаются отдельным
@@ -80,19 +80,19 @@ workflow или отдельная очередь не добавляются.
 связана с реализацией и повторяется после исправлений. Для браузерных проверок
 понадобится [контракт тестовой среды проекта](docs/product-review-environment.md).
 
-**Выпуск v1.59.0** включает Classic и Profiled **3.3.0** и Fix **3.1.0**.
-Обычный запуск требует Pri-Fly **0.13.90+**. Проект задаёт предел описания в
+**Выпуск v1.60.0** включает Classic и Profiled **3.4.0** и Fix **3.2.0**.
+Для запуска используйте Pri-Fly **0.13.98**. Проект задаёт предел описания в
 `project/compile-values.yaml` установленного workflow. Значение по умолчанию — 12 000 Unicode-символов.
 Проектные компоненты читают схему задачи через `{{schema_task}}`.
-[Руководство выпуска](docs/releases/v1.59.0.md) · [Готовые входы](examples/task-description-limit/README.md)
+[Руководство выпуска](docs/releases/modern-workflow-contracts.md) · [Готовые входы](examples/task-description-limit/README.md)
 
-**Кандидат следующего выпуска** использует один самостоятельный пакет схем **2.0.0**. Все восемь пакетов используют формат папки `/3` и расширения `/5`. Fix вызывает публичный UI/UX из `before-quality` через один типизированный шаг. [Руководство кандидата](docs/releases/modern-workflow-contracts.md) · [Пример Fix](examples/fix-uiux/README.md)
+Выпуск использует один самостоятельный пакет схем **2.0.0**. Все восемь пакетов используют формат папки `/3` и расширения `/5`. Fix вызывает публичный UI/UX из `before-quality` через один типизированный шаг. [Пример Fix](examples/fix-uiux/README.md)
 
 | Вариант | Контракт описания задачи | Подключение |
 | --- | --- | --- |
-| Classic, Profiled и Fix из v1.59.0 | Собственная схема task 1.2.0 с проектным пределом | [Самостоятельный запуск и обновление](examples/task-description-limit/README.md) |
-| W6 project-copy bundle 3.3.0 (кандидат) | Проверяет текущий кандидат перед commit в Classic или Profiled | [Отдельное opt-in подключение](examples/review-uiux-extensions/README.md) |
-| Public UI/UX 3.0.0 (кандидат) | Общий `review-task`, полный текст и контрольная сумма задачи Fix | [Публичный UI/UX внутри Fix](examples/fix-uiux/README.md) |
+| Classic, Profiled и Fix из v1.60.0 | Собственная схема task 1.2.0 с проектным пределом | [Самостоятельный запуск и обновление](examples/task-description-limit/README.md) |
+| W6 project-copy bundle 3.3.0 | Проверяет текущий кандидат перед commit в Classic или Profiled | [Отдельное opt-in подключение](examples/review-uiux-extensions/README.md) |
+| Public UI/UX 3.0.0 | Общий `review-task`, полный текст и контрольная сумма задачи Fix | [Публичный UI/UX внутри Fix](examples/fix-uiux/README.md) |
 
 **Выпуск v1.57.0: unified composition `/5`.** Classic/profiled/fix/UIUX2.0.0
 используют public imports, scoped points и общую exact schema dependency.
@@ -162,20 +162,19 @@ AI Factory развиваются здесь.
 
 [Переход существующего проекта на новые версии](docs/upgrade-workflows.md) описывает обновление пакетов и настройку новых запусков.
 
-Выпуск v1.59.0 проверен на официальном Pri-Fly **0.13.96**.
-Classic, Profiled, Fix и W6 поддерживают **0.13.90**. Для эпика нужен **0.13.96**.
+Для выпуска v1.60.0 используйте официальный Pri-Fly **0.13.98**.
 
 ```sh
 prifly project workflows add aif-classic          # запись официального каталога
 prifly project workflows add aif-fanout
 prifly project workflows add aif-profiled
-prifly project workflows add aif-fix              # 3.1.0: общие схемы устанавливаются отдельно
-prifly project workflows add aif-review-evidence  # проверка готового кода; >= 0.13.76
-prifly project workflows add aif-ui-ux            # 2.1.0: общие схемы устанавливаются отдельно
-prifly project workflows add aif-feature          # небольшая новая фича; >= 0.13.77
+prifly project workflows add aif-fix              # требуется общий пакет схем
+prifly project workflows add aif-review-evidence  # проверка готового кода
+prifly project workflows add aif-ui-ux            # требуется общий пакет схем
+prifly project workflows add aif-feature          # небольшая новая фича
 prifly project workflows add openclaw-test-audit  # аудит тестов; без AI Factory skills
 # или напрямую из этого репозитория
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.59.0
+prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.60.0
 ```
 
 Команда копирует папку в `.prifly/workflows/aif-classic/`, объявляет package и
@@ -184,13 +183,13 @@ launch в `.prifly/project.yaml` и записывает `origin` с exact commi
 `prifly project start`.
 
 Для Classic, Profiled, Fix и UI/UX установите общий пакет схем до compile и prepare.
-`WORKFLOW_SOURCE` — отдельный checkout v1.59.0.
+`WORKFLOW_SOURCE` — отдельный checkout v1.60.0.
 `PRIFLY_AUTHORITY` — существующая authority целевого проекта из его local settings.
 
 ```sh
-WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.59.0
+WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.60.0
 PRIFLY_AUTHORITY=/absolute/project-authority
-git clone --branch v1.59.0 --depth 1 \
+git clone --branch v1.60.0 --depth 1 \
   https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
 python3 "$WORKFLOW_SOURCE/tools/install_composition_contracts.py" \
   --binary "$(command -v prifly)" --project "$PRIFLY_AUTHORITY"
@@ -198,7 +197,7 @@ python3 "$WORKFLOW_SOURCE/tools/install_composition_contracts.py" \
 
 Каталог копирует только выбранную папку workflow. Он не копирует `contracts/`
 и `tools/`, не импортирует зависимость и не меняет старые Runs.
-[Руководство выпуска](docs/releases/v1.59.0.md) описывает обновление и миграцию проектных компонентов.
+[Руководство выпуска](docs/releases/modern-workflow-contracts.md) описывает обновление и миграцию проектных компонентов.
 
 В Pri-Fly 0.13.76 runner `prifly-run` может предложить workflow по описанию
 задачи и установленным сценариям. Пользователь выбирает workflow и просматривает
@@ -337,7 +336,7 @@ Baseline восьми пакетов повторно проверен на **Pr
 возвращается с `pass` и останавливает Run как `partial`.
 [README пакета](aif-fix/README.md) описывает входы, решения, две политики
 fix-плана и resume; [инструкция пилоту](docs/pilot-aif-fix-v1.51.0.md) — установку
-и сценарии приёмки. Запись каталога — [catalog/aif-fix.yaml](catalog/aif-fix.yaml).
+и сценарии приёмки. Запись каталога — [официальный каталог](https://github.com/StenHigh/prifly-workflows/blob/main/catalog.yaml).
 
 - Tag репозитория `vX.Y.Z` — то, на что указывает каталог (`ref` + pinned
   `commit`).

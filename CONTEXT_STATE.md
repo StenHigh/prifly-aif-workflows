@@ -6,6 +6,12 @@
 движка 0.10–0.13.54, переход на AI Factory 2.19.0, WorkflowRevision v4) —
 в git: `git show d388b92:CONTEXT_STATE.md` (2330 строк, оглавление — `mdq tree`).
 
+## Выпуск v1.60.0 · 2026-11-30
+
+Ворота выверены против выпущенного Pri-Fly `v0.13.98`. Более новых стабильных версий перед подготовкой не было.
+[PR №23](https://github.com/StenHigh/prifly-aif-workflows/pull/23) влит в main коммитом `49b2f6c`. [Все шесть заданий CI PR](https://github.com/StenHigh/prifly-aif-workflows/actions/runs/46309187300) прошли.
+[Руководство выпуска](docs/releases/modern-workflow-contracts.md) описывает версии, установку и отдельный opt-in. [Руководство перехода](docs/upgrade-workflows.md) показывает обновление с сохранением проектных настроек.
+
 ## Модернизация — форматы оставшихся пакетов · 2026-11-29
 
 Ворота verify/compatibility выверены против выпущенного Pri-Fly `v0.13.98`. Новых выпусков нет.

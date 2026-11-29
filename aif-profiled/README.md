@@ -1,12 +1,12 @@
 # AI Factory profiled workflow
 
-Profiled 3.2.0 derives its review graph from Classic.
-The [epic pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.59.0/examples/classic-epic)
+Profiled 3.4.0 derives its review graph from Classic.
+The [epic pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/classic-epic)
 opts in through its own Classic launch.
 
-## Project task limit in v1.58.0
+## Project task limit
 
-Requires **Pri-Fly >=0.13.90** and Project profile `/3`, `/4` or `/5`.
+Use **Pri-Fly 0.13.98** and Project profile `/3`, `/4` or `/5`.
 The package declares `task_description_limit` in `compile-parameters.yaml`.
 The default is **12000 Unicode characters**. The allowed range is
 `1..9007199254740991`, Core's safe JSON integer range. Other input/document
@@ -32,7 +32,7 @@ The former external `{{contract_schema_task}}` alias is removed from these packa
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
 Profiled 3.4.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
 
-[Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.59.0/examples/task-description-limit).
+[Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.
 
 

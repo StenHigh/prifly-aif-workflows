@@ -1,7 +1,7 @@
 # Проектный предел описания задачи
 
-Пример использует Classic и Profiled **3.4.0** или Fix **3.2.0** из текущего кандидата.
-Установите официальный Pri-Fly **0.13.98**. [Руководство кандидата](../../docs/releases/modern-workflow-contracts.md)
+Пример использует Classic и Profiled **3.4.0** или Fix **3.2.0** из выпуска v1.60.0.
+Установите официальный Pri-Fly **0.13.98**. [Руководство выпуска](../../docs/releases/modern-workflow-contracts.md)
 Project profile должен иметь версию `/3`, `/4` или `/5`.
 Для вывода старой сборки после зависимых Run используйте [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` предназначен для необратимого отзыва доверия.
@@ -22,7 +22,7 @@ package compile-parameters.yaml + project/compile-values.yaml
 
 ## Подготовка и самостоятельный запуск
 
-Замените три абсолютных пути. `WORKFLOW_SOURCE` — checkout кандидата с contracts и tools.
+Замените три абсолютных пути. `WORKFLOW_SOURCE` — checkout v1.60.0 с contracts и tools.
 `PRIFLY_BIN` — официальный released binary; `REPOSITORY` — целевой Git-проект.
 Команды ниже предназначены для нового проекта. В существующем проекте пропустите `project init`.
 `SOURCE_REF` фиксирует коммит. Используйте проверенный checkout с этим примером.
@@ -186,7 +186,7 @@ inputs:
   task: {schema_ref: "{{schema_task}}"}
 ```
 
-В кандидате следующего выпуска [публичный UI/UX внутри Fix](../fix-uiux/README.md) использует эту же длинную задачу. Шаг передаёт байты задачи через общую схему `review-task`. Приёмка Classic и Profiled перед commit показана в [примере W6](../review-uiux-extensions/README.md).
+[Публичный UI/UX внутри Fix](../fix-uiux/README.md) использует эту же длинную задачу. Шаг передаёт байты задачи через общую схему `review-task`. Приёмка Classic и Profiled перед commit показана в [примере W6](../review-uiux-extensions/README.md).
 
 ## Проверка примера
 
