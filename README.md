@@ -69,7 +69,7 @@ workflow или отдельная очередь не добавляются.
 Проект подтверждает слияния GitLab перед допуском зависимой задачи.
 [Настройка и команды](examples/classic-epic/README.md).
 
-**Для приёмки внутри своего workflow** есть [review/UI/UX через `extend`](examples/review-uiux-extensions/README.md): три opt-in варианта проверяют candidate текущего Run перед commit, с gate и отчётами. Текущий project-copy bundle **3.0.0** требует Core **≥0.13.90**, classic/profiled **3.0.0** и явную установку общих схем. Подключение проектное; шаблоны canonical classic/profiled не переписываются.
+**Для приёмки внутри своего workflow** используйте [review/UI/UX через `extend`](examples/review-uiux-extensions/README.md). Три opt-in варианта проверяют текущий Run перед commit. Project-copy bundle **3.0.0** требует Core **≥0.13.90**, Classic или Profiled из **v1.58.0** и общий пакет схем.
 
 **Для проверки готовых изменений** `aif-review-evidence` и `aif-ui-ux`
 возвращают отчёты и итог приёмки; исправление кода и commit остаются отдельным
@@ -77,21 +77,16 @@ workflow или отдельная очередь не добавляются.
 связана с реализацией и повторяется после исправлений. Для браузерных проверок
 понадобится [контракт тестовой среды проекта](docs/product-review-environment.md).
 
-**Classic/profiled/fix 3.0.0 в main: проектный предел task.description.**
-Требуется Pri-Fly **0.13.90+**. Пакет объявляет compile parameter; проект задаёт число в
-`project/compile-values.yaml` установленного workflow. Default12 000 сохраняется.
-Task становится owned schema1.2.0; project consumers используют `{{schema_task}}`.
-[Готовый task16557 и config32000](examples/task-description-limit/README.md),
-[миграция и совместимость](docs/changes/configure-task-description-limit/release-guide.md).
-[PR #16](https://github.com/StenHigh/prifly-aif-workflows/pull/16) смёржен; полный CI прошёл все шесть заданий.
-Проверенный source: `72eb8861263d15079d767c6c6106e8c240f738d0`. Tag v1.58.0 ещё не опубликован.
-Обычный каталог ниже устанавливает пакеты v1.57.0 с прежним контрактом task.
-Для настройки предела используйте явный source из нового примера.
+**Выпуск v1.58.0** включает Classic и Profiled **3.2.0** и Fix **3.0.0**.
+Обычный запуск требует Pri-Fly **0.13.90+**. Проект задаёт предел описания в
+`project/compile-values.yaml` установленного workflow. Значение по умолчанию — 12 000 Unicode-символов.
+Проектные компоненты читают схему задачи через `{{schema_task}}`.
+[Руководство выпуска](docs/releases/v1.58.0.md) · [Готовые входы](examples/task-description-limit/README.md)
 
 | Вариант | Контракт описания задачи | Подключение |
 | --- | --- | --- |
-| Classic/profiled/fix 3.0.0 из проверенного source | Owned task1.2.0; default 12 000, значение задаёт проект | [Самостоятельный запуск и обновление](examples/task-description-limit/README.md) |
-| W6 project-copy bundle 3.0.0 | Использует `schema_task` своего classic/profiled 3.0.0 | [Отдельное opt-in подключение](examples/review-uiux-extensions/README.md) |
+| Classic, Profiled и Fix из v1.58.0 | Собственная схема task 1.2.0 с проектным пределом | [Самостоятельный запуск и обновление](examples/task-description-limit/README.md) |
+| W6 project-copy bundle 3.0.0 | Использует `schema_task` установленного Classic или Profiled | [Отдельное opt-in подключение](examples/review-uiux-extensions/README.md) |
 | Public UI/UX 2.0.0 и consumer 2.0.0 из v1.57.0 | Frozen task1.1.0; предел 12 000 | [Public imports и их границы](examples/unified-composition/README.md) |
 
 **Выпуск v1.57.0: unified composition `/5`.** Classic/profiled/fix/UIUX2.0.0
@@ -160,22 +155,20 @@ AI Factory развиваются здесь.
 
 ## Установка в проект
 
-Для classic/profiled/fix **3.0.0** используйте [установку точного source](examples/task-description-limit/README.md#подготовка-и-самостоятельный-запуск).
-Команды каталога в этом разделе относятся к опубликованному **v1.57.0**.
-
-Для набора v1.57.0 используйте Pri-Fly **0.13.86** и новее
-(официальный бинарник из GitHub Releases):
+Для полного набора v1.58.0 используйте официальный Pri-Fly **0.13.90** или новее.
+Для эпика нужен Core **0.13.96**. Начните с нужного пакета.
 
 ```sh
 prifly project workflows add aif-classic          # запись официального каталога
 prifly project workflows add aif-fanout
-prifly project workflows add aif-fix              # 2.0.0: общие схемы устанавливаются отдельно
+prifly project workflows add aif-profiled
+prifly project workflows add aif-fix              # 3.0.0: общие схемы устанавливаются отдельно
 prifly project workflows add aif-review-evidence  # проверка готового кода; >= 0.13.76
 prifly project workflows add aif-ui-ux            # 2.0.0: общие схемы устанавливаются отдельно
 prifly project workflows add aif-feature          # небольшая новая фича; >= 0.13.77
 prifly project workflows add openclaw-test-audit  # аудит тестов; без AI Factory skills
 # или напрямую из этого репозитория
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.57.0
+prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.58.0
 ```
 
 Команда копирует папку в `.prifly/workflows/aif-classic/`, объявляет package и
@@ -183,14 +176,14 @@ launch в `.prifly/project.yaml` и записывает `origin` с exact commi
 исполняется и не становится trusted: доверие package решается при
 `prifly project start`.
 
-Для classic/profiled/fix/UIUX2.0.0 до compile/prepare явно установите общий пакет
-схем. `WORKFLOW_SOURCE` — отдельный точный checkout v1.57.0.
+Для Classic, Profiled, Fix и UI/UX установите общий пакет схем до compile и prepare.
+`WORKFLOW_SOURCE` — отдельный checkout v1.58.0.
 `PRIFLY_AUTHORITY` — существующая authority целевого проекта из его local settings.
 
 ```sh
-WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.57.0
+WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.58.0
 PRIFLY_AUTHORITY=/absolute/project-authority
-git clone --branch v1.57.0 --depth 1 \
+git clone --branch v1.58.0 --depth 1 \
   https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
 python3 "$WORKFLOW_SOURCE/tools/install_composition_contracts.py" \
   --binary "$(command -v prifly)" --project "$PRIFLY_AUTHORITY"
@@ -198,7 +191,7 @@ python3 "$WORKFLOW_SOURCE/tools/install_composition_contracts.py" \
 
 Каталог копирует только выбранную папку workflow. Он не копирует `contracts/`
 и `tools/`, не импортирует зависимость и не меняет старые Runs.
-[Руководство миграции](docs/releases/v1.57.0.md) описывает обновление owner extensions.
+[Руководство выпуска](docs/releases/v1.58.0.md) описывает обновление и миграцию проектных компонентов.
 
 В Pri-Fly 0.13.76 runner `prifly-run` может предложить workflow по описанию
 задачи и установленным сценариям. Пользователь выбирает workflow и просматривает

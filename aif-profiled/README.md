@@ -1,9 +1,10 @@
 # AI Factory profiled workflow
 
-The 3.2.0 candidate derives its review graph from Classic.
-The [epic pilot](../examples/classic-epic/README.md) opts in through its own Classic launch.
+Profiled 3.2.0 derives its review graph from Classic.
+The [epic pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.58.0/examples/classic-epic)
+opts in through its own Classic launch.
 
-## Project task limit: 3.0.0 candidate
+## Project task limit in v1.58.0
 
 Requires **Pri-Fly >=0.13.90** and Project profile `/3`, `/4` or `/5`.
 The package declares `task_description_limit` in `compile-parameters.yaml`.
@@ -31,9 +32,8 @@ The former external `{{contract_schema_task}}` alias is removed from these packa
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
 Other shared schemas still require the explicit composition-contracts installation.
 
-[Complete candidate setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/blob/codex/issue-3-task-description-limit/examples/task-description-limit/README.md).
-The candidate is not a published repository tag. The published2.0.0 references below
-retain their historical installation and migration scope.
+[Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.58.0/examples/task-description-limit).
+The 2.0.0 section below records the previous release.
 
 
 ## Unified composition 2.0.0

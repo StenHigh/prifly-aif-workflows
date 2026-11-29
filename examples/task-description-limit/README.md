@@ -1,8 +1,7 @@
 # Проектный предел описания задачи
 
-Пример предназначен для classic/profiled/fix **3.0.0** из main и released Pri-Fly **0.13.90+**.
-[PR #16](https://github.com/StenHigh/prifly-aif-workflows/pull/16) смёржен; tag v1.58.0 ещё не опубликован.
-Проверенный source: `72eb8861263d15079d767c6c6106e8c240f738d0`. Обычный каталог пока устанавливает прежний v1.57.0.
+Пример использует Classic и Profiled **3.2.0** или Fix **3.0.0** из v1.58.0.
+Установите официальный Pri-Fly **0.13.90** или новее. [Руководство выпуска](../../docs/releases/v1.58.0.md)
 Project profile должен иметь версию `/3`, `/4` или `/5`.
 Для вывода старой сборки после зависимых Run используйте [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` предназначен для необратимого отзыва доверия.
@@ -26,7 +25,7 @@ package compile-parameters.yaml + project/compile-values.yaml
 Замените три абсолютных пути. `WORKFLOW_SOURCE` — новая папка для checkout проверенного source, включая contracts и tools.
 `PRIFLY_BIN` — официальный released binary; `REPOSITORY` — целевой Git-проект.
 Команды ниже предназначены для нового проекта. В существующем проекте пропустите `project init`.
-`SOURCE_COMMIT` фиксирует проверенную реализацию. Существующий checkout просмотрите перед использованием.
+`RELEASE_REF` фиксирует выпуск. Существующий checkout просмотрите перед использованием.
 
 ```bash
 PRIFLY_BIN=/absolute/path/to/prifly-v0.13.90
@@ -41,13 +40,13 @@ fi
 NAMING_ARGS=()
 # Если профиль проекта объявляет naming input worktree, задайте:
 # NAMING_ARGS=(--naming-input worktree=/absolute/path/to/project-valid-naming.json)
-SOURCE_COMMIT=72eb8861263d15079d767c6c6106e8c240f738d0
-git clone --no-checkout https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
-git -C "$WORKFLOW_SOURCE" checkout --detach "$SOURCE_COMMIT"
+RELEASE_REF=v1.58.0
+git clone --branch "$RELEASE_REF" --depth 1 \
+  https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
 
 "$PRIFLY_BIN" project init --repository "$REPOSITORY" --host codex-cli
 "$PRIFLY_BIN" project workflows add "$WORKFLOW_SOURCE" \
-  --path "$FLOW" --name "$FLOW" --ref "$SOURCE_COMMIT" --repository "$REPOSITORY"
+  --path "$FLOW" --name "$FLOW" --ref "$RELEASE_REF" --repository "$REPOSITORY"
 ```
 
 Подставьте state root, который вернула команда `project init`, в `AUTHORITY`.
@@ -129,7 +128,7 @@ cat "$SCRATCH/start.json"
 Для установленного classic выполните update вместо повторного add:
 
 ```bash
-"$PRIFLY_BIN" project workflows update "$FLOW" --repository "$REPOSITORY" --ref "$SOURCE_COMMIT"
+"$PRIFLY_BIN" project workflows update "$FLOW" --repository "$REPOSITORY" --ref "$RELEASE_REF"
 ```
 
 `FLOW` должен совпадать с реальным именем установленного workflow и его origin.

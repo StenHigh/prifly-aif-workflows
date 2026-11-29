@@ -17,7 +17,7 @@ native вложенный workflow через проектный `extend.yaml`. 
 rejected. Локальный commit к этому моменту **может существовать**: вставка не
 даёт атомарную блокировку файлов и ничего не откатывает.
 
-Текущий project-copy bundle3.0.0 требует **Pri-Fly ≥0.13.90**, classic/profiled3.0.0,
+Текущий project-copy bundle 3.0.0 требует **Pri-Fly ≥0.13.90**, Classic или Profiled из v1.58.0,
 общий пакет схем1.2.0, Python3.10+ и
 AI Factory2.19.0 skills выбранного host, включая `aif-review`. Для установки
 примеров нужен PyYAML6; runtime workers используют stdlib. Первый scope —
@@ -36,7 +36,7 @@ Frozen public imports сохраняют прежний task1.1.0; новая н
 
 Дальнейшие команды выполняются из корня целевого Git-проекта с существующей
 `.prifly/project.yaml`. Подставьте абсолютный путь к checkout этого репозитория
-вместо `/absolute/path/to/aif-workflows`. Используйте проверенный source `72eb8861263d15079d767c6c6106e8c240f738d0` по [командам checkout](../task-description-limit/README.md#подготовка-и-самостоятельный-запуск); tag v1.58.0 ещё не опубликован. Старые примеры для v1.53–v1.56
+вместо `/absolute/path/to/aif-workflows`. Используйте v1.58.0 по [командам checkout](../task-description-limit/README.md#подготовка-и-самостоятельный-запуск). Старые примеры для v1.53–v1.56
 остаются на своих tags. Этот compatibility recipe сохраняет корневую вставку
 `prifly-extension/2`; новые public imports и scoped points показаны в
 [основном примере /5](../unified-composition/README.md).
@@ -80,7 +80,7 @@ claimed repository_workspace; внешний старый deployment не под
 Если classic ещё не установлен:
 
 ```sh
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-classic --ref 72eb8861263d15079d767c6c6106e8c240f738d0 --repository .
+prifly project workflows add StenHigh/prifly-aif-workflows --path aif-classic --ref v1.58.0 --repository .
 ```
 
 До preview явно установите схемы в существующую authority проекта. Укажите

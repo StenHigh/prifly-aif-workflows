@@ -1,6 +1,6 @@
 # Самостоятельные fanout и fix
 
-Для standalone fix3.0.0 из main используйте [пример task limit](../task-description-limit/README.md#самостоятельный-fix).
+Для самостоятельного Fix 3.0.0 из v1.58.0 используйте [пример task limit](../task-description-limit/README.md#самостоятельный-fix).
 Он содержит exact source, owner config и команды для Pri-Fly0.13.90. Ниже сохранены исторические tags.
 
 Этот пример закрепляет прежние версии пакетов. Для пакетов2.0.0 и явной установки
