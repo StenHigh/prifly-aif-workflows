@@ -33,6 +33,7 @@ Cross-owner consumers of the frozen task1.1.0 type require an explicit compatibl
 Other shared schemas still require the explicit composition-contracts installation.
 
 [Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.59.0/examples/task-description-limit).
+For Fix 3.2.0, [enable public UI/UX at `before-quality`](../examples/fix-uiux/README.md). Install the shared schemas 2.0.0 from the same checkout.
 The 2.0.0 section below records the previous release.
 
 
@@ -123,7 +124,7 @@ fallback follow upstream; missing executable automation alone is not unreproduce
 Success exports the final implementation and quality gate, plus a native fix_plan
 only when the plan route ran. No ordinary `plan` output is required or fabricated.
 
-Catalog installation copies this package folder only. Obtain the exact v1.57.0
+Catalog installation copies this package folder only. Obtain the same
 source checkout separately. Run its `tools/install_composition_contracts.py`
 against the selected authority before compilation. The package installer does
 not install this dependency or copy the repository tools automatically.

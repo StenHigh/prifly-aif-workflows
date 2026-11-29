@@ -1,6 +1,6 @@
 {
   "authoring": "prifly-step/1",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "worker",
   "effects": {
     "class": "none",
@@ -14,7 +14,7 @@
       "schema_ref": "{{contract_schema_implementation}}"
     },
     "task": {
-      "schema_ref": "{{contract_schema_task}}"
+      "schema_ref": "{{contract_schema_review-task}}"
     },
     "candidate": {
       "schema_ref": "{{contract_schema_candidate}}"

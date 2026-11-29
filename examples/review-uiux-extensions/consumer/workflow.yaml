@@ -12,7 +12,7 @@
       "contract_schema_implementation": "aif:schema/implementation@1.2.0"
     },
     "dependencies": [
-      "aif:package/composition-contracts@1.2.0"
+      "aif:package/composition-contracts@2.0.0"
     ]
   },
   "id": "w6-example:workflow/consumer",

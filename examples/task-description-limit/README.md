@@ -1,7 +1,7 @@
 # Проектный предел описания задачи
 
-Пример использует Classic и Profiled **3.3.0** или Fix **3.1.0** из v1.59.0.
-Установите официальный Pri-Fly **0.13.90** или новее. [Руководство выпуска](../../docs/releases/v1.59.0.md)
+Пример использует Classic и Profiled **3.4.0** или Fix **3.2.0** из текущего кандидата.
+Установите официальный Pri-Fly **0.13.98**. [Руководство кандидата](../../docs/releases/modern-workflow-contracts.md)
 Project profile должен иметь версию `/3`, `/4` или `/5`.
 Для вывода старой сборки после зависимых Run используйте [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` предназначен для необратимого отзыва доверия.
@@ -22,13 +22,13 @@ package compile-parameters.yaml + project/compile-values.yaml
 
 ## Подготовка и самостоятельный запуск
 
-Замените три абсолютных пути. `WORKFLOW_SOURCE` — новая папка для checkout проверенного source, включая contracts и tools.
+Замените три абсолютных пути. `WORKFLOW_SOURCE` — checkout кандидата с contracts и tools.
 `PRIFLY_BIN` — официальный released binary; `REPOSITORY` — целевой Git-проект.
 Команды ниже предназначены для нового проекта. В существующем проекте пропустите `project init`.
-`RELEASE_REF` фиксирует выпуск. Существующий checkout просмотрите перед использованием.
+`SOURCE_REF` фиксирует коммит. Используйте проверенный checkout с этим примером.
 
 ```bash
-PRIFLY_BIN=/absolute/path/to/prifly-v0.13.90
+PRIFLY_BIN=/absolute/path/to/prifly-v0.13.98
 WORKFLOW_SOURCE=/absolute/path/to/aif-workflows-source
 REPOSITORY=/absolute/path/to/project
 FLOW=aif-classic
@@ -40,13 +40,11 @@ fi
 NAMING_ARGS=()
 # Если профиль проекта объявляет naming input worktree, задайте:
 # NAMING_ARGS=(--naming-input worktree=/absolute/path/to/project-valid-naming.json)
-RELEASE_REF=v1.59.0
-git clone --branch "$RELEASE_REF" --depth 1 \
-  https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
+SOURCE_REF=$(git -C "$WORKFLOW_SOURCE" rev-parse HEAD)
 
 "$PRIFLY_BIN" project init --repository "$REPOSITORY" --host codex-cli
 "$PRIFLY_BIN" project workflows add "$WORKFLOW_SOURCE" \
-  --path "$FLOW" --name "$FLOW" --ref "$RELEASE_REF" --repository "$REPOSITORY"
+  --path "$FLOW" --name "$FLOW" --ref "$SOURCE_REF" --repository "$REPOSITORY"
 ```
 
 Подставьте state root, который вернула команда `project init`, в `AUTHORITY`.
@@ -128,7 +126,7 @@ cat "$SCRATCH/start.json"
 Для установленного classic выполните update вместо повторного add:
 
 ```bash
-"$PRIFLY_BIN" project workflows update "$FLOW" --repository "$REPOSITORY" --ref "$RELEASE_REF"
+"$PRIFLY_BIN" project workflows update "$FLOW" --repository "$REPOSITORY" --ref "$SOURCE_REF"
 ```
 
 `FLOW` должен совпадать с реальным именем установленного workflow и его origin.
@@ -196,24 +194,18 @@ inputs:
   task: {schema_ref: "{{schema_task}}"}
 ```
 
-Старая внешняя ссылка `aif:schema/task@1.1.0` имеет другую идентичность даже при совпадении предела 12 000.
-Прямой public Call `aif-ui-ux.review-for-change` версии 2.0.0 требует именно frozen task1.1.0.
-Он несовместим с owned task пакета 3.0.0. Для classic/profiled 3.0.0 используйте project-copy W6, если нужна такая приёмка.
-Не заменяйте ссылки на Core артефакты вручную.
-Project-owned W6 bundle версии 3.1.0 использует новый alias; старые установленные copies требуют явного обновления.
-[Полный opt-in W6 example](../review-uiux-extensions/README.md) описывает подготовку, execution consent и собственные inputs.
-Frozen public imports с task1.1.0 сохраняют свой контракт; эта настройка не меняет их автоматически.
+В кандидате следующего выпуска [публичный UI/UX внутри Fix](../fix-uiux/README.md) использует эту же длинную задачу. Шаг передаёт байты задачи через общую схему `review-task`. Приёмка Classic и Profiled перед commit показана в [примере W6](../review-uiux-extensions/README.md).
 
 ## Проверка примера
 
-Готовые YAML и оба JSON проверены на official Pri-Fly0.13.90 через prepare/start для classic/profiled/fix.
+Готовые YAML и оба JSON проверяются на Pri-Fly 0.13.98 через prepare/start для Classic, Profiled и Fix.
 Экспорт сохранённого task совпал с исходным JSON-значением целиком.
 Эта проверка останавливается после read-only warmup; живые skills и прикладная логика не выполняются.
 Полная synthetic native matrix отдельно проверяет repair, review, continue и update.
 
 ```bash
 python3 -B tests/probes/task_limit_examples.py \
-  --binary /absolute/path/to/released/prifly-v0.13.90 \
+  --binary /absolute/path/to/released/prifly-v0.13.98 \
   --output /tmp/aif-task-limit-examples.json
 ```
 

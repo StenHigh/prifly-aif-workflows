@@ -217,10 +217,10 @@ def boundaries(binary, package):
         if package != "aif-fix":
             project_readers(s)
             step = s.folder / "project/steps/task-reader.yaml"
-            step.write_text(step.read_text().replace("{{schema_task}}", "{{frozen_task}}"))
+            step.write_text(step.read_text().replace("{{schema_task}}", "{{review_task}}"))
             extension = s.folder / "extend.yaml"
             data = json.loads(extension.read_text())
-            data["references"] = {"frozen_task": "aif:schema/task@1.1.0"}
+            data["references"] = {"review_task": "aif-product:schema/review-task@1.0.0"}
             write(extension, data)
             before = s.snapshot()
             problem = s.refused("project", "compile", "--repository", s.repo, "--package", package,

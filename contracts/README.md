@@ -1,51 +1,17 @@
 # Shared composition contracts
 
-Current `aif:package/composition-contracts@1.3.0` exports
-`aif:schema/gate-result@1.3.0` and pins `composition-contracts@1.2.0`.
-The gate requires `blocking: true` when `blocking_owner_only` is true.
-Version `1.2.0` exports applicability and pins `1.0.0`, which exports
-16 shared schemas. The three exact packages coexist and export 18 schemas.
-They declare no programs, effects or capabilities.
+`aif:package/composition-contracts@2.0.0` contains the 17 current shared schemas. It has no package dependencies, programs or effects.
 
-`lock.json` pins the current package bytes and the first dependency lock.
-Each historical lock pins its own payload and dependencies. The installer
-imports the closure in dependency order. Old gate `1.2.0` remains available
-for saved Runs and packages using the prior contracts.
-
-Classic, Profiled and Fix in this checkout use `1.3.0`. Public UI/UX can
-still use `1.2.0`. The same installer makes both available in one authority.
-Run the following command once for each authority before compiling these packages:
+Install it once in each project authority before compiling Classic, Profiled, Fix or UI/UX. Use the installer from the same checkout as the workflow packages.
 
 ```sh
-python3 tools/install_composition_contracts.py \
-  --binary /absolute/path/to/prifly-v0.13.96 \
+python3 -B tools/install_composition_contracts.py \
+  --binary /absolute/path/to/prifly-v0.13.98 \
   --project /absolute/path/to/authority
 ```
 
-The installer first checks the pinned bytes, then imports the exact dependency closure through native `package import`.
-`--check` checks bytes without authority access. Repeated imports are native
-idempotent operations. Compile, questionnaire prepare and start never install
-this dependency silently. An unavailable dependency remains a refusal.
+The installer checks the bundle against `lock.json`, then imports it with Pri-Fly. Use `--check` to check the bytes without accessing a project authority. Prepare and start expect the exact dependency to be present.
 
-Private schemas compiled independently in two owners have different exact refs.
-Identical schema text does not make these refs equal. Shared external refs give
-public component callers and providers one exact type. Copying private schemas
-into a consumer is not the supported migration.
+Each provider's `schemas/` directory contains the editable definitions. `tools/build_composition_contracts.py` builds the bundle and its lock from the current schema sources. Use PyYAML 6.0.1 and run with `--check` to verify the generated files. Change a published schema's version when its definition changes.
 
-The YAML under each package's `schemas/` remains the editable source. Most unused
-local aliases do not define public ports in these packages. The
-`contract_schema_*` references bind those ports to the native dependency.
-`tools/build_composition_contracts.py` regenerates the bundle and lock from these
-sources; authoring requires PyYAML 6.0.1. CI checks reproducibility. A changed
-published schema requires a new schema version and a new contract package version;
-never replace already published bytes under an existing version.
-
-Saved Runs keep their old sealed schemas. Updating the package source does not
-migrate a saved Run. New Run preparation exposes the new dependency and build.
-
-Classic/profiled/fix3.0.0 own their parameterised task1.2.0 schema.
-It is excluded from this inert export; `contract_schema_task` no longer binds their ports.
-Project-owned consumers use `{{schema_task}}` from the installing source owner.
-The frozen task1.1.0 export remains available for UI/UX and existing public imports.
-Its bytes, manifest digest and dependency closure remain unchanged.
-`lock.json.bindings` describes the current external aliases; baseline locks stay frozen.
+Classic, Profiled and Fix keep their own task schema with a project-selected description limit. Public UI/UX uses the shared `aif-product:schema/review-task@1.0.0`. The [Fix example](../examples/fix-uiux/README.md) transfers the original task bytes into that type and preserves the task digest.

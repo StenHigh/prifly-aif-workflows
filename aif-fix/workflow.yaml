@@ -1,7 +1,7 @@
 authoring: prifly-project-workflow/3
 package:
   id: aif-fix:package/fix
-  version: 3.1.0
+  version: 3.2.0
   description: Fix a specific bug with regression evidence and one review; complex bugs use their own fix-plan executed by aif-fix, not feature implementation.
   requires_core_protocol: "1"
   profiles:
@@ -17,7 +17,7 @@ package:
           kind: exact_file
           path: .ai-factory/fix-plans/FIX_PLAN.md
         fix_path: .ai-factory/fix-plans/FIX_PLAN.md
-  dependencies: [aif:package/composition-contracts@1.3.0]
+  dependencies: [aif:package/composition-contracts@2.0.0]
   references:
     contract_schema_feature-enabled: aif:schema/feature-enabled@1.0.0
     contract_schema_fix-result: aif-fix:schema/fix-result@1.0.0
@@ -31,7 +31,7 @@ package:
     workspace_tree_manifest: core:schema/workspace-tree-manifest@1.0.0
 id: aif-fix:workflow/fix
 schema_version: "8"
-version: 3.1.0
+version: 3.2.0
 title: AI Factory bug fix workflow
 refs:
   schema_task: "{{schema_task}}"

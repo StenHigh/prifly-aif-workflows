@@ -64,6 +64,8 @@ jobs:
           for case in pass backend unknown wrong-task missing-configuration; do
             python3 -B tests/probes/product_check.py --binary "$HOME/.local/bin/prifly" --applicability --case "$case"
           done
+      - name: Fix calls public UI/UX with exact source task bytes
+        run: python3 -B tests/probes/fix_public_uiux.py --binary "$HOME/.local/bin/prifly"
       - name: Standalone integration graph and one-input extension contracts
         run: python3 -B tests/integration_contract.py --binary "$HOME/.local/bin/prifly"
       - name: Parallel review qualification contracts on three hosts

@@ -1,0 +1,14 @@
+authoring: prifly-step/1
+id: aif-example:step/prepare-uiux
+version: 1.0.0
+title: Prepare the full task and configuration for UI/UX
+kind: worker
+inputs:
+  task: {schema_ref: '{{schema_task}}'}
+  implementation: {schema_ref: '{{contract_schema_implementation}}'}
+outputs:
+  review_task: {schema_ref: '{{ui_review_task}}', required_for: [pass]}
+  configuration: {schema_ref: '{{ui_configuration}}', required_for: [pass]}
+effects: {class: none, retry_class: pure}
+executor: {adapter_ref: '{{ui_process}}', operation: process}
+result_schema_ref: '{{ui_process_result}}'

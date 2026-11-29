@@ -17,18 +17,14 @@ def verify_directory(directory):
   if p.is_file():actual[str(p.relative_to(target))]=digest(p.read_bytes())
  require(actual==lock['files'],'Schema bundle bytes differ from the pinned lock')
  require(actual['prifly.package.json']==lock['package']['digest'],'Manifest digest differs from its lock')
- for relative,expected in lock.get('dependency_bundles',{}).items():
-  path=directory/relative
-  require(not Path(relative).is_absolute() and '..' not in Path(relative).parts,'Unsafe dependency bundle path')
-  require(digest((path/'lock.json').read_bytes())==expected,'Dependency lock changed')
-  require(verify_directory(path)['package'] in json.loads((target/'prifly.package.json').read_text())['dependencies'],'Dependency differs from manifest')
+ manifest=json.loads((target/'prifly.package.json').read_text())
+ require(not manifest['dependencies'],'The current schema bundle must be self-contained')
  return lock
 
 def verify_bundle(root=ROOT):return verify_directory(Path(root)/'contracts')
 
 def import_directory(binary,authority,directory):
  lock=verify_directory(directory)
- for relative in lock.get('dependency_bundles',{}):import_directory(binary,authority,directory/relative)
  result=subprocess.run([str(binary),'--json','--project',str(authority),'package','import','--dir',str(directory/'bundle'),'--reason','Explicit installation of owner-approved pinned composition schemas '+lock['package']['digest']],capture_output=True,text=True,timeout=120)
  require(result.returncode==0,result.stderr)
  value=json.loads(result.stdout);require(not (value.get('receipt') or {}).get('rejection'),str(value))

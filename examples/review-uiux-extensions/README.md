@@ -22,20 +22,14 @@ native вложенный workflow через проектный `extend.yaml`. 
 rejected. Локальный commit к этому моменту **может существовать**: вставка не
 даёт атомарную блокировку файлов и ничего не откатывает.
 
-Текущий project-copy bundle 3.1.0 требует **Pri-Fly ≥0.13.90**, Classic или Profiled 3.3.0 из v1.59.0,
-общий пакет схем 1.3.0, Python3.10+ и
+Project-copy bundle 3.2.0 использует Classic или Profiled 3.4.0,
+общий пакет схем 2.0.0 из того же checkout, Python3.10+ и
 AI Factory2.19.0 skills выбранного host, включая `aif-review`. Для установки
 примеров нужен PyYAML6; runtime workers используют stdlib. Первый scope —
 последовательная приёмка и изолированная среда (`shared_resource: null`).
 Параллельные W5 grants и автоматический repair не подключаются.
 
-Task-aware project copies теперь используют `{{schema_task}}` установленного consumer.
-Настройка `project/compile-values.yaml` применяется и к этим потребителям.
-Старые установленные copies с `{{contract_schema_task}}` требуют явного обновления.
-Frozen public imports сохраняют прежний task1.1.0; новая настройка их не меняет.
-Прямой `ui.review-for-change` версии 2.0.0 несовместим с owned task классического пакета 3.0.0.
-Этот пример копирует definitions в `project/` и связывает их с task своего consumer.
-Полный самостоятельный [пример task limit](../task-description-limit/README.md) показывает подготовку owner value и запуск.
+W6 проверяет кандидат, который поступает на commit. Для проверки применимости по исходной задаче используйте [публичный UI/UX внутри Fix](../fix-uiux/README.md).
 
 ## Настроить критерии
 
@@ -85,15 +79,17 @@ claimed repository_workspace; внешний старый deployment не под
 Если classic ещё не установлен:
 
 ```sh
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-classic --ref v1.59.0 --repository .
+SOURCE=/absolute/path/to/aif-workflows
+REF=$(git -C "$SOURCE" rev-parse HEAD)
+prifly project workflows add "$SOURCE" --path aif-classic --ref "$REF" --repository .
 ```
 
 До preview явно установите схемы в существующую authority проекта. Укажите
-действующие абсолютные пути к бинарнику90 и authority:
+действующие абсолютные пути к бинарнику и authority:
 
 ```sh
 python3 /absolute/path/to/aif-workflows/tools/install_composition_contracts.py \
-  --binary /absolute/path/to/prifly-v0.13.90 --project /absolute/path/to/authority
+  --binary /absolute/path/to/prifly-v0.13.98 --project /absolute/path/to/authority
 ```
 
 Preview плана установки (без записи):
@@ -287,7 +283,7 @@ Required fields зависят от profile и ваших decisions. `gate_warni
 Из корня проверенного source выполните:
 
 ```sh
-python3 -B tests/call_review_contract.py --binary /absolute/path/to/prifly-v0.13.90 \
+python3 -B tests/call_review_contract.py --binary /absolute/path/to/prifly-v0.13.98 \
   --report /tmp/w6-contract-results.json
 ```
 
