@@ -1,0 +1,40 @@
+authoring: prifly-extension/5
+profile: default
+settings:
+  quality: {repair_round_limit: 3}
+imports:
+  ui: aif-ui-ux
+references:
+  ui_review_task: aif-product:schema/review-task@1.0.0
+  ui_configuration: aif-product:schema/configuration@1.0.0
+  ui_process: core:adapter/local-process@2.0.0
+  ui_process_result: core:schema/step-result@1.0.0
+execution_bindings:
+  steps:
+    prepare-uiux:
+      executable: python
+      args: [-B, prepare_uiux.py]
+      files:
+        prepare_uiux.py: project/files/prepare_uiux.py
+        configuration.json: project/files/uiux-configuration.json
+      timeout_ms: 30000
+      grace_ms: 100
+      max_output_bytes: 65536
+extensions:
+  - id: uiux
+    point: before-quality
+    call: fix-uiux
+    output_bindings:
+      check-implementation: implementation
+      repair-check-implementation: implementation
+      standing-check-implementation: implementation
+      blocked-check-implementation: implementation
+      security-implementation: implementation
+      repair-security-implementation: implementation
+      standing-security-implementation: implementation
+      blocked-security-implementation: implementation
+      review-implementation: implementation
+      repair-review-implementation: implementation
+      standing-review-implementation: implementation
+      blocked-review-implementation: implementation
+      clean-implementation: implementation

@@ -1,6 +1,6 @@
 {
   "authoring": "prifly-step/2",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "worker",
   "repository_workspace": "read_only",
   "effects": {
@@ -12,7 +12,7 @@
   "title": "Judge UI/UX applicability for the task and actual candidate",
   "inputs": {
     "task": {
-      "schema_ref": "{{contract_schema_task}}"
+      "schema_ref": "{{contract_schema_review-task}}"
     },
     "implementation": {
       "schema_ref": "{{contract_schema_implementation}}"

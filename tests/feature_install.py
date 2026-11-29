@@ -22,7 +22,7 @@ def check_install(binary):
             installed=repository/'.prifly/workflows/aif-feature'
             for path in (source/'aif-feature').rglob('*'):
                 if path.is_file():assert (installed/path.relative_to(source/'aif-feature')).read_bytes()==path.read_bytes(),path
-            extend=installed/'extend.yaml';extend.write_text('profile: backend\nsettings:\n  quality: {limit: 2}\nexclude: []\nextensions: []\n')
+            extend=installed/'extend.yaml';extend.write_text('authoring: prifly-extension/5\nprofile: backend\nsettings:\n  quality: {limit: 2}\nexclude: []\nextensions: []\n')
             overlay=installed/'project/owner.txt';overlay.parent.mkdir();overlay.write_text('Preserve project-owned adapter\n')
             p=source/'aif-feature/README.md';p.write_text(p.read_text()+'\nFixture update only.\n')
             # A real released update would bump version; this unpublished source fixture tests transfer only.

@@ -86,7 +86,7 @@ def check(binary, package, case):
         stand.close()
 
 
-def check_fanout(binary):
+def check_fanout(binary, case):
     with tempfile.TemporaryDirectory(prefix="audit-fanout-") as directory:
         root = Path(directory)
         repository, authority = verify.prepare_repository(binary, root)
@@ -112,19 +112,42 @@ def check_fanout(binary):
                 if not tasks:
                     break
                 for task in tasks:
-                    if "selection" in task["context"]["outputs"]:
-                        submit(binary, authority, run_id, task, "no_work", {})
+                    outputs = task["context"]["outputs"]
+                    if "selection" in outputs:
+                        assert case != "pass", task
+                        if case == "apply":
+                            selection = {"accepted": ["one"], "rejected": [], "reason": "Fixture owner selected one suggestion"}
+                            submit(binary, authority, run_id, task, "pass", {"selection": selection})
+                        else:
+                            submit(binary, authority, run_id, task, case, {})
                         chosen = True
+                    elif "plan" in outputs:
+                        assert case == "apply", task
+                        assert input_value(task, "selection")["accepted"] == ["one"]
+                        updated_plan = input_value(task, "plan")
+                        updated_plan["summary"] += " with the accepted suggestion"
+                        submit(binary, authority, run_id, task, "pass", {"plan": updated_plan})
                     else:
                         profile = input_value(task, "profile")
-                        proposal = {"profile": profile["name"], "verdict": "changes_suggested",
-                                    "suggestions": [{"id": "one", "description": "One small improvement",
-                                                     "rationale": "Fixture requests a choice"}]}
-                        submit(binary, authority, run_id, task, "needs_revision", {"proposal": proposal})
+                        proposal = {"profile": profile["name"], "verdict": "no_changes_needed", "suggestions": []}
+                        if case != "pass":
+                            proposal.update(verdict="changes_suggested", suggestions=[{
+                                "id": "one", "description": "One small improvement",
+                                "rationale": "Fixture requests a choice",
+                            }])
+                        submit(binary, authority, run_id, task, "needs_revision" if proposal["suggestions"] else "pass",
+                               {"proposal": proposal})
             run = call("run", "status", run_id)["run"]
-            assert chosen and (run["status"], run["outcome"]) == ("completed", "rejected"), run
-            assert run["output_artifacts"] == {}, run["output_artifacts"]
-            return {"package": "aif-fanout", "case": "no_work", "outcome": "rejected"}
+            expected = "succeeded" if case in ("pass", "apply") else "rejected"
+            assert (run["status"], run["outcome"]) == ("completed", expected), run
+            assert chosen == (case != "pass")
+            if case == "pass":
+                assert run["output_artifacts"]["plan"] == run["input_artifacts"]["plan"], run
+            elif case == "apply":
+                assert run["output_artifacts"]["plan"]["digest"] != run["input_artifacts"]["plan"]["digest"], run
+            else:
+                assert run["output_artifacts"] == {}, run["output_artifacts"]
+            return {"package": "aif-fanout", "case": case, "outcome": expected}
         finally:
             host.clean(binary, authority, runs)
             verify.forget_authority(authority)
@@ -139,4 +162,6 @@ if __name__ == "__main__":
     binary = args.binary.resolve(strict=True)
     if (args.package == "aif-fanout") != (args.case == "fanout"):
         parser.error("The fanout case requires --package aif-fanout and vice versa")
-    print(json.dumps(check_fanout(binary) if args.case == "fanout" else check(binary, args.package, args.case)))
+    result = ([check_fanout(binary, case) for case in ("pass", "apply", "no_work", "blocked")]
+              if args.case == "fanout" else check(binary, args.package, args.case))
+    print(json.dumps(result))

@@ -1,6 +1,6 @@
 {
   "authoring": "prifly-workflow/1",
-  "schema_version": "6",
+  "schema_version": "8",
   "id": "w6:workflow/w6-review-quality",
   "version": "1.0.0",
   "title": "Capture, review and evaluate one current candidate",

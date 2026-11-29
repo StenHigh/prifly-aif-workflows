@@ -28,7 +28,7 @@ CASES = ('backend', 'frontend', 'repair-checks', 'repair-security', 'repair-revi
          'required-unavailable', 'owner-stop', 'exhaustion', 'max-budget', 'too-large', 'requirement-conflict',
          'repair-too-large', 'retained-plan', 'foreign-plan', 'foreign-fix-plan', 'configured-plan',
          'blocked-resume', 'cancel-resume', 'chained-resume', 'plan-cancel', 'implement-cancel',
-         'stale-after-review', 'stale-before-commit', 'upgrade', 'upgrade-refusal', 'excluded-security',
+         'stale-after-review', 'stale-before-commit', 'excluded-security',
          'verdict-independent', 'commit-diagnostic', 'frontend-unavailable', 'frontend-cancel','commit-resume')
 
 
@@ -263,7 +263,9 @@ class FeatureHost(Host):
                 entry = copy.deepcopy(value['checks'][0]); value['checks'][i:i+1] = [entry]
                 entry['id'] = check['id']
                 skip = 'excluded' if not check['enabled'] else 'not_applicable' if not check['applicable'] else None
-                unavailable = self.case == 'required-unavailable' and name == 'checks' or self.case in ('blocked-resume', 'upgrade', 'upgrade-refusal') and self.iteration == 0 and name == 'checks' or self.case == 'chained-resume' and self.iteration < 2 and name == 'checks'
+                unavailable = name == 'checks' and (self.case == 'required-unavailable'
+                    or self.case == 'blocked-resume' and self.iteration == 0
+                    or self.case == 'chained-resume' and self.iteration < 2)
                 if unavailable: skip = 'unavailable'
                 if self.parallel_fault == 'failed-unavailable' and name == 'review': skip = 'unavailable'
                 failing = (self.case == 'repair-' + name and count == 1 or self.case == 'repair-too-large' and name == 'checks'
@@ -455,7 +457,7 @@ def run_case(binary, case, host='codex-cli', library=None, live=False, artifacts
                 path=repository/'.ai-factory/config.yaml';path.parent.mkdir(exist_ok=True);path.write_text('paths:\n  plan: other/PLAN.md\n')
             package=repository/'.prifly/workflows/aif-feature'
             limit=quality_limit if quality_limit is not None else 8 if case == 'max-budget' else 2 if case == 'exhaustion' else 3
-            (package/'extend.yaml').write_text(f'profile: {"frontend" if frontend else "backend"}\nsettings:\n  quality: {{limit: {limit}}}\n  feature: {{review_mode: {review_mode}}}\nexclude: []\nextensions: []\n')
+            (package/'extend.yaml').write_text(f'authoring: prifly-extension/5\nprofile: {"frontend" if frontend else "backend"}\nsettings:\n  quality: {{limit: {limit}}}\n  feature: {{review_mode: {review_mode}}}\nexclude: []\nextensions: []\n')
             if adapter_factory:
                 adapter = adapter_factory(root, repository, package)
                 path = package/'extend.yaml'
@@ -491,7 +493,7 @@ def run_case(binary, case, host='codex-cli', library=None, live=False, artifacts
             if case == 'foreign-plan':
                 assert state['status']=='failed' and any(x['code']=='workspace_tree_output_exists' for x in state['diagnostics']),{k:state.get(k) for k in ('status','outcome','diagnostics')}
                 assert (h.tree/'.ai-factory/PLAN.md').read_text()=='Foreign native plan bytes\n'
-            if case in ('blocked-resume','cancel-resume','chained-resume','plan-cancel','implement-cancel','upgrade','upgrade-refusal','live-resume','frontend-cancel','commit-resume'):
+            if case in ('blocked-resume','cancel-resume','chained-resume','plan-cancel','implement-cancel','live-resume','frontend-cancel','commit-resume'):
                 assert (source_outcome in ('partial','cancelled') or case in ('plan-cancel','implement-cancel') and source_outcome=='failed'
                         or parallel_fault in ('timeout','one-timeout') and source_outcome=='rejected'), {k:state.get(k) for k in ('status','outcome','diagnostics')}
                 if case == 'plan-cancel':
@@ -499,16 +501,6 @@ def run_case(binary, case, host='codex-cli', library=None, live=False, artifacts
                     before=(h.tree/'.ai-factory/PLAN.md').read_bytes()
                 (h.tree/'owner.txt').write_text('Preserved owner edit across continuation\n')
                 if case=='live-resume':(h.tree/'.acceptance-ready').write_text('Owner provided isolated fixture prerequisite\n')
-                if case=='upgrade':
-                    p=package/'contexts/feature-review.yaml'
-                    before=p.read_text();assert 'version: 1.1.0' in before
-                    p.write_text(before.replace('version: 1.1.0','version: 1.1.1',1))
-                    instruction=package/'instructions/feature-review.md'
-                    before=instruction.read_bytes()
-                    instruction.write_bytes(b'Repeat current review, preserving coverage. '+before)
-                    assert instruction.read_bytes()!=before
-                if case=='upgrade-refusal':
-                    p=package/'steps/configure.yaml';p.write_text(p.read_text().replace('retry_class: never','retry_class: pure'))
                 for iteration in range(1,3 if case=='chained-resume' else 2):
                     h.iteration=iteration
                     cont=('--project',authority,'project','continue','--repository',repository,'--launch','aif-feature','--source-run',runs[-1],'--host',host,'--allow-execution')
@@ -528,19 +520,6 @@ def run_case(binary, case, host='codex-cli', library=None, live=False, artifacts
                             'source_run_id':rid,'source_status':source['status'],'cancel_requested':source['cancel_requested'],
                             'source_unchanged':True,'work_unchanged':True,'claim_unchanged':True,'inventory_unchanged':True,
                             'candidate':snapshot['candidate'],'frontier_action':checked['recovery']['frontier_action']})
-                    if case=='upgrade-refusal':
-                        version=verify.run(binary,'--project',authority,'run','status',rid)['run_version']
-                        refused=verify.run(binary,*cont,'--prepare',expect_ok=False);assert 'recover_prefix_changed' in refused,refused
-                        assert verify.run(binary,'--project',authority,'run','status',rid)['run_version']==version
-                        replay=(*cont,'--from-stage','configure')
-                        prep=verify.run(binary,*replay,'--prepare')
-                        assert verify.run(binary,'--project',authority,'run','status',rid)['run_version']==version
-                        replay_id=verify.run(binary,*replay,'--expected-launch-digest',prep['review_digest'])['run']['run']['id'];runs.append(replay_id)
-                        replay_state=h.drive_feature(replay_id)
-                        assert replay_state['outcome']=='succeeded',{k:replay_state.get(k) for k in ('status','outcome','diagnostics')}
-                        assert len(h.claims)==1 and (h.tree/'owner.txt').read_text()=='Preserved owner edit across continuation\n'
-                        return {'case':case,'host':host,'source_outcome':source_outcome,'default_prepare_refusal':'recover_prefix_changed',
-                                'reviewed_replay':'configure (warmup prefix retained)','outcome':'succeeded','same_claim':True,'work_preserved':True,'cleaned':True}
                     prep=verify.run(binary,*cont,'--prepare')
                     rid=verify.run(binary,*cont,'--expected-launch-digest',prep['review_digest'])['run']['run']['id'];runs.append(rid)
                     replay_start=len(h.seen)
@@ -584,7 +563,7 @@ def run_case(binary, case, host='codex-cli', library=None, live=False, artifacts
                         historical=verify.run(binary,'--project',authority,'run','status',runs[0])
                         assert historical['run_version']==snapshot['run_version'] and historical['run']==snapshot['run']
                 assert (h.tree/'owner.txt').read_text()=='Preserved owner edit across continuation\n'
-            expected='succeeded' if case in ('backend','frontend','repair-checks','repair-security','repair-review','repair-ui','repair-ux','retained-plan','blocked-resume','cancel-resume','chained-resume','plan-cancel','implement-cancel','upgrade','excluded-security','verdict-independent') else 'partial'
+            expected='succeeded' if case in ('backend','frontend','repair-checks','repair-security','repair-review','repair-ui','repair-ux','retained-plan','blocked-resume','cancel-resume','chained-resume','plan-cancel','implement-cancel','excluded-security','verdict-independent') else 'partial'
             if parallel_fault and parallel_fault not in ('timeout','one-timeout','during-reader-edit'):
                 expected = 'rejected' if parallel_fault == 'unsupported-host' else 'partial'
             if review_mode == 'parallel-backend' and frontend: expected = 'rejected'

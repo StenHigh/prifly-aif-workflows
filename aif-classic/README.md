@@ -40,7 +40,7 @@ Task now uses the package-owned `aif:schema/task@1.2.0` source.
 Project-owned consumers must use `{{schema_task}}` for the exact compiled type.
 The former external `{{contract_schema_task}}` alias is removed from these packages.
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
-Other shared schemas still require the explicit composition-contracts installation.
+Classic 3.4.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
 
 [Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.59.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.
@@ -55,7 +55,7 @@ sealed Runs are never rewritten automatically. Review the migration before a
 new Run. [Complete examples and native checks](https://github.com/StenHigh/prifly-aif-workflows/blob/v1.57.0/examples/unified-composition/README.md).
 
 
-Catalog installation copies this package folder only. Obtain the exact v1.57.0
+Catalog installation copies this package folder only. Obtain the same
 source checkout separately. Run its `tools/install_composition_contracts.py`
 against the selected authority before compilation. The package installer does
 not install this dependency or copy the repository tools automatically.

@@ -28,25 +28,14 @@ def build():
    value=yaml.safe_load(path.read_text());ref=value['id']+'@'+value['version'];raw=canonical(value)
    if ref in sources and sources[ref]!=raw:raise ValueError('Conflicting schema identity: '+ref)
    sources[ref]=raw;bindings[package]['contract_schema_'+path.stem]=ref
- admitted=set()
- for baseline in sorted((ROOT/'contracts/baselines').rglob('bundle/prifly.package.json')):
-  previous=json.loads(baseline.read_text())
-  for component in previous['components']:
-   logical=component['ref']['id']+'@'+component['ref']['version']
-   admitted.add(logical)
-   if logical in sources and digest(sources[logical])!=component['ref']['digest']:
-    raise ValueError('Previously admitted schema bytes changed: '+logical)
- baseline_root=ROOT/'contracts/baselines/admitted-1.2.0'
- baseline_lock=json.loads((baseline_root/'lock.json').read_text())
- sources={k:v for k,v in sources.items() if k not in admitted}
  files={};components=[];payload=[]
  for logical,raw in sorted(sources.items()):
   value=json.loads(raw);name='schemas/'+re.sub('[^a-zA-Z0-9_.-]','_',logical)+'.json';sha=digest(raw)
   files[name]=raw;components.append({'kind':'schema','ref':{'id':value['id'],'version':value['version'],'digest':sha},'path':name})
   payload.append({'path':name,'digest':sha,'size_bytes':len(raw),'media_type':'application/json','role':'data'})
- manifest={'schema_version':'1','id':'aif:package/composition-contracts','version':'1.3.0','description':'Shared exact JSON schemas for explicit cross-owner workflow composition; inert, no programs or effects.','requires_core_protocol':'1','dependencies':[baseline_lock['package']],'requested_capabilities':[],'license':'MIT','components':components,'files':payload}
+ manifest={'schema_version':'1','id':'aif:package/composition-contracts','version':'2.0.0','description':'Shared exact JSON schemas for explicit cross-owner workflow composition; inert, no programs or effects.','requires_core_protocol':'1','dependencies':[],'requested_capabilities':[],'license':'MIT','components':components,'files':payload}
  files['prifly.package.json']=canonical(manifest)
- lock={'schema_version':'aif-composition-contracts-lock/1','package':{'id':manifest['id'],'version':manifest['version'],'digest':digest(files['prifly.package.json'])},'bindings':bindings,'dependency_bundles':{'baselines/admitted-1.2.0':digest((baseline_root/'lock.json').read_bytes())},'files':{path:digest(raw) for path,raw in sorted(files.items())}}
+ lock={'schema_version':'aif-composition-contracts-lock/1','package':{'id':manifest['id'],'version':manifest['version'],'digest':digest(files['prifly.package.json'])},'bindings':bindings,'files':{path:digest(raw) for path,raw in sorted(files.items())}}
  return files,canonical(lock)+b'\n'
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');a=p.parse_args();files,lock=build();target=ROOT/'contracts/bundle'

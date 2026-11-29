@@ -1,6 +1,6 @@
 {
   "protocol": "w6-project-bundle/1",
-  "version": "3.1.0",
+  "version": "3.3.0",
   "sources": {
     "aif-review-evidence/contexts/aif-review.yaml": "sha256:f5dea1cb9bb89b170dea3ac2437b7bde9f01b9a28bf9546ff84d876ed41ce925",
     "aif-review-evidence/contexts/review-bridge.yaml": "sha256:8d7510a675899b1d0ac4f9743d4e5dfacd76bfcbf594a7a48e8227066f7458e0",
@@ -13,23 +13,20 @@
     "aif-review-evidence/steps/capture.yaml": "sha256:3241a79a0669c116e9794f76a30b083014393371351ddf79b5e26816ccc4f94d",
     "aif-review-evidence/steps/evaluate.yaml": "sha256:05ca21acd1cb91511caf84dbc65ce543f899fd11220ffd4e36311195dbb46410",
     "aif-review-evidence/steps/review.yaml": "sha256:7f4f89efd5a8a45d03bc2a87e91be98c4ce10b4658f9d2a2cc2c387d21c7e8dd",
-    "aif-review-evidence/workflows/quality.yaml": "sha256:34e5b3540d5999776d875411d0f24dcd30c08d9b475ba3f3633619620f9912cf",
-    "aif-review-evidence/workflow.yaml": "sha256:2b5ee469fe3fcb539ab203ad5dd89416f5398e0e098c34b017aeaa04dfb0a42d",
+    "aif-review-evidence/workflows/quality.yaml": "sha256:245869402556b92f95401d7946531f603307b3e1463a7c450dbf4dd9bfcf9703",
+    "aif-review-evidence/workflow.yaml": "sha256:a3e97bcb5c0792bd197c79063cd1521f04369b20dc073c98584bb874c9b2f177",
     "aif-ui-ux/contexts/aif-review.yaml": "sha256:f5dea1cb9bb89b170dea3ac2437b7bde9f01b9a28bf9546ff84d876ed41ce925",
-    "aif-ui-ux/contexts/applicability-bridge.yaml": "sha256:0ec0fbba142842a403fb3c02488ee1d10f31fc32d85158b7bd7b2238656818b3",
     "aif-ui-ux/contexts/environment-bridge.yaml": "sha256:0948949e80554461325ca1a6bc549038e8d6df5de8073667c99155469046e4a7",
     "aif-ui-ux/instructions/environment-bridge.md": "sha256:a4164fbafb0e6c61f29d814eb8b79c18a8d7eb2d223868923cc61b7b47614cd4",
     "aif-ui-ux/contexts/release-bridge.yaml": "sha256:bc00ebcb5d7218608598660ae9d9df9d91c7b821b41989edeab4c4f5e3f6eb2a",
     "aif-ui-ux/instructions/release-bridge.md": "sha256:08278950b8ab2a777c9f95339a003a645fa1f0897616a86d716b57794666b7b4",
     "aif-ui-ux/contexts/review-bridge.yaml": "sha256:49fbeb171f9621ba78bafab9c7061be524d2cdc110c744e54ff49b1e3428e4f8",
     "aif-ui-ux/instructions/review-bridge.md": "sha256:8b6d7d83fb1904b40f83c3a3a91d3c93bffc97af55ab33b2ef0b8562a290874f",
-    "aif-ui-ux/contexts/review-change-program.yaml": "sha256:fe1da244316af9d2b4398f63e91cdd2dc09c3a04ba54dff266db80fdc64c7173",
     "aif-ui-ux/contexts/review-severity.yaml": "sha256:7ecb8352d8b145511056024110efd7b4dd21dafe2bc095daade35966438fb5f5",
     "aif-ui-ux/contexts/ui-bridge.yaml": "sha256:6d34564e99035a47dda010796b7bed49819ea33a103f32d45eeab47903fa0aec",
     "aif-ui-ux/instructions/ui-bridge.md": "sha256:4d00c657cf43dc1eb1c4cdec6ea738cab817393e9df7f6452f333973b38b729d",
     "aif-ui-ux/contexts/ux-bridge.yaml": "sha256:57cedcb71793faf85a73d9d40d0e655059ec76d94b394c961355b3b66fa00d8c",
     "aif-ui-ux/instructions/ux-bridge.md": "sha256:0ac496ddb2411a95905966d884ef291b7c82f1e284964adaa0312a85ce4be784",
-    "aif-ui-ux/schemas/applicability.yaml": "sha256:09ef729751a0512f728cf4a7a62ff29905c5cf1a24ac623e36af76621a117b08",
     "aif-ui-ux/schemas/candidate.yaml": "sha256:c812384692da6013da2e92e469377228797a5117f4067b57958a993bf341b2ba",
     "aif-ui-ux/schemas/configuration.yaml": "sha256:0d34c9b0d701e3e07aaad0c692c65ae79915cfe4f8f4caea07b13f9a26099208",
     "aif-ui-ux/schemas/environment.yaml": "sha256:68c84c1fd90d7770b2d0f9b754cb6b0329c219caf05b5446821821661f352cb1",
@@ -37,27 +34,21 @@
     "aif-ui-ux/schemas/release.yaml": "sha256:b674186c4ddc627f7c61e007645402446c03cd38b8f7fbca639c27fdab5347e5",
     "aif-ui-ux/schemas/report.yaml": "sha256:d852feb79b6205d4fb0fe162819833c1682c088485c7167a64b39b7bad043d74",
     "aif-ui-ux/schemas/request.yaml": "sha256:f6b6d0be4333291bca0f9a9e2f7c6295dbf9ec0f72e12b0fa39427e7aa9cec36",
-    "aif-ui-ux/steps/applicability.yaml": "sha256:2777df3940454ab8f57343ab425eaf1a7d43af5f3e423a499ca0cd458b0f96ba",
-    "aif-ui-ux/steps/bundle-change.yaml": "sha256:c8a91cce6f83f69f9ac1dcf73856cc55cce5c80431edf7c8fde9494f20808b25",
-    "aif-ui-ux/steps/capture-change.yaml": "sha256:b2e72c7eb748caad1333a9c1bcf6da9ee8c691ac519f072efafa5a07c98b9d07",
     "aif-ui-ux/steps/capture.yaml": "sha256:cfd4e27ff296f2d236435f94285157625a0930ca576a164eb32b8bef1f1f8f08",
-    "aif-ui-ux/steps/configure-change.yaml": "sha256:ce54149928958e7cb25a8f3d5a342f8f02a90ecc20f78980df26e8dc8e31ab54",
     "aif-ui-ux/steps/environment.yaml": "sha256:3da801e61b0195248b27f94354c8b8cb6163f744b4e3107516eae6c577533070",
     "aif-ui-ux/steps/evaluate.yaml": "sha256:bd183348acb807a406dd1c2cd4f48c36a53d98c7903e44be164af36daebfa0cc",
     "aif-ui-ux/steps/finalize.yaml": "sha256:8018436080859bcd93d735cf07b123f9072ec59a9533849938a59debe472f487",
-    "aif-ui-ux/steps/guard-applicability.yaml": "sha256:7417632a7731e03714e7b2b42fdf2abca63455e8727bee2e725a55fb511782aa",
     "aif-ui-ux/steps/release.yaml": "sha256:939e3d0b296957ea017c19d040bfcfeb118832170bca78a6e085390a965c7b64",
     "aif-ui-ux/steps/ui.yaml": "sha256:ccff75e0c184c2c5b49bb67fc6134b25c481758a348d1e547928729f822e3361",
     "aif-ui-ux/steps/ux.yaml": "sha256:7f7839b525834588afe1dea1ba2b93e3bf2ae5f4863d23a16ab70d4bf299710e",
     "aif-ui-ux/workflows/quality.yaml": "sha256:19873d541a74a86186c3a39f7c1214e52904f51332ba153eff7323b89bee95a8",
-    "aif-ui-ux/workflows/review-for-change.yaml": "sha256:a4b7c27008e908e40424b79b9305a084eaf53d5f4d283839a15d699dd4946618",
-    "aif-ui-ux/workflow.yaml": "sha256:26dd1e2f3aeb69246d5ec6db6f6754d32757e4527b9d7d50c42e08dca7eed4b6",
+    "aif-ui-ux/workflow.yaml": "sha256:97ecff7d805470299471b3b5d719a4388bb1d9b45cff2b9ab3958711abce78a8",
     "aif-review-evidence/files/evidence.py": "sha256:cfbe2b12144692b63a4aab09c6ab2cb0c4f0a079837f3d0f3ab700cc23b7f6b5",
     "aif-ui-ux/files/product.py": "sha256:be2aa279f204370591956c4b0c092938dca96b5d7f39a450e195efaae2483f09",
     "examples/review-uiux-extensions/acceptance.py": "sha256:b22c5d0ff25d46adbdb65754ff7a13783d50f4f39efc0a3fdf7c2c0e0bb479a8"
   },
   "dependencies": [
-    "aif:package/composition-contracts@1.2.0"
+    "aif:package/composition-contracts@2.0.0"
   ],
   "references": {
     "w6-process": "core:adapter/local-process@2.0.0",
@@ -201,11 +192,9 @@
     "uiux": {
       "files": [
         "project/contexts/w6-product-aif-review.yaml",
-        "project/contexts/w6-product-applicability-bridge.yaml",
         "project/contexts/w6-product-environment-bridge.yaml",
         "project/contexts/w6-product-release-bridge.yaml",
         "project/contexts/w6-product-review-bridge.yaml",
-        "project/contexts/w6-product-review-change-program.yaml",
         "project/contexts/w6-product-review-severity.yaml",
         "project/contexts/w6-product-ui-bridge.yaml",
         "project/contexts/w6-product-ux-bridge.yaml",
@@ -214,7 +203,6 @@
         "project/files/w6-product.py",
         "project/schemas/w6-assessment.yaml",
         "project/schemas/w6-candidate.yaml",
-        "project/schemas/w6-product-applicability.yaml",
         "project/schemas/w6-product-candidate.yaml",
         "project/schemas/w6-product-configuration.yaml",
         "project/schemas/w6-product-environment.yaml",
@@ -224,15 +212,10 @@
         "project/schemas/w6-product-request.yaml",
         "project/schemas/w6-receipt.yaml",
         "project/steps/w6-committed-check.yaml",
-        "project/steps/w6-product-applicability.yaml",
-        "project/steps/w6-product-bundle-change.yaml",
-        "project/steps/w6-product-capture-change.yaml",
         "project/steps/w6-product-capture.yaml",
-        "project/steps/w6-product-configure-change.yaml",
         "project/steps/w6-product-environment.yaml",
         "project/steps/w6-product-evaluate.yaml",
         "project/steps/w6-product-finalize.yaml",
-        "project/steps/w6-product-guard-applicability.yaml",
         "project/steps/w6-product-release.yaml",
         "project/steps/w6-product-ui.yaml",
         "project/steps/w6-product-ux.yaml",
@@ -241,7 +224,6 @@
         "project/steps/w6-uiux-seal.yaml",
         "project/workflows/w6-committed.yaml",
         "project/workflows/w6-product-quality.yaml",
-        "project/workflows/w6-product-review-for-change.yaml",
         "project/workflows/w6-uiux.yaml"
       ],
       "bindings": {
@@ -283,70 +265,6 @@
             "finalize"
           ],
           "files": {
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-capture-change": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "capture"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-guard-applicability": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "guard"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-configure-change": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "configure"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-bundle-change": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "bundle"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
             "product.py": "project/files/w6-product.py",
             "evidence.py": "project/files/w6-evidence.py"
           },
@@ -432,11 +350,9 @@
     "combined": {
       "files": [
         "project/contexts/w6-product-aif-review.yaml",
-        "project/contexts/w6-product-applicability-bridge.yaml",
         "project/contexts/w6-product-environment-bridge.yaml",
         "project/contexts/w6-product-release-bridge.yaml",
         "project/contexts/w6-product-review-bridge.yaml",
-        "project/contexts/w6-product-review-change-program.yaml",
         "project/contexts/w6-product-review-severity.yaml",
         "project/contexts/w6-product-ui-bridge.yaml",
         "project/contexts/w6-product-ux-bridge.yaml",
@@ -448,7 +364,6 @@
         "project/files/w6-product.py",
         "project/schemas/w6-assessment.yaml",
         "project/schemas/w6-candidate.yaml",
-        "project/schemas/w6-product-applicability.yaml",
         "project/schemas/w6-product-candidate.yaml",
         "project/schemas/w6-product-configuration.yaml",
         "project/schemas/w6-product-environment.yaml",
@@ -466,15 +381,10 @@
         "project/steps/w6-combined-review-diagnostic.yaml",
         "project/steps/w6-combined-seal.yaml",
         "project/steps/w6-committed-check.yaml",
-        "project/steps/w6-product-applicability.yaml",
-        "project/steps/w6-product-bundle-change.yaml",
-        "project/steps/w6-product-capture-change.yaml",
         "project/steps/w6-product-capture.yaml",
-        "project/steps/w6-product-configure-change.yaml",
         "project/steps/w6-product-environment.yaml",
         "project/steps/w6-product-evaluate.yaml",
         "project/steps/w6-product-finalize.yaml",
-        "project/steps/w6-product-guard-applicability.yaml",
         "project/steps/w6-product-release.yaml",
         "project/steps/w6-product-ui.yaml",
         "project/steps/w6-product-ux.yaml",
@@ -484,7 +394,6 @@
         "project/workflows/w6-combined.yaml",
         "project/workflows/w6-committed.yaml",
         "project/workflows/w6-product-quality.yaml",
-        "project/workflows/w6-product-review-for-change.yaml",
         "project/workflows/w6-review-quality.yaml"
       ],
       "bindings": {
@@ -554,70 +463,6 @@
             "finalize"
           ],
           "files": {
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-capture-change": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "capture"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-guard-applicability": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "guard"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-configure-change": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "configure"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
-            "product.py": "project/files/w6-product.py",
-            "evidence.py": "project/files/w6-evidence.py"
-          },
-          "timeout_ms": 120000,
-          "grace_ms": 100,
-          "max_output_bytes": 1048576
-        },
-        "w6-product-bundle-change": {
-          "executable": "python",
-          "args": [
-            "-B",
-            "review_change.py",
-            "bundle"
-          ],
-          "files": {
-            "review_change.py": "project/files/w6-review_change.py",
             "product.py": "project/files/w6-product.py",
             "evidence.py": "project/files/w6-evidence.py"
           },
@@ -721,11 +566,9 @@
   },
   "files": {
     "project/contexts/w6-product-aif-review.yaml": "sha256:fc379342d792ccf0acaa389decebca75468177f41c22b21d1aa0a2027a68b24a",
-    "project/contexts/w6-product-applicability-bridge.yaml": "sha256:7fa4e82c4dc6e87c8c154e507fbd0e463007add13c5d61d77b3ff7cd97e50563",
     "project/contexts/w6-product-environment-bridge.yaml": "sha256:ddd130d2cb44500d2957ea5e734ab17d901b7282d18d53182267f15c5fd241f7",
     "project/contexts/w6-product-release-bridge.yaml": "sha256:fbae734e2e7d3991dcb924ab2f878263e9e787914ea599360146254405410aed",
     "project/contexts/w6-product-review-bridge.yaml": "sha256:d20e400840fd166b3ae062bcbe53f08278dcfea8b24d380cc563cefa07569355",
-    "project/contexts/w6-product-review-change-program.yaml": "sha256:dff67dd07ffa5482b3de94d73d4cde058a115f43a45b377b9143947cc6c5d77d",
     "project/contexts/w6-product-review-severity.yaml": "sha256:778f0b164a293e4db39327be6b63c51d20234a39c6cfe0930525d4d77c821b37",
     "project/contexts/w6-product-ui-bridge.yaml": "sha256:45599ab11ed3d928cb09c3d2644c6fe0c4611a0bfb567692026eae16708e7374",
     "project/contexts/w6-product-ux-bridge.yaml": "sha256:6e964bc0c63d3f10968c67f2f63a428959056a2b5ba475cfb98f56f0947dc31d",
@@ -737,7 +580,6 @@
     "project/files/w6-product.py": "sha256:be2aa279f204370591956c4b0c092938dca96b5d7f39a450e195efaae2483f09",
     "project/schemas/w6-assessment.yaml": "sha256:566c9a15d99c3f6b71c63dbfb4a12e17055e9d7075369adc121a2312d5c5841f",
     "project/schemas/w6-candidate.yaml": "sha256:69f469fd0be649ef915dfd52865d3722a01e653415bc70b5bfeb3a9490746608",
-    "project/schemas/w6-product-applicability.yaml": "sha256:3a925dbed8ed470fc3cfa91e07c6036c1caf186a42c191777e7a940e197fb297",
     "project/schemas/w6-product-candidate.yaml": "sha256:7ac30dcafa3c8c141a9e85c45bea75e2def1ef906512c5ca68ef691e822b53a3",
     "project/schemas/w6-product-configuration.yaml": "sha256:835b0f001d7062fe04636984830b5aca53da181351f7b594366c7d82e25f3af9",
     "project/schemas/w6-product-environment.yaml": "sha256:4c7414e74a82d6be74cd7b3f244ad68ecf2b47db04aced61aeb94e01a44d88c9",
@@ -755,15 +597,10 @@
     "project/steps/w6-combined-review-diagnostic.yaml": "sha256:039cef92c7ce70d9b35bce9f30014e3141df384cffeaf277302d5f2789d9a1f0",
     "project/steps/w6-combined-seal.yaml": "sha256:de5a14ff08b0dc37a7b6585a1a39e5a900602d9b84a7d31e7298e6ad2c906e07",
     "project/steps/w6-committed-check.yaml": "sha256:a8593878c97c6448a31228314689cd8fdbb95b7d5b2c468cd87128b6d6380483",
-    "project/steps/w6-product-applicability.yaml": "sha256:d72bfd43be2dd5e55b3ab6775873859190a7e3ecf3c821ac4cd7ec0981f5558a",
-    "project/steps/w6-product-bundle-change.yaml": "sha256:2ac5764d8cb394989522618253af5555c0ddecdb1798f3323d2f5b2357640d0c",
-    "project/steps/w6-product-capture-change.yaml": "sha256:b9a00c9a86306630d1de935fe2b22a722f7622a9cf795c5989ee67e19b0d294d",
     "project/steps/w6-product-capture.yaml": "sha256:2f27b2c79d5a2fb565597c4f0d7139bdeec5f55fdbb5b7f717ec85fc60848166",
-    "project/steps/w6-product-configure-change.yaml": "sha256:44723f473e149ea9efe84577cf8244a8f5d4a7eb65be8517454a5d3f4ad37273",
     "project/steps/w6-product-environment.yaml": "sha256:e4fa40a0d4ccf4efd56506bbfdbbc6f2ca4f9b8e8210bf188f0a5aa5f6e6a75c",
     "project/steps/w6-product-evaluate.yaml": "sha256:313a5eaed6174831b64aee4b92bd7d5a6bfe63d71a2535d3d03cc70615e9cdc1",
     "project/steps/w6-product-finalize.yaml": "sha256:6ef4fa09a4fcf6bd639f85c5678d57cea8c4c56d19410cd52f5f32f09a0c6fa5",
-    "project/steps/w6-product-guard-applicability.yaml": "sha256:98400e68defd08d3bfd3bf7bb6a523ba8afeca6666f932699f93eada3545e8f3",
     "project/steps/w6-product-release.yaml": "sha256:1e6da0bf8c5d3f74c303f943806ebfd8c2878caa6b67b7c77c2a74bc801d7754",
     "project/steps/w6-product-ui.yaml": "sha256:7126b47ebe91386ebaed3f35c7dad286b38f7ec2ed0cb367a3b255cbc8f96e4e",
     "project/steps/w6-product-ux.yaml": "sha256:cfc27fdeefc5b2b8c1af9ce256ad0eb8d9a96a6203b3d1d9b2e256d44ce3c61a",
@@ -779,8 +616,7 @@
     "project/workflows/w6-combined.yaml": "sha256:4e1da44ec78659b7ecb625a72b4d23285376ca785abfb80a517a2a9c9e81dd82",
     "project/workflows/w6-committed.yaml": "sha256:eaa269ead64d3b5d8c5342ce81de4989c1f460cfb914e07b82580e2aecf13acc",
     "project/workflows/w6-product-quality.yaml": "sha256:05c465647eab5b5012b4d6d810d47b8429a353a7705cc036ef6e473855d88607",
-    "project/workflows/w6-product-review-for-change.yaml": "sha256:e3f1699cac9d29b2bce366d35a2343cdde0f60c33a002365bc77b618c338b261",
-    "project/workflows/w6-review-quality.yaml": "sha256:e0f6057e15444f604d158e235e13ee968b96533f6a00687ea744e7dd39a601ff",
+    "project/workflows/w6-review-quality.yaml": "sha256:d457435bb450d6c5adef6d18c5d08cdec2ee216b4ced88779c29e515c0f7f3f6",
     "project/workflows/w6-review.yaml": "sha256:784c81a882c2228545ff004f396cc0a2677321533b3f5c96386f5707a75f23d5",
     "project/workflows/w6-uiux.yaml": "sha256:dbe8c2c5fd7d28f8b4aad5085fea33a5e361c42542d9447f42a69b678983eacd"
   }

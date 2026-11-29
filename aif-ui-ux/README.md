@@ -7,19 +7,15 @@
 
 ## Unified composition
 
-Requires Pri-Fly >=0.13.86 and explicit installation of the
-[pinned shared schema dependency](https://github.com/StenHigh/prifly-aif-workflows/blob/v1.59.0/contracts/README.md). New templates use
-`prifly-extension/5`; folders use `/3`. Existing installed project files and
-sealed Runs are never rewritten automatically. Review the migration before a
-new Run. [Complete examples and native checks](https://github.com/StenHigh/prifly-aif-workflows/blob/v1.59.0/examples/unified-composition/README.md).
+Install the [shared schema package 2.0.0](../contracts/README.md) from the same checkout. The examples use Pri-Fly 0.13.98, `prifly-extension/5` and folder format `/3`.
 
 
-Пакет `aif-product:package/ui-ux@2.1.0` требует Pri-Fly **0.13.86**,
+Пакет `aif-product:package/ui-ux@3.0.0` использует
 Python 3 stdlib для programs и host skills `aif-review/SKILL.md`,
 `aif-review/references/SEVERITY.md`. Public exports: `configure`, `quality`, `review-for-change` и
 `before-applicability`. Последний Call принимает исходную задачу и фактический
 candidate; только статус `required` создаёт browser Attempts.
-[Контракт и подключение](../examples/unified-composition/README.md#task-aware-acceptance-call).
+Схема задачи для вызова — `aif-product:schema/review-task@1.0.0`. [Пример подключения к Fix](../examples/fix-uiux/README.md).
 
 ```text
 configure → quality {
@@ -37,8 +33,8 @@ Read-only readers могут менять ephemeral browser state; submit_test �
 backend/API/database, требует отдельного declared effect исполнителя/графа;
 одного allowed_operations в configuration для такой записи недостаточно.
 
-Catalog installation copies this package folder only. Obtain the exact v1.59.0
-source checkout separately. Run its `tools/install_composition_contracts.py`
+Catalog installation copies this package folder only. Obtain the same source
+checkout separately. Run its `tools/install_composition_contracts.py`
 against the selected authority before compilation. The package installer does
 not install this dependency or copy the repository tools automatically.
 

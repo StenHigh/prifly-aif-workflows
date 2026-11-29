@@ -3,8 +3,7 @@
 Краткая находка в gate содержит до 4000 Unicode-символов вместе с ID проверки.
 Полный текст и доказательства сохраняет исходный артефакт `report`.
 
-Standalone package `aif-evidence:package/review-evidence@1.2.0`. Requires Pri-Fly **0.13.76**. It supplies a quality component for W2/W3; it does not
-change the canonical classic/profiled route or the installed bug workflow.
+Standalone package `aif-evidence:package/review-evidence@2.0.0`. It uses folder format `/3`, extensions `/5` and WorkflowRevision v8. The examples use Pri-Fly **0.13.98**. Projects can also use its steps in a separate quality workflow.
 
 ```text
 configure request → quality { capture current candidate → review → evaluate }
@@ -19,7 +18,14 @@ existing canonical packages remain instruction-only.
 
 ## Standalone setup
 
-Install with `prifly project workflows add aif-review-evidence --repository .`.
+Install from the commit that contains this guide.
+
+```sh
+SOURCE=/absolute/path/to/aif-workflows
+REF=$(git -C "$SOURCE" rev-parse HEAD)
+prifly project workflows add "$SOURCE" --path aif-review-evidence --ref "$REF" --repository .
+```
+
 For a manual project profile, declare:
 
 ```yaml
@@ -50,11 +56,10 @@ prifly project start --repository . --launch aif-review-evidence \
   --allow-execution --expected-launch-digest DIGEST
 ```
 
-`checkout` assesses current staged/dirty work in that repository; a new worktree
-contains tracked state from its base, not dirty files from another checkout.
+Start `checkout` with a clean repository. A new worktree reads committed files.
 Never copy or guess a live Run's claimed tree to get around ownership. The
 W3 consumer calls the quality graph inside its own Run, with explicit bindings.
-The catalog publishes the previous package1.0.0 in v1.54.0. Candidate1.1.0 targets v1.55.0.
+[Prepare, start and continue with the current example](../examples/review-ui-ux/README.md).
 
 ## Declared composition
 
@@ -125,16 +130,7 @@ prifly project continue --repository . --launch aif-review-evidence \
 # Execute the reviewed continuation with --expected-launch-digest.
 ```
 
-Stopped root quality is replayed as a whole: fresh capture, reader and evaluation.
-Configure can carry only when its effective contract is unchanged. Original base,
-answers and claimed work are inherited; no `--workspace` override or reset.
-Changes to the stopped quality contract can retain configure and rerun quality.
-Changing the accepted configure contract gives `recover_prefix_changed`; on
-0.13.76 explicit `--from-stage configure` gives `resume_prefix_empty` because
-no earlier root stage was accepted. Preserve the source work and finish on the
-old installed contract or review a separate new-start plan; this package does
-not automate transferring that candidate. A version bump alone does not
-necessarily change the effective contract. Cancel must be settled before continuation.
+For a supported Run from this version, continue replays root `quality`. It captures the candidate, runs the reader and evaluates the new report. Pri-Fly carries the original base, input and claimed work. Settle a cancellation before continue.
 
 ## Validation
 

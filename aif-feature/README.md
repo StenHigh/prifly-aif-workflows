@@ -4,9 +4,10 @@
 применимой проверки. Полный текст и сценарии остаются в запечатанной конфигурации.
 При необходимости строка запроса содержит краткое описание и дайджест.
 
-Самостоятельный `aif-feature:package/feature@1.5.0`, launch **aif-feature**.
-Требует released Pri-Fly **0.13.77**, Python 3 stdlib для declared programs
-и AI Factory skills (контракт сверён с **2.19.0**). Пакет входит в [v1.59.0](../docs/releases/v1.59.0.md).
+Самостоятельный `aif-feature:package/feature@2.0.0`, запуск **aif-feature**.
+Используйте Pri-Fly **0.13.98**, Python 3 и skills AI Factory **2.19.0**.
+Пакет использует формат папки `/3`, расширения `/5` и WorkflowRevision v8.
+Подготовку и запуск см. в [примерах Feature](../examples/small-feature/README.md).
 
 ```text
 warmup → configure → native fast plan → implement
@@ -202,15 +203,9 @@ progress проходит quality/commit. Package никогда не удаля
 `workspace_tree_output_exists`. Нестандартный project config paths.plan требует
 согласовать capture отдельным project change, не переписать config молча.
 Принудительная отмена workspace-write planner/implement даёт `recovery_required`.
-После остановки host оператор осматривает bytes и отдельно `run resolve`
-аттестует результат, без blind retry. В 0.13.76 такой Run затем остаётся failed
-с cancel_requested:true, и reviewed continue отказывает `recover_source_unsettled`.
-Это проверенная граница текущего Core: работа/план сохранены, resume не объявлен
-успешным. [Engine follow-up](../docs/changes/add-bounded-feature-workflow/engine-followup.md)
-предлагает отдельное улучшение. Где host ещё может вернуть результат, normal
-blocked/diagnostic partial позволяет корректный reviewed continue. Ни сброс флага
-отмены, ни reset/clean, ни замена source Run здесь не выполняются. Native занятый
-путь даже после отдельной адресной архивации должен проверяться на reviewed replay.
+После остановки host проверьте данные и подтвердите результат через `run resolve`.
+Для продолжения используйте reviewed `project continue` из [примера](../examples/small-feature/README.md#продолжение-после-отмены-пишущего-шага).
+При занятом пути плана сверьте его владельца перед повторным prepare.
 
 ## Локальная установка и reviewed запуск
 

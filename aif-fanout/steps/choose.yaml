@@ -1,6 +1,6 @@
 authoring: prifly-step/2
 id: aif:step/fanout-choose
-version: 1.4.0
+version: 1.5.0
 title: Let the developer choose fan-out suggestions
 kind: worker
 inputs:

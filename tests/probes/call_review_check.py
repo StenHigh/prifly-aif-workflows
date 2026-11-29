@@ -133,7 +133,7 @@ def case(
                 (repository / ".prifly/project.yaml").write_text(json.dumps(profile))
             else:
                 (folder / "extend.yaml").write_text(
-                    "profile: fast\nexclude: [improve]\nextensions: []\n"
+                    "authoring: prifly-extension/5\nprofile: fast\nexclude: [improve]\nextensions: []\n"
                 )
             baseline = {
                 str(f.relative_to(folder)): f.read_bytes()

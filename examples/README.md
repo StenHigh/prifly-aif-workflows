@@ -1,5 +1,7 @@
 # Примеры workflow
 
+[Переход существующего проекта](../docs/upgrade-workflows.md) показывает, как перенести настройки к этим примерам.
+
 [Проверки после архитектурного ревью](../docs/changes/workflow-audit-fixes.md)
 показывают нативные сценарии для новых границ и продолжения.
 
@@ -12,6 +14,7 @@
 | Проверить качество изменённых тестов | [OpenClaw test audit](test-audit/README.md) | Исходная база, patterns для Python/Node/monorepo; preview/start/continue. AI Factory skills не нужны. |
 | Вставить аудит тестов в свой маршрут | [Test audit через extend.yaml](test-audit-extension/README.md) | Собственный package/launch, producer typed request и evaluate; opt-in. |
 | Проверить текущую реализацию внутри своего workflow | [Review/UI/UX через native call в extend](review-uiux-extensions/README.md) | Три opt-in режима, project bundle, критерии и собственная браузерная среда; classic upstream сохраняется. |
+| Подключить публичный UI/UX к Fix | [Native Call в `before-quality`](fix-uiux/README.md) | Кандидат следующего выпуска, один типизированный шаг и полный текст задачи. |
 | Реализовать небольшую фичу | [Small feature](small-feature/README.md) | Task и критерии checks/security/review; frontend environment при необходимости. |
 | Взять небольшую фичу из очереди | [Native queue → aif-feature](native-queue/README.md) | Отдельные queue TaskInput и typed feature input; prepare/start/continue, история Runs и явное complete. Есть изолированная CLI-проверка. |
 | Проверить объединённый результат | [Verified integration](verified-integration/README.md) | Точные source/target commits, команды приёмки, явно выбранный режим интеграции. |

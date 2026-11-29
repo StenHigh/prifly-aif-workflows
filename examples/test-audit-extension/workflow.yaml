@@ -1,7 +1,7 @@
-authoring: prifly-project-workflow/1
+authoring: prifly-project-workflow/3
 package:
   id: openclaw:package/test-audit-extension
-  version: 1.0.0
+  version: 2.0.0
   description: 'Project opt-in example: insert audit between prepared test selection and evaluation.'
   requires_core_protocol: '1'
   references:
@@ -12,7 +12,7 @@ package:
     result_v2: core:schema/step-result@2.0.0
 id: openclaw:workflow/test-audit-extension
 schema_version: '8'
-version: 1.0.0
+version: 2.0.0
 title: Opt-in test audit through extend.yaml
 refs:
   step_prepare: '{{step_prepare}}'

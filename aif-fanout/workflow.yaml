@@ -1,17 +1,17 @@
-authoring: prifly-project-workflow/1
+authoring: prifly-project-workflow/3
 package:
   id: aif:package/fanout
-  version: 1.6.0
+  version: 2.0.0
   description: Optional AI Factory plan refinement with independent review perspectives.
   requires_core_protocol: "1"
   references:
     aggregate_manifest_schema: core:schema/aggregate-manifest@1.0.0
     assisted_adapter: core:adapter/assisted-session@1.0.0
-    local_policy: core:policy/local@3.0.0
-    step_result_schema: core:schema/step-result@1.0.0
+    local_policy: core:policy/local@4.0.0
+    step_result_schema: core:schema/step-result@2.0.0
 id: aif:workflow/fanout
-schema_version: "4"
-version: 1.6.0
+schema_version: "8"
+version: 2.0.0
 title: AI Factory fan-out plan refinement
 refs:
   schema_plan: "{{schema_plan}}"

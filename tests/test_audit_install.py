@@ -32,6 +32,7 @@ def check_install(binary, catalog=None, expected_commit=None):
                 shutil.copytree(expected_source, source / NAME, ignore=shutil.ignore_patterns('__pycache__'))
                 manifest = yaml.safe_load((verify.ROOT / 'catalog' / (NAME + '.yaml')).read_text())
                 manifest['workflows'][NAME].update(repository=source.as_uri(), ref='main')
+                manifest['workflows'][NAME].pop('commit', None)
                 (source / 'catalog.yaml').write_text(yaml.safe_dump(manifest, sort_keys=False))
                 verify.git('-C', source, 'init', '-q', '-b', 'main')
                 verify.git('-C', source, 'add', '.')
@@ -75,7 +76,7 @@ def check_install(binary, catalog=None, expected_commit=None):
                 assert not any((repository / verify.HOSTS[host] / skill).exists() for skill in verify.CLASSIC_SKILLS), 'Fixture supplies AI Factory skills'
                 verify.compile_package(binary, authority, repository, NAME, root / host, host)
             extend = folder / 'extend.yaml'
-            owner_settings = '# Project-owned settings\nexclude: []\nextensions: []\n'
+            owner_settings = 'authoring: prifly-extension/5\n# Project-owned settings\nexclude: []\nextensions: []\n'
             extend.write_text(owner_settings)
             overlay = folder / 'project/owner.txt'
             overlay.parent.mkdir()

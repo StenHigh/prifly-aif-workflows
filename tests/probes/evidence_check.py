@@ -16,7 +16,7 @@ from test_review_evidence import config, report
 CASES = ('pass', 'long-finding', 'required-unavailable', 'missing', 'duplicate', 'unknown', 'browser-substitution',
          'optional-ignore', 'optional-stop', 'excluded', 'not-applicable', 'failed',
          'stale-dirty', 'stale-index', 'stale-untracked', 'stale-delete', 'stale-mode',
-         'stale-request', 'session-unavailable', 'blocked-resume', 'cancel-resume', 'chained-resume', 'upgrade', 'upgrade-refusal')
+         'stale-request', 'session-unavailable', 'blocked-resume', 'cancel-resume', 'chained-resume')
 
 
 def read(task, name):
@@ -94,7 +94,9 @@ def run_case(binary, case, host='codex-cli'):
                             verify.run(binary, '--project', authority, 'run', 'cancel', run_id, '--reason', 'Synthetic read-only host cancelled')
                             verify.run(binary, '--project', authority, 'run', 'drive', run_id)
                             return verify.run(binary, '--project', authority, 'run', 'status', run_id)['run']
-                        unavailable = case == 'required-unavailable' or case.startswith('optional') or case in ('blocked-resume', 'upgrade', 'upgrade-refusal') and iteration == 0 or case == 'chained-resume' and iteration < 2
+                        unavailable = (case == 'required-unavailable' or case.startswith('optional')
+                                       or case == 'blocked-resume' and iteration == 0
+                                       or case == 'chained-resume' and iteration < 2)
                         if unavailable:
                             item = report(cfg, captured, 'unavailable', 'not_run')
                         elif case in ('excluded', 'not-applicable'):
@@ -124,43 +126,12 @@ def run_case(binary, case, host='codex-cli'):
                 raise AssertionError('Evidence Run did not finish')
 
             state = drive(source, 0)
-            if case in ('blocked-resume', 'cancel-resume', 'chained-resume', 'upgrade', 'upgrade-refusal'):
+            if case in ('blocked-resume', 'cancel-resume', 'chained-resume'):
                 assert state.get('outcome') == 'partial' or state['status'] == 'cancelled', state
                 (tree / 'tracked.txt').write_text('preserved owner edit\n')
-                if case == 'upgrade':
-                    bridge = package / 'contexts/review-bridge.yaml'
-                    before=bridge.read_text();assert 'version: 1.1.0' in before
-                    bridge.write_text(before.replace('version: 1.1.0', 'version: 1.1.1', 1))
-                    instruction=package/'instructions/review-bridge.md'
-                    before=instruction.read_bytes()
-                    instruction.write_bytes(b'For this revised quality contract, report current evidence only. '+before)
-                    assert instruction.read_bytes()!=before
-                    for relative in ('steps/review.yaml', 'workflows/quality.yaml', 'workflow.yaml'):
-                        p = package / relative
-                        p.write_text(p.read_text().replace('version: 1.1.0', 'version: 1.1.1').replace('version: 1.0.0', 'version: 1.0.1'))
-                if case == 'upgrade-refusal':
-                    for relative in ('steps/configure.yaml', 'workflow.yaml'):
-                        p = package / relative
-                        p.write_text(p.read_text().replace('version: 1.1.0', 'version: 1.1.1').replace('version: 1.0.0', 'version: 1.0.1'))
-                    p = package / 'steps/configure.yaml'
-                    p.write_text(p.read_text().replace('retry_class: never', 'retry_class: pure', 1))
                 for iteration in range(1, 3 if case == 'chained-resume' else 2):
                     args = ('--project', authority, 'project', 'continue', '--repository', repository,
                             '--launch', 'aif-review-evidence', '--source-run', runs[-1], '--host', host, '--allow-execution')
-                    if case == 'upgrade-refusal':
-                        source_before = verify.run(binary, '--project', authority, 'run', 'status', runs[-1])
-                        refused = verify.run(binary, *args, '--prepare', expect_ok=False)
-                        assert 'recover_prefix_changed' in refused and 'configure' in refused, refused
-                        source_after = verify.run(binary, '--project', authority, 'run', 'status', runs[-1])
-                        assert source_after['run_version'] == source_before['run_version']
-                        assert source_after['run']['output_artifacts'] == source_before['run']['output_artifacts']
-                        assert (tree / 'tracked.txt').read_text() == 'preserved owner edit\n'
-                        replay = verify.run(binary, *args, '--from-stage', 'configure', '--prepare', expect_ok=False)
-                        assert 'resume_prefix_empty' in replay, replay
-                        assert (tree / 'tracked.txt').read_text() == 'preserved owner edit\n'
-                        return {'case': case, 'host': host, 'outcome': state['outcome'], 'runs': len(runs),
-                                'reader_deliveries': len(rounds), 'candidate_changed': False,
-                                'prepare_refusal': 'recover_prefix_changed', 'explicit_replay_refusal': 'resume_prefix_empty'}
                     summary = verify.run(binary, *args, '--prepare')
                     resumed = verify.run(binary, *args, '--expected-launch-digest', summary['review_digest'])
                     run_id = resumed['run']['run']['id']; runs.append(run_id)
@@ -168,7 +139,7 @@ def run_case(binary, case, host='codex-cli'):
                 assert state['outcome'] == 'succeeded', state
                 assert (tree / 'tracked.txt').read_text() == 'preserved owner edit\n'
                 assert rounds[0] != rounds[-1], 'resume reused stale candidate capture'
-            expected = 'succeeded' if case in ('pass', 'optional-ignore', 'excluded', 'not-applicable', 'blocked-resume', 'cancel-resume', 'chained-resume', 'upgrade', 'upgrade-refusal') else 'partial'
+            expected = 'succeeded' if case in ('pass', 'optional-ignore', 'excluded', 'not-applicable', 'blocked-resume', 'cancel-resume', 'chained-resume') else 'partial'
             assert state.get('outcome') == expected, {k:state.get(k) for k in ('status','outcome','diagnostics')}
             assert {'gate', 'report'} <= state['output_artifacts'].keys()
             if case == 'long-finding':

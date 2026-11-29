@@ -1,12 +1,12 @@
 authoring: prifly-project-workflow/3
 package:
   id: aif-product:package/ui-ux
-  version: 2.1.0
+  version: 3.0.0
   description: Sequential UI and UX evidence on an explicitly owned test environment.
   requires_core_protocol: '1'
-  dependencies: [aif:package/composition-contracts@1.2.0]
+  dependencies: [aif:package/composition-contracts@2.0.0]
   references:
-    contract_schema_task: aif:schema/task@1.1.0
+    contract_schema_review-task: aif-product:schema/review-task@1.0.0
     contract_schema_implementation: aif:schema/implementation@1.2.0
     contract_schema_applicability: aif-product:schema/applicability@1.0.0
     contract_schema_candidate: aif-evidence:schema/candidate@1.0.0
@@ -23,7 +23,7 @@ package:
     result_v2: core:schema/step-result@2.0.0
 id: aif-product:workflow/ui-ux
 schema_version: '8'
-version: 2.1.0
+version: 3.0.0
 title: AI Factory product UI/UX review
 refs:
   schema_configuration: '{{contract_schema_configuration}}'

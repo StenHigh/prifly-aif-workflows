@@ -1,0 +1,43 @@
+authoring: prifly-workflow/1
+schema_version: '8'
+id: aif-example:workflow/fix-uiux
+version: 1.0.0
+title: Review Fix UI/UX using the public workflow
+policy_ref: '{{local_policy}}'
+refs:
+  review: ui.review-for-change
+inputs:
+  task: {schema_ref: '{{schema_task}}'}
+  implementation: {schema_ref: '{{contract_schema_implementation}}'}
+outputs:
+  implementation: {schema_ref: '{{contract_schema_implementation}}', required_for: [succeeded]}
+entry: prepare
+limits:
+  max_step_instances: 15
+  max_control_transitions: 80
+  max_child_depth: 4
+  max_parallelism: 1
+stages:
+  prepare:
+    kind: step
+    step_ref: '{{step_prepare-uiux}}'
+    input_bindings:
+      task: $inputs.task
+      implementation: $inputs.implementation
+    on: {pass: review, needs_revision: rejected, fail: rejected, no_work: rejected}
+    impossible_verdicts: [blocked]
+  review:
+    kind: call
+    workflow_ref: review
+    input_bindings:
+      task: $stages.prepare.review_task
+      implementation: $inputs.implementation
+      configuration: $stages.prepare.configuration
+    on: {succeeded: done, partial: partial, rejected: rejected}
+  done:
+    kind: finish
+    outcome: succeeded
+    output_bindings:
+      implementation: $stages.review.implementation
+  partial: {kind: finish, outcome: partial}
+  rejected: {kind: finish, outcome: rejected}

@@ -1,25 +1,13 @@
-# Unified composition on released Pri-Fly v0.13.90
+# Unified composition on released Pri-Fly v0.13.98
 
-The public UI/UX provider remains 2.0.0. Its task-aware Call uses frozen task1.1.0.
-Classic/profiled/fix in main are 3.0.0 and use owned `schema_task` with a project limit.
-These task types have different exact references. A public task-aware UI/UX Call
-from 2.0.0 cannot receive the owned task of a 3.0.0 consumer.
+This example uses UI/UX 3.0.0 and the [shared schemas 2.0.0](../../contracts/README.md).
+Use the same checkout for packages, schemas and tools.
 
-All examples require the explicit [shared schema dependency](../../contracts/README.md).
-Use checked source `72eb8861263d15079d767c6c6106e8c240f738d0` for `contracts/`, `tools/` and helpers.
-[Checkout commands](../task-description-limit/README.md#подготовка-и-самостоятельный-запуск) use that exact commit.
-Catalog installation copies only the selected package folder. Old installed extensions
-and sealed Runs are not migrated automatically.
-
-| Recipe | Task contract | Consumer |
+| Recipe | Inputs | Entry point |
 | --- | --- | --- |
-| Public configure → quality | Configuration input; no root task port | Generated UI/UX wrapper below |
-| Nested measurement on classic/profiled/fix3.0.0 | Owned `schema_task` | Current packages; Core0.13.90+ |
-| Public review-for-change | Frozen task1.1.0, limit12 000 | Compatible2.0.0 consumer from v1.57.0, or its own frozen wrapper |
-
-For task-aware review/UIUX inside classic/profiled3.0.0, use the separate
-[W6 project-copy recipe](../review-uiux-extensions/README.md). It binds copied
-definitions to the caller's `schema_task`.
+| Public configure → quality | Configuration | The composed UI/UX launch below |
+| Nested measurements | Task and implementation | Classic, Profiled or Fix extension point |
+| Public review-for-change inside Fix | Full task, implementation and configuration | [Fix before-quality](../fix-uiux/README.md) |
 
 ## Public UI/UX components
 
@@ -33,7 +21,7 @@ its project profile and real host skills. `AUTHORITY` is its existing authority.
 `SCRATCH` directory. Supply the project's real configuration and executable bindings.
 
 ```sh
-PRIFLY_BIN=/absolute/path/to/prifly-v0.13.90
+PRIFLY_BIN=/absolute/path/to/prifly-v0.13.98
 REPOSITORY=/absolute/project
 AUTHORITY=/absolute/authority
 WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-source
@@ -133,7 +121,7 @@ extensions:
       clean-implementation: implementation
 ```
 
-For these 3.0.0 packages, a project Step that consumes task binds it to `{{schema_task}}`.
+A project Step that consumes the task from these points binds it to `{{schema_task}}`.
 The project Step binds `implementation` to `{{contract_schema_implementation}}`
 and emits that same schema on every success path. It preserves original report
 refs and appends newly published report refs. Each ordinary ArtifactRef has
@@ -177,53 +165,21 @@ An unavailable browser cannot become not-required. `implementation.reports`
 retains the original judgement, the guard assessment and any actual UI/UX reports.
 Not-required means browser acceptance does not apply; it never means a browser passed.
 
-The following nested recipe requires a compatible **2.0.0 consumer from v1.57.0**
-with frozen task1.1.0. Install that pinned consumer explicitly if you use this recipe.
-It does not apply to classic/profiled/fix3.0.0 or inherit their task limit.
-The standalone `setup.py --applicability` wrapper also uses frozen task1.1.0.
+Use [the Fix recipe](../fix-uiux/README.md) to call this export at `before-quality`.
+A single project Step publishes the same task bytes under
+`aif-product:schema/review-task@1.0.0`. The report keeps the source task digest.
 
-A compatible consumer selects the public Call at its own nested point:
+For a standalone composition probe use `setup.py --applicability`. The root
+accepts a task file in the shared review-task schema, an implementation file,
+and an optional configuration file.
 
-```yaml
-authoring: prifly-extension/5
-imports:
-  ui: aif-ui-ux
-extensions:
-  - id: acceptance
-    point: before-verify
-    call: ui.review-for-change
-    output_bindings:
-      verify-implementation: implementation
-      fix-implementation: implementation
-      clean-implementation: implementation
-  - id: measurement
-    point: {import: ui, export: before-applicability}
-    step: measurement
-    output_bindings:
-      capture-implementation: implementation
-      applicability-implementation: implementation
-      guard-implementation: implementation
+Use the repository probe to check the imported workflow:
+
+```sh
+python3 -B tests/probes/product_check.py --binary "$PRIFLY_BIN" --applicability --case backend
 ```
 
-Both points bind task and implementation. In this 2.0.0 recipe, the project Step
-binds task to `{{contract_schema_task}}` and implementation to `{{contract_schema_implementation}}`.
-Its task limit remains12 000. The 3.0.0 measurement recipe above uses `{{schema_task}}` instead. Provisioning belongs to an earlier declared
-external-write Step, or the measurement's own declared effects; readers remain read-only.
-The setup helper supports this mode with `--applicability`; its launch accepts
-typed task/implementation files and an optional configuration file.
-
-Bounded native applicability probes use `product_check.py --applicability --case`
-with `pass`, `backend`, `unknown`, `wrong-task`, or `missing-configuration`.
-These scripted decisions test routing and correlation. Add `--browser-library`,
-`--live-skills`, `--artifacts` and one explicit browser case for fresh live UI/UX readers.
-The fixture applicability decision remains scripted; private acceptance uses an
-actual fresh applicability reader. The minimal applicability wrapper has only
-one root Call and does not declare resume: it has no accepted prefix before that
-Call. Embed it after meaningful stages in a development consumer to use native
-root continue. The low-level configure/quality example retains its existing resume.
-
-[Core #15](https://github.com/StenHigh/prifly/issues/15) affected the combined
-composition/naming path on v0.13.85. It is fixed in v0.13.86. The published86
-binary passed a real named public-import/typed-carrier/parallel Run; see
-[Core acceptance](../../docs/changes/adopt-unified-composition-v5/core-0.13.86.md).
-The earlier pilot's ordinary-allocation result remains historical85 evidence.
+Other probe cases cover `pass`, `unknown`, `wrong-task` and `missing-configuration`.
+The probe scripts the applicability decision. Test a real browser with the project's
+environment and readers. Continue an embedded review through a supported root
+frontier of the consuming workflow, as shown in the Fix recipe.

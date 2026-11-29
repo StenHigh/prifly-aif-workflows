@@ -18,6 +18,12 @@ CORE = {
     "result_v2": "core:schema/step-result@2.0.0",
 }
 MODES = ("review", "uiux", "combined")
+PUBLIC_CHANGE_FILES = {
+    "schemas": {"applicability", "review-task"},
+    "contexts": {"applicability-bridge", "review-change-program"},
+    "steps": {"applicability", "capture-change", "configure-change", "guard-applicability", "bundle-change"},
+    "workflows": {"review-for-change"},
+}
 
 
 def build(target):
@@ -37,6 +43,8 @@ def build(target):
         for kind in ("contexts", "schemas", "steps", "workflows"):
             for path in sorted((ROOT / package / kind).glob("*.yaml")):
                 if kind == "steps" and path.stem == "configure":
+                    continue
+                if group == "product" and path.stem in PUBLIC_CHANGE_FILES[kind]:
                     continue
                 name = "w6-" + group + "-" + path.stem
                 alias = kind.rstrip("s") + "_" + path.stem
@@ -62,9 +70,6 @@ def build(target):
             data["id"] = "w6:" + kind.rstrip("s") + "/" + name
             data["version"] = "1.0.0"
             text = json.dumps(data)
-            # The installing classic/profiled owns its parameterised task.
-            # Project-owned copies bind to that exact local compiled schema.
-            text = text.replace("{{contract_schema_task}}", "{{schema_task}}")
             for old, new in {**aliases, **{k: "w6-" + k for k in CORE}}.items():
                 text = text.replace("{{" + old + "}}", "{{" + new + "}}")
             paths.append(
@@ -79,6 +84,8 @@ def build(target):
         for step, binding in root["execution_bindings"]["steps"].items():
             name = step.rsplit("/", 1)[-1]
             if name == "configure":
+                continue
+            if group == "product" and name in PUBLIC_CHANGE_FILES["steps"]:
                 continue
             binding["files"] = {n: "project/files/w6-" + n for n in binding["files"]}
             bindings["w6-" + group + "-" + name] = binding
@@ -246,9 +253,9 @@ def build(target):
     common.append(put("project/workflows/w6-committed.yaml", post))
     manifest = {
         "protocol": "w6-project-bundle/1",
-        "version": "3.1.0",
+        "version": "3.3.0",
         "sources": sources,
-        "dependencies": ["aif:package/composition-contracts@1.2.0"],
+        "dependencies": ["aif:package/composition-contracts@2.0.0"],
             "references": {**{"w6-" + k: v for k, v in CORE.items()}, "contract_schema_implementation": "aif:schema/implementation@1.2.0"},
         "modes": {},
     }

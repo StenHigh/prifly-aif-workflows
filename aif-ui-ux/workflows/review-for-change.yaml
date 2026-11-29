@@ -2,11 +2,11 @@
   "authoring": "prifly-workflow/1",
   "schema_version": "8",
   "id": "aif-product:workflow/review-for-change",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "title": "Task/candidate applicability before optional UI/UX browser acceptance",
   "inputs": {
     "task": {
-      "schema_ref": "{{contract_schema_task}}"
+      "schema_ref": "{{contract_schema_review-task}}"
     },
     "implementation": {
       "schema_ref": "{{contract_schema_implementation}}"

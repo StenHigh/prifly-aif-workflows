@@ -101,9 +101,13 @@ def prepare_repository(binary, root, *, source_root=None):
     run(binary, "project", "init", "--repository", repository, "--state-root", authority, *hosts)
     # This mutating setup is explicit; compile and prepare never install dependencies.
     if (source_root / "contracts/lock.json").is_file():
-        sys.path.insert(0, str(ROOT / "tools"))
-        from install_composition_contracts import install
-        install(binary, authority, source_root)
+        # The release comparison runs each tag's own setup in isolation.
+        install = subprocess.run(
+            [sys.executable, "-B", str(source_root / "tools/install_composition_contracts.py"),
+             "--binary", str(binary), "--project", str(authority)],
+            capture_output=True, text=True, timeout=120,
+        )
+        assert install.returncode == 0, install.stderr
     for name in PACKAGES:
         shutil.copytree(source_root / name, repository / ".prifly" / "workflows" / name)
     for skills_root in HOSTS.values():
@@ -536,6 +540,7 @@ def check_profiled(binary, authority, repository, root):
 
 def check_fanout(binary, authority, repository, root):
     result, documents = compile_package(binary, authority, repository, "aif-fanout", root / "fanout")
+    assert result["package"]["version"].startswith("0.0.0-b2."), result["package"]
     assert result["package"]["id"] == "aif:package/fanout", result["package"]
     stages = documents["aif:workflow/fanout"]["definition"]["stages"]
     assert stages["improve"]["on"]["no_work"] == "abandoned"

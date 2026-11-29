@@ -1,16 +1,14 @@
 # AI Factory fan-out workflow
 
-Если этап улучшения возвращает `no_work`, Fanout завершается с `rejected`
-без плана. Исправьте исходные данные перед новым запуском.
+Fanout 2.0.0 использует формат папки `/3`, расширения `/5` и WorkflowRevision v8.
+Проверенная версия Pri-Fly — `0.13.98`. Если выбор или применение останавливается,
+Fanout завершает Run с `rejected` без плана.
 
 Этот optional package дорабатывает существующий plan одним parallel pass:
 независимые ракурсы `coverage` и `risk` → выбор разработчика → применение
 принятых предложений. Он намеренно отделён от `aif-classic`.
 
-Названия ветвей — ракурсы review, не имена моделей. Текущий assisted-session
-adapter закрепляет instruction contexts, но **не** выбирает provider, model или
-reasoning level. Этот package не является model routing: для этого нужен
-будущий model-profile protocol.
+Названия `coverage` и `risk` задают ракурсы ревью. Host сам выбирает модель.
 
 ## Карта файлов
 
@@ -28,7 +26,4 @@ workflow → improve-pass → [coverage | risk] → join → done
                                               └─ choose → apply → changed
 ```
 
-[Готовые входы, prepare/start и границы continue](../examples/fanout-fix/README.md).
-
-Прежний root не обрабатывает no_work дочернего improve-pass: отказ unhandled_child_outcome сохраняется.
-Это ограничение относится к остановке choose/apply; readability-порция его не исправляет.
+[Готовый JSON-план и команды запуска](../examples/fanout-fix/README.md).

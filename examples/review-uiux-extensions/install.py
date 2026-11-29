@@ -99,6 +99,8 @@ def plan(
         if p.is_symlink() or not p.is_file():
             raise ValueError("Expected regular reviewed file: " + str(p))
     upstream = load(root.read_text())
+    if upstream.get("authoring") != "prifly-project-workflow/3":
+        raise ValueError("W6 requires prifly-project-workflow/3")
     settings = json.loads(configuration.read_text())
     if settings.get("mode") != mode or set(settings) != {"mode", "review", "product"}:
         raise ValueError("Configuration must declare exact mode/review/product")
@@ -118,22 +120,17 @@ def plan(
     if stages[before].get("kind") != "step":
         raise ValueError("Before must be the actual commit step")
     existing = load(extend.read_text()) or {}
-    project = load(profile.read_text())
+    profile_bytes = profile.read_bytes()
+    project = load(profile_bytes)
     if project.get("schema_version") not in (
-        "prifly-project-profile/2",
         "prifly-project-profile/3",
         "prifly-project-profile/4",
         "prifly-project-profile/5",
     ):
-        raise ValueError("Project profile/2, /3, /4 or /5 required")
-    extensions = existing.setdefault("extensions", [])
-    authoring = existing.get("authoring", "prifly-extension/1")
-    if authoring not in {f"prifly-extension/{version}" for version in range(1, 6)}:
-        raise ValueError("Unsupported existing extension authoring: " + str(authoring))
-    if any("point" in entry for entry in extensions) and authoring not in (
-        "prifly-extension/4", "prifly-extension/5"
-    ):
-        raise ValueError("Existing scoped extension points require authoring /4 or /5")
+        raise ValueError("Project profile /3, /4 or /5 required")
+    if existing.get("authoring") != "prifly-extension/5":
+        raise ValueError("W6 requires prifly-extension/5")
+    existing.setdefault("extensions", [])
     refs = existing.setdefault("references", {})
     programs = existing.setdefault("execution_bindings", {}).setdefault("steps", {})
     if any(e.get("id", "").startswith("w6-") for e in existing["extensions"]):
@@ -175,10 +172,6 @@ def plan(
             )
     changes[folder / "project/files/w6-settings.json"] = encoded(settings)
     short = upstream["id"].rsplit("/", 1)[-1]
-    # Root calls need /2. Keep a higher format for the project's scoped points.
-    if authoring == "prifly-extension/1":
-        authoring = "prifly-extension/2"
-    existing["authoring"] = authoring
     refs.update({name: value for name, value in manifest["references"].items()
                  if name not in upstream["package"].get("references", {})})
     programs.update(selected["bindings"])
@@ -205,13 +198,7 @@ def plan(
             "on_error": failure,
         },
     ]
-    project["schema_version"] = (
-        "prifly-project-profile/3"
-        if project["schema_version"] == "prifly-project-profile/2"
-        else project["schema_version"]
-    )
     changes[extend] = encoded(existing)
-    changes[profile] = encoded(project)
     # Before/after hashes fence accidental edits between preview and apply.
     before_hash = {
         str(p.relative_to(repository)): digest(p.read_bytes()) if p.exists() else None
@@ -239,6 +226,7 @@ def plan(
             str(p.relative_to(repository)): digest(raw) for p, raw in changes.items()
         },
         "project_profile": project["schema_version"],
+        "project_profile_sha256": digest(profile_bytes),
         "extensions": existing["extensions"][-2:],
     }
     return summary, changes
@@ -246,6 +234,9 @@ def plan(
 
 def apply(repository, summary, changes):
     folder = repository / ".prifly/workflows" / summary["package"]
+    profile = repository / ".prifly/project.yaml"
+    if digest(profile.read_bytes()) != summary["project_profile_sha256"]:
+        raise ValueError("Project profile changed after preview")
     if (
         digest((folder / "workflow.yaml").read_bytes())
         != summary["upstream_workflow_sha256"]

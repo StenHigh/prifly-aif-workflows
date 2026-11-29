@@ -1,9 +1,6 @@
 # Review и UI/UX внутри вашего workflow
 
-Установка сохраняет `authoring` версий `/2`–`/5` в существующем `extend.yaml`.
-Рецепт повышает `/1` до `/2` для корневых вызовов. При наличии `point`
-файл должен объявлять `/4` или `/5`. Preview откажет до записи при несовместимой
-версии.
+Используйте папку workflow `/3`, `extend.yaml` с `prifly-extension/5` и профиль проекта `/3`, `/4` или `/5`. Preview проверяет форматы до записи.
 
 Используйте этот пример, когда приёмка должна проверить **незакоммиченную
 реализацию текущего Run** и разрешить либо остановить его commit. Он добавляет
@@ -22,27 +19,21 @@ native вложенный workflow через проектный `extend.yaml`. 
 rejected. Локальный commit к этому моменту **может существовать**: вставка не
 даёт атомарную блокировку файлов и ничего не откатывает.
 
-Текущий project-copy bundle 3.1.0 требует **Pri-Fly ≥0.13.90**, Classic или Profiled 3.3.0 из v1.59.0,
-общий пакет схем 1.3.0, Python3.10+ и
+Project-copy bundle 3.3.0 использует Classic или Profiled 3.4.0,
+общий пакет схем 2.0.0 из того же checkout, Python3.10+ и
 AI Factory2.19.0 skills выбранного host, включая `aif-review`. Для установки
 примеров нужен PyYAML6; runtime workers используют stdlib. Первый scope —
 последовательная приёмка и изолированная среда (`shared_resource: null`).
 Параллельные W5 grants и автоматический repair не подключаются.
 
-Task-aware project copies теперь используют `{{schema_task}}` установленного consumer.
-Настройка `project/compile-values.yaml` применяется и к этим потребителям.
-Старые установленные copies с `{{contract_schema_task}}` требуют явного обновления.
-Frozen public imports сохраняют прежний task1.1.0; новая настройка их не меняет.
-Прямой `ui.review-for-change` версии 2.0.0 несовместим с owned task классического пакета 3.0.0.
-Этот пример копирует definitions в `project/` и связывает их с task своего consumer.
-Полный самостоятельный [пример task limit](../task-description-limit/README.md) показывает подготовку owner value и запуск.
+W6 проверяет кандидат, который поступает на commit. Для проверки применимости по исходной задаче используйте [публичный UI/UX внутри Fix](../fix-uiux/README.md).
 
 ## Настроить критерии
 
 Дальнейшие команды выполняются из корня целевого Git-проекта с существующей
 `.prifly/project.yaml`. Подставьте абсолютный путь к checkout этого репозитория
 вместо `/absolute/path/to/aif-workflows`. Для установщика и bundle используйте
-один checkout. Корневые вызовы доступны начиная с `prifly-extension/2`.
+один checkout.
 Public imports и scoped points показаны в
 [основном примере /5](../unified-composition/README.md).
 
@@ -85,15 +76,17 @@ claimed repository_workspace; внешний старый deployment не под
 Если classic ещё не установлен:
 
 ```sh
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-classic --ref v1.59.0 --repository .
+SOURCE=/absolute/path/to/aif-workflows
+REF=$(git -C "$SOURCE" rev-parse HEAD)
+prifly project workflows add "$SOURCE" --path aif-classic --ref "$REF" --repository .
 ```
 
 До preview явно установите схемы в существующую authority проекта. Укажите
-действующие абсолютные пути к бинарнику90 и authority:
+действующие абсолютные пути к бинарнику и authority:
 
 ```sh
 python3 /absolute/path/to/aif-workflows/tools/install_composition_contracts.py \
-  --binary /absolute/path/to/prifly-v0.13.90 --project /absolute/path/to/authority
+  --binary /absolute/path/to/prifly-v0.13.98 --project /absolute/path/to/authority
 ```
 
 Preview плана установки (без записи):
@@ -117,10 +110,8 @@ Installer добавляет `project/` с явно скопированными
 В classic это `review → w6-quality → commit → w6-committed-quality → done`;
 при exclusion review место вставки обрабатывает native compiler.
 `workflow.yaml`, shipped steps/contexts/schemas не переписываются. Existing
-extensions, profile/exclude сохраняются; конфликты и повторная установка
-отказывают. Project profile/2 поднимается до /3; /3, /4 и /5 сохраняются.
-Installer сериализует изменённые YAML как JSON (допустимый YAML), поэтому
-комментарии в этих двух файлах теряются; исходные bytes сохраняются в выданном
+extensions, profile/exclude сохраняются. Установщик проверяет конфликты и повторное подключение. Он оставляет `.prifly/project.yaml` побайтно прежним.
+Установщик сериализует `extend.yaml` как JSON. Сохраните исходные bytes вместе с выданным
 `backup_directory` вне проекта. Сохраните эту копию и preview в своём хранилище.
 
 ## Собственный минимальный consumer
@@ -232,7 +223,7 @@ post-commit guard всё равно проверяет актуальные фа
 копии. Новый bundle требует review и повторной квалификации вашего consumer.
 
 Сохраните весь project/overlay и project.yaml перед обновлением workflow.
-Core0.13.90 сохраняет `extend.yaml` и `project/` при update. Он не обновляет старые W6 copies и их task aliases.
+При update Pri-Fly сохраняет `extend.yaml` и `project/` вместе с установленными файлами W6.
 `project workflows remove` удаляет папку вместе с проектными файлами. Для удаления W6 сверяйте сохранённый план: удалите
 только его две extensions, references, execution bindings и перечисленные
 project files, сохранив чужие additions. Восстановление всего backup допустимо
@@ -287,7 +278,7 @@ Required fields зависят от profile и ваших decisions. `gate_warni
 Из корня проверенного source выполните:
 
 ```sh
-python3 -B tests/call_review_contract.py --binary /absolute/path/to/prifly-v0.13.90 \
+python3 -B tests/call_review_contract.py --binary /absolute/path/to/prifly-v0.13.98 \
   --report /tmp/w6-contract-results.json
 ```
 

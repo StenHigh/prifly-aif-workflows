@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"id":"aif-product:schema/review-task","properties":{"description":{"minLength":1,"type":"string"},"reference":{"maxLength":400,"minLength":1,"type":"string"},"title":{"maxLength":400,"minLength":1,"type":"string"}},"required":["title","description"],"type":"object","version":"1.0.0"}

@@ -9,6 +9,7 @@ def check_test_audit(binary, authority, repository, root):
     count = 0
     for host in HOSTS:
         result, documents = compile_package(binary, authority, repository, 'openclaw-test-audit', root / ('audit-' + host), host)
+        assert result['package']['version'].startswith('0.0.0-b2.'), result['package']
         assert result['package']['id'] == 'openclaw:package/test-audit'
         reader = documents['openclaw:step/audit']
         assert reader['repository_workspace'] == 'read_only'
