@@ -203,15 +203,9 @@ progress проходит quality/commit. Package никогда не удаля
 `workspace_tree_output_exists`. Нестандартный project config paths.plan требует
 согласовать capture отдельным project change, не переписать config молча.
 Принудительная отмена workspace-write planner/implement даёт `recovery_required`.
-После остановки host оператор осматривает bytes и отдельно `run resolve`
-аттестует результат, без blind retry. В 0.13.76 такой Run затем остаётся failed
-с cancel_requested:true, и reviewed continue отказывает `recover_source_unsettled`.
-Это проверенная граница текущего Core: работа/план сохранены, resume не объявлен
-успешным. [Engine follow-up](../docs/changes/add-bounded-feature-workflow/engine-followup.md)
-предлагает отдельное улучшение. Где host ещё может вернуть результат, normal
-blocked/diagnostic partial позволяет корректный reviewed continue. Ни сброс флага
-отмены, ни reset/clean, ни замена source Run здесь не выполняются. Native занятый
-путь даже после отдельной адресной архивации должен проверяться на reviewed replay.
+После остановки host проверьте данные и подтвердите результат через `run resolve`.
+Для продолжения используйте reviewed `project continue` из [примера](../examples/small-feature/README.md#продолжение-после-отмены-пишущего-шага).
+При занятом пути плана сверьте его владельца перед повторным prepare.
 
 ## Локальная установка и reviewed запуск
 
