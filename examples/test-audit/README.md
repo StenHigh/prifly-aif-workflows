@@ -1,8 +1,7 @@
 # Самостоятельный OpenClaw test audit
 
-Примеры подходят для выпущенного `openclaw-test-audit@1.0.0` и выпущенного readability-пакета1.1.0.
-Пакет1.1.0 опубликован в [v1.55.0](../../docs/releases/v1.55.0.md); default catalog устанавливает этот выпуск. Нужны Pri-Fly ≥0.13.77, Python 3
-и coding host. AI Factory и установленный OpenClaw skill не требуются.
+Примеры используют пакет OpenClaw Test Audit `1.2.0` из [v1.59.0](../../docs/releases/v1.59.0.md).
+Установите его через каталог по умолчанию. Нужны Pri-Fly ≥0.13.77, Python 3 и coding host. AI Factory и установленный OpenClaw skill не требуются.
 
 | Проект | Шаблон | Какие пути выбрать |
 | --- | --- | --- |

@@ -32,7 +32,7 @@ The former external `{{contract_schema_task}}` alias is removed from these packa
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
 Other shared schemas still require the explicit composition-contracts installation.
 
-[Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.58.0/examples/task-description-limit).
+[Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.59.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.
 
 

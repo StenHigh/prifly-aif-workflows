@@ -3,7 +3,7 @@
 Краткая находка в gate содержит до 4000 Unicode-символов вместе с ID проверки.
 Полный текст и доказательства сохраняет исходный артефакт `report`.
 
-Standalone package `aif-evidence:package/review-evidence@1.1.0`, prepared for the readability release. Requires Pri-Fly **0.13.76**. It supplies a quality component for W2/W3; it does not
+Standalone package `aif-evidence:package/review-evidence@1.2.0`. Requires Pri-Fly **0.13.76**. It supplies a quality component for W2/W3; it does not
 change the canonical classic/profiled route or the installed bug workflow.
 
 ```text

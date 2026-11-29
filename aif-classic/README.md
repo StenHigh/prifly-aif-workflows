@@ -12,7 +12,7 @@ The optional `epic-classic` launch uses Pri-Fly 0.13.96 and Codex App.
 It asks the operator after every exhausted series of three review rounds.
 Each approval allows one more series in the original Run, up to eight series.
 The ordinary `aif-classic` launch keeps its project review settings.
-[Project setup and GitLab pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.58.0/examples/classic-epic).
+[Project setup and GitLab pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.59.0/examples/classic-epic).
 
 ## Project task limit in v1.58.0
 
@@ -42,7 +42,7 @@ The former external `{{contract_schema_task}}` alias is removed from these packa
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
 Other shared schemas still require the explicit composition-contracts installation.
 
-[Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.58.0/examples/task-description-limit).
+[Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.59.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.
 
 

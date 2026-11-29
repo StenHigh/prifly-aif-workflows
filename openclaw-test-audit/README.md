@@ -3,9 +3,9 @@
 Краткая находка в gate содержит до 4000 Unicode-символов вместе с путём.
 Полный путь и полный текст доступны в отдельных полях артефакта `report`.
 
-Самостоятельный пакет `openclaw:package/test-audit@1.1.0`, launch
+Самостоятельный пакет `openclaw:package/test-audit@1.2.0`, launch
 **openclaw-test-audit**, для released Pri-Fly **0.13.77** и Python 3 stdlib.
-Первая версия опубликована в v1.53.0. Readability-порция готовится для [v1.55.0](../docs/releases/v1.55.0.md).
+Пакет входит в [v1.59.0](../docs/releases/v1.59.0.md).
 
 Префикс `openclaw-` отражает источник checklist. Это наша адаптация для Pri-Fly;
 AI Factory skills в пакете не используются.

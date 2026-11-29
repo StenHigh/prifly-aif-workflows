@@ -1,6 +1,6 @@
 # Самостоятельный classic и profiled
 
-Для Classic и Profiled 3.2.0 из v1.58.0 используйте [пример с проектным пределом описания](../task-description-limit/README.md).
+Для Classic и Profiled 3.3.0 из v1.59.0 используйте [пример с проектным пределом описания](../task-description-limit/README.md).
 Он содержит готовый task16557, owner config32000 и команды на released Core0.13.90.
 После завершения зависимых Run выводите старую сборку через [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` оставьте для необратимого отзыва доверия.

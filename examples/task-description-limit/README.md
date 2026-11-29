@@ -1,7 +1,7 @@
 # Проектный предел описания задачи
 
-Пример использует Classic и Profiled **3.2.0** или Fix **3.0.0** из v1.58.0.
-Установите официальный Pri-Fly **0.13.90** или новее. [Руководство выпуска](../../docs/releases/v1.58.0.md)
+Пример использует Classic и Profiled **3.3.0** или Fix **3.1.0** из v1.59.0.
+Установите официальный Pri-Fly **0.13.90** или новее. [Руководство выпуска](../../docs/releases/v1.59.0.md)
 Project profile должен иметь версию `/3`, `/4` или `/5`.
 Для вывода старой сборки после зависимых Run используйте [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` предназначен для необратимого отзыва доверия.
@@ -40,7 +40,7 @@ fi
 NAMING_ARGS=()
 # Если профиль проекта объявляет naming input worktree, задайте:
 # NAMING_ARGS=(--naming-input worktree=/absolute/path/to/project-valid-naming.json)
-RELEASE_REF=v1.58.0
+RELEASE_REF=v1.59.0
 git clone --branch "$RELEASE_REF" --depth 1 \
   https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
 
@@ -200,7 +200,7 @@ inputs:
 Прямой public Call `aif-ui-ux.review-for-change` версии 2.0.0 требует именно frozen task1.1.0.
 Он несовместим с owned task пакета 3.0.0. Для classic/profiled 3.0.0 используйте project-copy W6, если нужна такая приёмка.
 Не заменяйте ссылки на Core артефакты вручную.
-Project-owned W6 bundle версии 3.0.0 использует новый alias; старые установленные copies требуют явного обновления.
+Project-owned W6 bundle версии 3.1.0 использует новый alias; старые установленные copies требуют явного обновления.
 [Полный opt-in W6 example](../review-uiux-extensions/README.md) описывает подготовку, execution consent и собственные inputs.
 Frozen public imports с task1.1.0 сохраняют свой контракт; эта настройка не меняет их автоматически.
 

@@ -1,6 +1,6 @@
 # Эпик Classic с Codex и GitLab
 
-Используйте исходники Classic 3.3.0 из этого checkout, Pri-Fly 0.13.96 и Codex CLI 0.167.1.
+Используйте исходники Classic 3.3.0 из checkout v1.59.0, Pri-Fly 0.13.96 и Codex CLI 0.167.1.
 Создайте отдельный проект GitLab и дайте оператору право сливать MR в ветку эпика.
 Скопируйте `.gitlab-ci.yml` и `check.sh` из [заготовки](gitlab-fixture) в checkout.
 Закоммитьте их в ветку эпика и отправьте ветку в GitLab.

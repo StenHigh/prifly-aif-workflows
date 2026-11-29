@@ -4,9 +4,9 @@
 применимой проверки. Полный текст и сценарии остаются в запечатанной конфигурации.
 При необходимости строка запроса содержит краткое описание и дайджест.
 
-Самостоятельный `aif-feature:package/feature@1.3.0`, launch **aif-feature**.
+Самостоятельный `aif-feature:package/feature@1.5.0`, launch **aif-feature**.
 Требует released Pri-Fly **0.13.77**, Python 3 stdlib для declared programs
-и AI Factory skills (контракт сверён с **2.19.0**). Кандидат готовится для v1.55.0; опубликованный пакет1.2.3 доступен в v1.54.0.
+и AI Factory skills (контракт сверён с **2.19.0**). Пакет входит в [v1.59.0](../docs/releases/v1.59.0.md).
 
 ```text
 warmup → configure → native fast plan → implement
