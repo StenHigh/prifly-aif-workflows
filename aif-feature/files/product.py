@@ -1,4 +1,5 @@
 """W2 sealed scenario projection, W1 coverage and owned-environment diagnostics."""
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -42,6 +43,7 @@ def configuration(value):
     if not isinstance(scenes, list) or len(scenes) > 160:
         raise w1.Invalid('Invalid scenarios')
     ids = set()
+    counts = Counter()
     for scene in scenes:
         w1.obj(scene, ('id', 'lens', 'check_id', 'path', 'viewport', 'actions', 'expectations'), 'scenario')
         if not isinstance(scene['id'], str) or not w1.re.fullmatch('[a-z][a-z0-9_-]{0,79}', scene['id']) or scene['id'] in ids:
@@ -49,6 +51,7 @@ def configuration(value):
         ids.add(scene['id'])
         if scene['lens'] not in LENSES or scene['check_id'] not in {c['id'] for c in value[scene['lens']]['checks']}:
             raise w1.Invalid('Scenario references unknown lens/check')
+        counts[scene['lens'], scene['check_id']] += 1
         if not isinstance(scene['path'], str) or not w1.re.fullmatch(r'/[^\s]*', scene['path']) or scene['path'].startswith('//') or '#' in scene['path']:
             raise w1.Invalid('Scenario must name a relative test page path')
         w1.obj(scene['viewport'], ('width', 'height'), 'viewport')
@@ -62,8 +65,13 @@ def configuration(value):
                 w1.text(item, field)
     for lens in LENSES:
         for check in value[lens]['checks']:
-            if check['enabled'] and check['applicable'] and not any(s['lens'] == lens and s['check_id'] == check['id'] for s in scenes):
+            if not (check['enabled'] and check['applicable']):
+                continue
+            count = counts[lens, check['id']]
+            if not count:
                 raise w1.Invalid('Applicable check has no scenario: ' + check['id'])
+            if count > w1.MAX_CHECK_EVIDENCE:
+                raise w1.Invalid(f'{lens} check {check["id"]} exceeds {w1.MAX_CHECK_EVIDENCE} browser scenarios')
 
 
 def project(value, lens):
@@ -72,8 +80,16 @@ def project(value, lens):
     for check in result['checks']:
         bundle = {'lens': lens, 'scope_reason': value['scope_reason'], 'environment': value['environment'],
                   'scenarios': [s for s in value['scenarios'] if s['lens'] == lens and s['check_id'] == check['id']]}
-        check['description'] += '\nSealed product contract: ' + w1.encoded(bundle).decode()
-    w1.request(result)  # Bound descriptions retain W1's 4000-byte text limit.
+        full = check['description']
+        joined = full + '\nSealed product contract: ' + w1.encoded(bundle).decode()
+        if len(joined) > w1.MAX_TEXT:
+            # Keep the accepted request format where it fits, and bind the exact
+            # full text and context when readers must use the configuration port.
+            fingerprint = w1.digest(w1.encoded({**bundle, 'description': full}))
+            suffix = '\nFull description and scenarios in configuration. Contract: ' + fingerprint
+            joined = full[:w1.MAX_TEXT - len(suffix) - 1] + '…' + suffix
+        check['description'] = joined
+    w1.request(result)
     return result
 
 

@@ -1,5 +1,7 @@
 # Самостоятельные fanout и fix
 
+При `no_work` Fanout завершает Run с `rejected` без нового плана.
+
 Для самостоятельного Fix 3.0.0 из v1.58.0 используйте [пример task limit](../task-description-limit/README.md#самостоятельный-fix).
 Он содержит exact source, owner config и команды для Pri-Fly0.13.90. Ниже сохранены исторические tags.
 

@@ -403,7 +403,7 @@ def check_classic(binary, authority, repository, root):
         assert batch["choose"]["default"] == "unchanged" and batch["unchanged"]["outcome"] == "succeeded", gate
         assert batch["unchanged"]["output_bindings"]["implementation"]["from"] == "workflow_input", gate
     assert root_stages["review"]["workflow_ref"]["id"] == "aif:workflow/review-batch"
-    assert root_stages["review"]["on"] == {"succeeded": "commit", "partial": "fix-after-review"}
+    assert root_stages["review"]["on"] == {"succeeded": "commit", "partial": "fix-after-review", "no_work": "abandoned"}
     assert root_stages["verify"]["workflow_ref"]["id"] == "aif:workflow/verify-batch"
     assert root_stages["verify"]["on"] == {"succeeded": "choose-security", "partial": "fix-after-verify", "no_work": "abandoned"}
     for terminal in ("fix-after-review", "fix-after-verify"):
@@ -417,6 +417,7 @@ def check_classic(binary, authority, repository, root):
         ("aif:workflow/review-batch", "review_enabled"),
     ):
         assert documents[workflow_id]["inputs"][input_name]["configuration"]["default"] is False, (workflow_id, input_name)
+    assert stages("aif:workflow/improve-batch")["improve"]["on_complete"]["no_work"] == "stopped"
     assert documents["aif:workflow/improve-batch"]["inputs"]["improve_round_limit"]["configuration"]["default"] == 2
     assert documents["aif:workflow/improve-series"]["inputs"]["improve_batch_limit"]["configuration"]["default"] == 2
     for workflow_id, workflow in documents.items():
@@ -536,6 +537,9 @@ def check_profiled(binary, authority, repository, root):
 def check_fanout(binary, authority, repository, root):
     result, documents = compile_package(binary, authority, repository, "aif-fanout", root / "fanout")
     assert result["package"]["id"] == "aif:package/fanout", result["package"]
+    stages = documents["aif:workflow/fanout"]["definition"]["stages"]
+    assert stages["improve"]["on"]["no_work"] == "abandoned"
+    assert stages["abandoned"]["outcome"] == "rejected"
     improve_pass = json.dumps(documents["aif:workflow/improve-pass"], separators=(",", ":"))
     assert '"kind":"parallel"' in improve_pass and "opus" not in improve_pass and "sonnet" not in improve_pass
     for step in (item for name, item in documents.items() if name.startswith("aif:step/")):

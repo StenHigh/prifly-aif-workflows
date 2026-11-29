@@ -1,7 +1,7 @@
 authoring: prifly-project-workflow/3
 package:
   id: aif-profiled:package/classic
-  version: 3.2.0
+  version: 3.3.0
   description: The classic AI Factory route with every step declaring the model profile it wants; plan and implement run in a session of their own.
   requires_core_protocol: "1"
   profiles:
@@ -26,12 +26,12 @@ package:
           kind: direct_child_tree
           path: .ai-factory/plans
           entrypoint: index.md
-  dependencies: [aif:package/composition-contracts@1.2.0]
+  dependencies: [aif:package/composition-contracts@1.3.0]
   references:
     contract_schema_challenge-findings: aif:schema/challenge-findings@1.0.0
     contract_schema_continue: aif:schema/continue@1.0.0
     contract_schema_feature-enabled: aif:schema/feature-enabled@1.0.0
-    contract_schema_gate-result: aif:schema/gate-result@1.2.0
+    contract_schema_gate-result: aif:schema/gate-result@1.3.0
     contract_schema_implementation: aif:schema/implementation@1.2.0
     contract_schema_round-limit: aif:schema/round-limit@1.1.0
     contract_schema_warmup-handoff: aif:schema/warmup-handoff@1.0.0
@@ -46,7 +46,7 @@ package:
     workspace_tree_manifest: core:schema/workspace-tree-manifest@1.0.0
 id: aif-profiled:workflow/classic
 schema_version: "8"
-version: 3.2.0
+version: 3.3.0
 title: AI Factory profiled development workflow
 refs:
   schema_task: "{{schema_task}}"
@@ -219,6 +219,7 @@ stages:
     on:
       succeeded: commit
       partial: fix-after-review
+      no_work: abandoned
   commit:
     kind: step
     step_ref: step_commit

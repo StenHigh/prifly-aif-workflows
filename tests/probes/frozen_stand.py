@@ -69,7 +69,6 @@ EXPECTED_REFUSALS = {
 
 
 def build(binary, at, live=False):
-    shutil.rmtree(at, ignore_errors=True)
     at.mkdir(parents=True)
     repository, authority = verify.prepare_repository(binary, at)
     compatibility.git("-C", repository, "add", "-A")

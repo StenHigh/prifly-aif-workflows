@@ -1,5 +1,10 @@
 # Review и UI/UX внутри вашего workflow
 
+Установка сохраняет `authoring` версий `/2`–`/5` в существующем `extend.yaml`.
+Рецепт повышает `/1` до `/2` для корневых вызовов. При наличии `point`
+файл должен объявлять `/4` или `/5`. Preview откажет до записи при несовместимой
+версии.
+
 Используйте этот пример, когда приёмка должна проверить **незакоммиченную
 реализацию текущего Run** и разрешить либо остановить его commit. Он добавляет
 native вложенный workflow через проектный `extend.yaml`. Отдельно запускать
@@ -17,7 +22,7 @@ native вложенный workflow через проектный `extend.yaml`. 
 rejected. Локальный commit к этому моменту **может существовать**: вставка не
 даёт атомарную блокировку файлов и ничего не откатывает.
 
-Текущий project-copy bundle 3.0.0 требует **Pri-Fly ≥0.13.90**, Classic или Profiled из v1.58.0,
+Текущий project-copy bundle 3.1.0 требует **Pri-Fly ≥0.13.90**, Classic или Profiled 3.3.0 из этого checkout,
 общий пакет схем1.2.0, Python3.10+ и
 AI Factory2.19.0 skills выбранного host, включая `aif-review`. Для установки
 примеров нужен PyYAML6; runtime workers используют stdlib. Первый scope —
@@ -36,9 +41,9 @@ Frozen public imports сохраняют прежний task1.1.0; новая н
 
 Дальнейшие команды выполняются из корня целевого Git-проекта с существующей
 `.prifly/project.yaml`. Подставьте абсолютный путь к checkout этого репозитория
-вместо `/absolute/path/to/aif-workflows`. Используйте v1.58.0 по [командам checkout](../task-description-limit/README.md#подготовка-и-самостоятельный-запуск). Старые примеры для v1.53–v1.56
-остаются на своих tags. Этот compatibility recipe сохраняет корневую вставку
-`prifly-extension/2`; новые public imports и scoped points показаны в
+вместо `/absolute/path/to/aif-workflows`. Для установщика и bundle используйте
+один checkout. Корневые вызовы доступны начиная с `prifly-extension/2`.
+Public imports и scoped points показаны в
 [основном примере /5](../unified-composition/README.md).
 
 ```sh

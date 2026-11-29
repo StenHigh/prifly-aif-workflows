@@ -1,5 +1,11 @@
 # AI Factory classic workflow
 
+Ревью и улучшение плана завершают Run штатным `rejected`, если исполнитель
+возвращает `no_work` без результата. Сохраняйте рабочую копию и готовьте
+`project continue --prepare` для повторения нужной стадии. Новые запуски
+используют общий gate `1.3.0`: owner-only требует `blocking: true`.
+[Проверки после ревью](../docs/changes/workflow-audit-fixes.md)
+
 ## Epic pilot in 3.2.0
 
 The optional `epic-classic` launch uses Pri-Fly 0.13.96 and Codex App.

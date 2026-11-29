@@ -23,7 +23,7 @@ from run_check import clean,git_out
 from product_environment import OwnedEnvironment
 from unified_measurement import owned_fixture
 
-CASES=('pass','backend','excluded','missing-browser','optional-ignore','optional-stop','missing-server','false-browser',
+CASES=('pass','long-description','backend','excluded','missing-browser','optional-ignore','optional-stop','missing-server','false-browser',
        'wrong-viewport','missing-scenario','stale-candidate','stale-environment','wrong-cleanup-owner','cleanup-interrupted',
        'defect-repair','cancel-resume','blocked-resume','shared-resource')
 APPLICABILITY_CASES=('unknown','wrong-task','missing-configuration')
@@ -115,6 +115,8 @@ def run_case(binary,case,host='codex-cli',library=None,artifacts=None):
             (repository/'index.html').write_text(html);(repository/'owner.txt').write_text('Preserve owner work\n')
             verify.git('-C',repository,'add','.');verify.git('-C',repository,'commit','-qm','Product fixture');base=git_out(repository,'rev-parse','HEAD')
             cfg=configuration(base,surface='backend' if case=='backend' else 'frontend',required=not case.startswith('optional'),optional_policy='stop' if case=='optional-stop' else 'ignore')
+            if case=='long-description':
+                cfg['ui']['checks'][0]['description']='Ж'*4000
             if LIVE_SKILLS and not MANUAL_DIRECTORY:
                 for lens in p.LENSES:cfg[lens]['require_separate_session']=True
             if case=='excluded':
@@ -240,7 +242,7 @@ def run_case(binary,case,host='codex-cli',library=None,artifacts=None):
                 args_continue=('--project',authority,'project','continue','--repository',repository,'--launch',launch,'--source-run',rid,'--host',host,'--allow-execution')
                 prep=verify.run(binary,*args_continue,'--prepare');rid=verify.run(binary,*args_continue,'--expected-launch-digest',prep['review_digest'])['run']['run']['id'];runs.append(rid);state=drive(rid,1)
                 assert (tree/'owner.txt').read_text()=='Preserved owner edit across review continuation\n';assert snapshots[0]!=snapshots[-1]
-            expected='succeeded' if case in ('pass','backend','excluded','optional-ignore','defect-repair','cancel-resume','blocked-resume','shared-resource') else 'partial'
+            expected='succeeded' if case in ('pass','long-description','backend','excluded','optional-ignore','defect-repair','cancel-resume','blocked-resume','shared-resource') else 'partial'
             assert state.get('outcome')==expected,{k:state.get(k) for k in ('outcome','status','diagnostics')}
             if APPLICABILITY:
                 assert {'implementation','applicability','gate'}<=state['output_artifacts'].keys()

@@ -1,7 +1,7 @@
 authoring: prifly-project-workflow/1
 package:
   id: aif-integration:package/verified-integration-example
-  version: 1.0.0
+  version: 1.1.0
   description: 'Project example: acceptance of exact merged code before a separate
     local or Draft operation.'
   requires_core_protocol: '1'
@@ -13,7 +13,7 @@ package:
     result_v2: core:schema/step-result@2.0.0
 id: aif-integration:workflow/verified-integration
 schema_version: '8'
-version: 1.0.0
+version: 1.1.0
 title: Verified project integration example
 refs:
   schema_handoff: '{{schema_handoff}}'

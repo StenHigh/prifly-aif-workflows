@@ -18,13 +18,13 @@ class PinnedContractsTest(unittest.TestCase):
   for mutate_lock in (True,False):
    with self.subTest(mutate_lock=mutate_lock),tempfile.TemporaryDirectory() as directory:
     root=Path(directory);shutil.copytree(ROOT/'contracts',root/'contracts')
-    base=root/'contracts/baselines/admitted-1.0.0'
+    base=root/'contracts/baselines/admitted-1.2.0/baselines/admitted-1.0.0'
     path=base/'lock.json' if mutate_lock else next((base/'bundle/schemas').glob('*.json'))
     path.write_bytes(path.read_bytes()+b' ')
     with self.assertRaises(ValueError):m.verify_bundle(root)
  def test_previously_exported_schema_copy_is_not_an_additive_export(self):
   def change(root):
-   source=next((root.parent/'baselines/admitted-1.0.0/bundle/schemas').glob('*.json'))
+   source=next((root.parent/'baselines/admitted-1.2.0/baselines/admitted-1.0.0/bundle/schemas').glob('*.json'))
    shutil.copyfile(source,root/'schemas'/source.name)
   self.mutated(change)
  def test_changed_schema_is_rejected(self):

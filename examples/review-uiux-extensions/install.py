@@ -126,7 +126,14 @@ def plan(
         "prifly-project-profile/5",
     ):
         raise ValueError("Project profile/2, /3, /4 or /5 required")
-    existing.setdefault("extensions", [])
+    extensions = existing.setdefault("extensions", [])
+    authoring = existing.get("authoring", "prifly-extension/1")
+    if authoring not in {f"prifly-extension/{version}" for version in range(1, 6)}:
+        raise ValueError("Unsupported existing extension authoring: " + str(authoring))
+    if any("point" in entry for entry in extensions) and authoring not in (
+        "prifly-extension/4", "prifly-extension/5"
+    ):
+        raise ValueError("Existing scoped extension points require authoring /4 or /5")
     refs = existing.setdefault("references", {})
     programs = existing.setdefault("execution_bindings", {}).setdefault("steps", {})
     if any(e.get("id", "").startswith("w6-") for e in existing["extensions"]):
@@ -168,7 +175,10 @@ def plan(
             )
     changes[folder / "project/files/w6-settings.json"] = encoded(settings)
     short = upstream["id"].rsplit("/", 1)[-1]
-    existing["authoring"] = "prifly-extension/2"
+    # Root calls need /2. Keep a higher format for the project's scoped points.
+    if authoring == "prifly-extension/1":
+        authoring = "prifly-extension/2"
+    existing["authoring"] = authoring
     refs.update({name: value for name, value in manifest["references"].items()
                  if name not in upstream["package"].get("references", {})})
     programs.update(selected["bindings"])

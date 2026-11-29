@@ -1,4 +1,7 @@
 `parallel_check.py` qualifies W5's isolated backend graph with synthetic reports
+
+Для `capture_check.py`, `shapes_check.py` и `frozen_stand.py build` укажите
+новый каталог. Пробы отказывают при существующем каталоге с таким именем.
 and real native Attempts, W1 evaluation, all-join, cancellation and crash replay.
 It is not an automatic parallel feature mode. `parallel_contract.py` compiles
 the same graph on three hosts. The separate opt-in `parallel_live.py` consumes

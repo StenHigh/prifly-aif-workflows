@@ -1,6 +1,6 @@
 # Эпик Classic с Codex и GitLab
 
-Используйте исходники Classic 3.2.0 из v1.58.0, Pri-Fly 0.13.96 и Codex CLI 0.167.1.
+Используйте исходники Classic 3.3.0 из этого checkout, Pri-Fly 0.13.96 и Codex CLI 0.167.1.
 Создайте отдельный проект GitLab и дайте оператору право сливать MR в ветку эпика.
 Скопируйте `.gitlab-ci.yml` и `check.sh` из [заготовки](gitlab-fixture) в checkout.
 Закоммитьте их в ветку эпика и отправьте ветку в GitLab.
@@ -25,7 +25,7 @@ C ── review → CI → merge → подтверждение ──┘
 
 ```bash
 BIN=/absolute/path/to/prifly-v0.13.96
-SOURCE=/absolute/path/to/aif-workflows-v1.58.0
+SOURCE=/absolute/path/to/aif-workflows-checkout
 CORE_SOURCE=/absolute/path/to/prifly-source
 PROJECT=/absolute/path/to/test-gitlab-checkout
 PILOT=/absolute/path/to/private-pilot-state
@@ -171,7 +171,17 @@ test -f "$D_WORKTREE/B.txt" && test -f "$D_WORKTREE/C.txt"
 ```
 
 После потери ответа повторите команду с теми же аргументами и журналом.
-Скрипт сверит исход с GitLab. Пока исход неизвестен, последовательность слияний остановится.
+Если GitLab уже подтверждает слияние, скрипт завершит запись в Pri-Fly.
+Если запрос не завершился и GitLab показывает открытый MR, проверьте его
+состояние и повторите ту же операцию с `--retry-pending`.
+
+```bash
+integration merge B "$MR_B" "$SOURCE_B" --required-job acceptance --retry-pending
+```
+
+Перед повтором скрипт проверяет записанный gate, точный SHA, состояние MR и
+обязательные jobs. Операции с другим MR ждут сверки этого слияния.
+[GitLab проверяет исходный SHA при слиянии](https://docs.gitlab.com/api/merge_requests/#merge-a-merge-request).
 Путь рабочей копии D берётся из `workspace_path` ответа reviewed start.
 
 ## Повторить проверку Core

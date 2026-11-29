@@ -1,5 +1,8 @@
 # Примеры workflow
 
+[Проверки после архитектурного ревью](../docs/changes/workflow-audit-fixes.md)
+показывают нативные сценарии для новых границ и продолжения.
+
 | Задача | Пример | Что нужно настроить |
 | --- | --- | --- |
 | Проверить версии перед выпуском и вывести старую сборку | [Compiled versions](compiled-versions/README.md) | Official Core0.13.90, полный checkout и PyYAML; сравнение compiled ID/version/SHA-256 и отдельный `package remove`. |

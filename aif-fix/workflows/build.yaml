@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
 schema_version: "6"
 id: aif-fix:workflow/build
-version: 1.3.0
+version: 1.4.0
 title: build for aif-fix
 refs:
   schema_task: "{{schema_task}}"
@@ -71,11 +71,22 @@ stages:
       implementation: $stages.fix-task.implementation
       result: $stages.fix-task.result
     on:
-      pass: choose-execution
+      pass: choose-planned
       needs_revision: plan-stopped
       blocked: plan-stopped
       fail: plan-stopped
       no_work: plan-stopped
+  choose-planned:
+    kind: choice
+    selection: exclusive
+    branches:
+      - id: planned
+        predicate:
+          op: eq
+          left: $stages.fix-plan.result#/outcome
+          right: planned
+        next: choose-execution
+    default: plan-stopped
   choose-execution:
     kind: choice
     selection: exclusive

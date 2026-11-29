@@ -1,5 +1,9 @@
 # AI Factory bug fix workflow
 
+После планирования Fix проверяет `result.outcome: planned` перед выбором
+исполнения. Пакет использует gate `1.3.0` с проверкой флагов владельца.
+[Проверки после ревью](../docs/changes/workflow-audit-fixes.md)
+
 ## Project task limit in v1.58.0
 
 Requires **Pri-Fly >=0.13.90** and Project profile `/3`, `/4` or `/5`.
