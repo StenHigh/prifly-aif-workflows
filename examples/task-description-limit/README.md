@@ -123,17 +123,9 @@ cat "$SCRATCH/start.json"
 
 ## Обновление существующего проекта
 
-Для установленного classic выполните update вместо повторного add:
-
-```bash
-"$PRIFLY_BIN" project workflows update "$FLOW" --repository "$REPOSITORY" --ref "$SOURCE_REF"
-```
-
-`FLOW` должен совпадать с реальным именем установленного workflow и его origin.
-Update сохраняет `extend.yaml` и `project/`; проверьте их до следующего compile.
-Переведите project-owned task consumers с `{{contract_schema_task}}` на `{{schema_task}}`.
-Сохраните прежний source и проектные файлы для старых Run.
-При подключённом frozen public UI/UX сначала выберите совместимую композицию по [руководству миграции](../../docs/changes/configure-task-description-limit/release-guide.md).
+Следуйте [инструкции обновления проекта](../../docs/upgrade-workflows.md).
+Она показывает, как сохранить `extend.yaml` и `project/`, установить общие схемы 2.0.0 и подготовить новый Run.
+Сохраните своё значение в `compile-values.yaml`.
 
 ## Самостоятельный fix
 

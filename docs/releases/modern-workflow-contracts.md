@@ -19,6 +19,8 @@
 
 ## Запустить обновлённые пакеты
 
+Для существующего проекта следуйте [инструкции перехода](../upgrade-workflows.md). Она описывает обновление пакетов, перенос настроек и проверку нового Run.
+
 - [Feature](../../examples/small-feature/README.md) принимает backend и frontend задачи. Отдельные настройки включают параллельное ревью. Continue доступен для поддерживаемого исходного Run.
 - [Fanout](../../examples/fanout-fix/README.md) принимает готовый JSON-план. Он использует WorkflowRevision v8 и текущий формат результата assisted-шагов. После остановки подготовьте новый Run.
 - [Review Evidence](../../examples/review-ui-ux/README.md) читает готовый кандидат и выпускает отчёт. Continue повторяет `quality` в том же дереве.
