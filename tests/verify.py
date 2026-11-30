@@ -238,6 +238,17 @@ def check_classic(binary, authority, repository, root):
     # The parameterised task is now an owned reachable schema, beside the
     # exact shared contracts that remain external.
     assert result["package"]["id"] == "aif:package/classic" and len(result["components"]) == 49, (result["package"], len(result["components"]))
+    for name in ("implement", "fix", "commit"):
+        outputs = documents[f"aif:step/{name}"]["outputs"]
+        diff = outputs["diff"]
+        schema = diff["schema_ref"]
+        assert (schema["id"], schema["version"]) == ("core:schema/git-diff", "1.0.0"), (name, schema)
+        assert diff["required_for"] == ["pass"], (name, diff)
+        if name == "implement":
+            assert "step_diff" not in outputs, name
+        else:
+            step_diff = outputs["step_diff"]
+            assert step_diff["schema_ref"] == schema and not step_diff.get("required_for"), (name, step_diff)
     catalog = by_id(json.loads((output / "decisions.json").read_text())["decisions"])
     assert {name: entry["phase"] for name, entry in catalog.items()} == CLASSIC_DECISIONS, sorted(catalog)
     assert catalog["plan_profile"]["destination"]["kind"] == "package_profile", catalog["plan_profile"]

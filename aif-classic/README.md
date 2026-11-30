@@ -6,6 +6,12 @@
 используют общий gate `1.3.0`: owner-only требует `blocking: true`.
 [Проверки после ревью](../docs/changes/workflow-audit-fixes.md)
 
+## Git diff в принятых шагах
+
+Classic 3.5.0 сохраняет Git diff в новых Run. При принятии `pass` у `implement`, `fix` и `commit` Pri-Fly заполняет выход `diff` от `base_commit` до `head_commit` принятого `implementation`.
+Для `fix` и `commit` Pri-Fly также заполняет `step_diff`, если входной `head_commit` отличается от выходного и от `base_commit`.
+Оба сравнения доступны в выходах шага после освобождения рабочей копии. Исполнитель передаёт `implementation` с полными Git-хешами. Исторические Run используют свои закреплённые определения.
+
 ## Epic pilot
 
 The optional `epic-classic` launch uses Pri-Fly 0.13.98 and Codex App.
@@ -40,7 +46,7 @@ Task now uses the package-owned `aif:schema/task@1.2.0` source.
 Project-owned consumers must use `{{schema_task}}` for the exact compiled type.
 The former external `{{contract_schema_task}}` alias is removed from these packages.
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
-Classic 3.4.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
+Classic 3.5.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
 
 [Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.
