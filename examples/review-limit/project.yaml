@@ -1,0 +1,17 @@
+schema_version: prifly-project-profile/5
+title: Classic review of a repaired commit
+hosts: {codex-cli: .codex/skills}
+packages:
+  aif-classic: {source: .prifly/workflows/aif-classic}
+  review-commit: {source: .prifly/workflows/review-commit}
+launches:
+  aif-classic:
+    kind: workflow
+    title: Classic
+    description: Run the ordinary Classic workflow.
+    workflow: .prifly/workflows/aif-classic/workflow.yaml
+  review-commit:
+    kind: workflow
+    title: Review one recorded commit
+    description: Review the Git commit named by the implementation and return a fresh gate.
+    workflow: .prifly/workflows/review-commit/workflow.yaml

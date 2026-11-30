@@ -37,8 +37,8 @@ STEP_VERDICTS = ("pass", "fail", "needs_revision", "no_work", "blocked")
 # The graphs that run a gate are on v6, the first revision that can route
 # `blocked`; the root is on v8, which adds `resumable`; the rest stay on v4,
 # whose four verdicts are all they can see.
-GATE_GRAPHS = ("aif:workflow/classic", "aif:workflow/verify-once", "aif:workflow/review-once")
-GATE_STEPS = ("aif:step/verify", "aif:step/review", "aif:step/security")
+GATE_GRAPHS = ("aif:workflow/classic", "aif:workflow/verify-once", "aif:workflow/review-once", "aif:workflow/review-commit")
+GATE_STEPS = ("aif:step/verify", "aif:step/review", "aif:step/security", "aif:step/review-commit")
 ROUND_CEILING = 8
 CLASSIC_DECISIONS = {
     "plan_profile": "preflight",
@@ -235,9 +235,8 @@ def check_classic(binary, authority, repository, root):
     output = root / "classic"
     result, documents = compile_package(binary, authority, repository, "aif-classic", output)
     # 49 until 1.41.0; the second reviewer added a step, its findings schema and its bridge.
-    # The parameterised task is now an owned reachable schema, beside the
-    # exact shared contracts that remain external.
-    assert result["package"]["id"] == "aif:package/classic" and len(result["components"]) == 49, (result["package"], len(result["components"]))
+    # The exact-commit export adds a workflow, two steps, a context and a schema.
+    assert result["package"]["id"] == "aif:package/classic" and len(result["components"]) == 54, (result["package"], len(result["components"]))
     catalog = by_id(json.loads((output / "decisions.json").read_text())["decisions"])
     assert {name: entry["phase"] for name, entry in catalog.items()} == CLASSIC_DECISIONS, sorted(catalog)
     assert catalog["plan_profile"]["destination"]["kind"] == "package_profile", catalog["plan_profile"]
@@ -341,8 +340,11 @@ def check_classic(binary, authority, repository, root):
     # rather than raised. Declaring it is what puts a step on StepDefinition v7;
     # a gate that promises its output on `blocked` is lifted to v10.
     for step in (item for name, item in documents.items() if name.startswith("aif:step/")):
-        # security reads the Run's tree without the right to write it: v13.
-        expected = "13" if step["id"] == "aif:step/security" else "10" if step["id"] in GATE_STEPS else "8" if step["id"] in READ_STEPS else "7"
+        if step["id"] == "aif:step/capture-review-commit":
+            assert step["executor"]["operation"] == "process" and step["effects"]["class"] == "none"
+            continue
+        # An assisted read-only repository workspace requires v13.
+        expected = "13" if step["id"] in ("aif:step/security", "aif:step/review-commit") else "10" if step["id"] in GATE_STEPS else "8" if step["id"] in READ_STEPS else "7"
         assert step["schema_version"] == expected, (step["id"], step["schema_version"])
         assert step["session_limits"]["active_timeout_ms"] is None, step["id"]
         assert step["session_limits"]["decision_wait_timeout_ms"] is None, step["id"]
@@ -517,7 +519,7 @@ def check_profiled(binary, authority, repository, root):
         # Declaring a profile is what puts a step on StepDefinition v9; a step
         # that lost its profile would compile fine one revision lower. A gate
         # that promises its output on `blocked` sits one higher, on v10.
-        expected = "13" if name == "security" else "10" if f"aif:step/{name}" in GATE_STEPS else "9"
+        expected = "13" if name in ("security", "review-commit") else "10" if f"aif:step/{name}" in GATE_STEPS else "9"
         assert step["schema_version"] == expected, (step["id"], step["schema_version"])
         assert step["model_profile"] == {"requested": requested, "reason": reason}, (step["id"], step["model_profile"])
         # Everything else is the classic step under another name. A compiled

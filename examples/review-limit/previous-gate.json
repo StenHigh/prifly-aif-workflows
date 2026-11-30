@@ -1,0 +1,8 @@
+{
+  "gate": "review",
+  "status": "failed",
+  "blocking": true,
+  "blocking_owner_only": false,
+  "findings": ["The greeting is missing its final newline."],
+  "suggested_next": "/aif-fix"
+}

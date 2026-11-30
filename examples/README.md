@@ -10,6 +10,7 @@
 | Проверить версии перед выпуском и вывести старую сборку | [Compiled versions](compiled-versions/README.md) | Official Core0.13.90, полный checkout и PyYAML; сравнение compiled ID/version/SHA-256 и отдельный `package remove`. |
 | Настроить предел длинного task | [Task description limit](task-description-limit/README.md) | Classic, Profiled или Fix из v1.60.0, Pri-Fly 0.13.98 и проектная настройка. |
 | Пройти полный цикл разработки | [Classic и profiled](classic/README.md) | Task, AI Factory skills, project checks; prepare/start/continue и отдельное opt-in review/UI/UX. |
+| Проверить исправленный коммит после лимита ревью | [Одно ревью точного коммита](review-limit/README.md) | Classic или Profiled 3.5.0 из рабочего дерева, Core 0.13.99. Данные вопроса и самостоятельный запуск. |
 | Запустить эпик Classic | [Classic с Codex и GitLab](classic-epic/README.md) | Pri-Fly 0.13.98, отдельный запуск, тестовый проект GitLab и чаты Codex. |
 | Проверить качество изменённых тестов | [OpenClaw test audit](test-audit/README.md) | Исходная база, patterns для Python/Node/monorepo; preview/start/continue. AI Factory skills не нужны. |
 | Вставить аудит тестов в свой маршрут | [Test audit через extend.yaml](test-audit-extension/README.md) | Собственный package/launch, producer typed request и evaluate; opt-in. |

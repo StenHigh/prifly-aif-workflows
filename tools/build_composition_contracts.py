@@ -12,22 +12,46 @@ PACKAGES=('aif-classic','aif-fix','aif-ui-ux')
 
 def canonical(value):return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
 def digest(raw):return 'sha256:'+hashlib.sha256(raw).hexdigest()
-def build():
- sources={};bindings={}
- for package in PACKAGES:
-  bindings[package]={}
-  # A schema with a compile parameter belongs to each compiled source owner.
-  # It cannot be exported as an inert exact schema with an unresolved scalar.
-  declaration=ROOT/package/'compile-parameters.yaml'
-  owned=set()
-  if declaration.is_file():
-   parameters=yaml.safe_load(declaration.read_text())['parameters']
-   owned={b['schema'] for p in parameters.values() for b in p['bindings']}
-  for path in sorted((ROOT/package/'schemas').glob('*.yaml')):
-   if 'schema_'+path.stem in owned:continue
-   value=yaml.safe_load(path.read_text());ref=value['id']+'@'+value['version'];raw=canonical(value)
-   if ref in sources and sources[ref]!=raw:raise ValueError('Conflicting schema identity: '+ref)
-   sources[ref]=raw;bindings[package]['contract_schema_'+path.stem]=ref
+def shared_schema_sources(root):
+    sources = {}
+    bindings = {}
+    required = set()
+    for package in PACKAGES:
+        directory = root / package
+        manifest = yaml.safe_load((directory / "workflow.yaml").read_text())["package"]
+        references = {alias: ref for alias, ref in manifest["references"].items()
+                      if alias.startswith("contract_schema_")}
+        required.update(references.values())
+        bindings[package] = {}
+        parameters_path = directory / "compile-parameters.yaml"
+        owned = set()
+        if parameters_path.is_file():
+            parameters = yaml.safe_load(parameters_path.read_text())["parameters"]
+            owned = {binding["schema"] for parameter in parameters.values() for binding in parameter["bindings"]}
+        for path in sorted((directory / "schemas").glob("*.yaml")):
+            alias = "contract_schema_" + path.stem
+            if alias not in references:
+                continue
+            if "schema_" + path.stem in owned:
+                raise ValueError(f"{package}: compile-parameterized schema cannot be shared: {alias}")
+            value = yaml.safe_load(path.read_text())
+            ref = f"{value['id']}@{value['version']}"
+            if ref != references[alias]:
+                raise ValueError(f"{path}: expected {references[alias]}, found {ref}")
+            raw = canonical(value)
+            if ref in sources and sources[ref] != raw:
+                raise ValueError("Conflicting schema identity: " + ref)
+            sources[ref] = raw
+            bindings[package][alias] = ref
+    # A consumer may use a declaration whose exact schema another package supplies.
+    missing = required.difference(sources)
+    if missing:
+        raise ValueError("Missing shared schema definitions: " + ", ".join(sorted(missing)))
+    return sources, bindings
+
+
+def build(root=ROOT):
+ sources,bindings=shared_schema_sources(root)
  files={};components=[];payload=[]
  for logical,raw in sorted(sources.items()):
   value=json.loads(raw);name='schemas/'+re.sub('[^a-zA-Z0-9_.-]','_',logical)+'.json';sha=digest(raw)
