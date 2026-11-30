@@ -3,6 +3,8 @@
 [Выпуск v1.60.0](docs/releases/modern-workflow-contracts.md) обновляет форматы всех восьми workflow.
 [Руководство по переходу](docs/upgrade-workflows.md) помогает перенести настройки существующих проектов.
 
+Classic и Profiled 3.5.0 из этого checkout сохраняют Git diff принятого изменения. Его можно открыть в Full после освобождения рабочей копии. [Выходы трёх шагов](aif-classic/README.md#git-diff-в-принятых-шагах).
+
 <p align="center">
   Сценарии разработки и проверки для
   <a href="https://github.com/StenHigh/prifly">Pri-Fly</a>:

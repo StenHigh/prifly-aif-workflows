@@ -1,6 +1,6 @@
 # AI Factory profiled workflow
 
-Profiled 3.4.0 derives its review graph from Classic.
+Profiled 3.5.0 inherits the Git diff outputs from Classic. Pri-Fly archives the full accepted change on `implement`, `fix` and `commit`. It also archives the change since the incoming implementation on `fix` and `commit` when these Git boundaries are distinct. Open the accepted step outputs to read them after workspace release.
 The [epic pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/classic-epic)
 opts in through its own Classic launch.
 
@@ -30,7 +30,7 @@ Task now uses the package-owned `aif:schema/task@1.2.0` source.
 Project-owned consumers must use `{{schema_task}}` for the exact compiled type.
 The former external `{{contract_schema_task}}` alias is removed from these packages.
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
-Profiled 3.4.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
+Profiled 3.5.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
 
 [Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.
