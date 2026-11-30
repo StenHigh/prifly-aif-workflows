@@ -1,0 +1,66 @@
+authoring: prifly-workflow/1
+schema_version: "6"
+id: aif-profiled:workflow/review-commit
+version: 1.0.0
+title: Review a specific repaired commit once
+policy_ref: "{{local_policy}}"
+inputs:
+  implementation: {schema_ref: "{{contract_schema_implementation}}"}
+  previous_gate: {schema_ref: "{{contract_schema_gate-result}}"}
+outputs:
+  implementation: {schema_ref: "{{contract_schema_implementation}}", required_for: [succeeded, partial]}
+  gate: {schema_ref: "{{contract_schema_gate-result}}", required_for: [succeeded, partial]}
+entry: capture
+limits: {max_step_instances: 2, max_control_transitions: 12, max_parallelism: 1, max_child_depth: 1}
+stages:
+  capture:
+    kind: step
+    step_ref: "{{step_capture-review-commit}}"
+    input_bindings: {implementation: $inputs.implementation}
+    on: {pass: review, needs_revision: rejected, fail: rejected, no_work: rejected}
+    impossible_verdicts: [blocked]
+  review:
+    kind: step
+    step_ref: "{{step_review-commit}}"
+    input_bindings: {implementation: $inputs.implementation, previous_gate: $inputs.previous_gate, candidate: $stages.capture.candidate}
+    on: {pass: assess, needs_revision: retain, blocked: retain, fail: rejected, no_work: rejected}
+  assess:
+    kind: choice
+    selection: exclusive
+    branches:
+      - id: clean
+        predicate:
+          op: all
+          args:
+            - {op: eq, left: $stages.review.reviewed#/base_commit, right: $inputs.implementation#/base_commit}
+            - {op: eq, left: $stages.review.reviewed#/head_commit, right: $inputs.implementation#/head_commit}
+            - {op: eq, left: $stages.review.gate#/gate, right: review}
+            - {op: eq, left: $stages.review.gate#/blocking, right: false}
+            - op: any
+              args:
+                - {op: eq, left: $stages.review.gate#/status, right: passed}
+                - {op: eq, left: $stages.review.gate#/status, right: warnings}
+        next: clean
+    default: retain
+  retain:
+    kind: choice
+    selection: exclusive
+    branches:
+      - id: same-commit
+        predicate:
+          op: all
+          args:
+            - {op: eq, left: $stages.review.reviewed#/base_commit, right: $inputs.implementation#/base_commit}
+            - {op: eq, left: $stages.review.reviewed#/head_commit, right: $inputs.implementation#/head_commit}
+            - {op: eq, left: $stages.review.gate#/gate, right: review}
+        next: findings
+    default: rejected
+  clean:
+    kind: finish
+    outcome: succeeded
+    output_bindings: {implementation: $inputs.implementation, gate: $stages.review.gate}
+  findings:
+    kind: finish
+    outcome: partial
+    output_bindings: {implementation: $inputs.implementation, gate: $stages.review.gate}
+  rejected: {kind: finish, outcome: rejected}

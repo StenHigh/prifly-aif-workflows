@@ -2,7 +2,7 @@
 """Derive `aif-profiled/` from `aif-classic/`.
 
 The same route, the same bridges, the same decisions — plus two things: every
-step declares the model profile it wants (`model_profile`, Pri-Fly 0.13.41),
+assisted step declares the model profile it wants (`model_profile`, Pri-Fly 0.13.41),
 and the plan and implement bridges ask to be run in a session of their own. A
 profile names what the step needs from the model, never a product; the host
 maps it to a model and an effort, and answers in its report.
@@ -38,6 +38,7 @@ PROFILES = {
     "implement": ("deep-reasoning", "Implementation is the Run's real work and, in a long session, its heaviest context; measured on a live Run, a fresh session did it on a fraction of the context with no loss at the gates that followed."),
     "verify": ("careful-review", "A gate's product is a judgement about what the plan promised; it needs care and honesty, and it must look past the diff before it reports anything outside it."),
     "security": ("careful-review", "A security checklist is read against the change and the tree; care over speed, and no writes."),
+    "review-commit": ("careful-review", "Review the recorded repair against its exact Git trees and previous findings."),
     "review": ("careful-review", "Review judges the change on its own terms and against the plan; care over speed, and it must look past the diff before it reports anything outside it."),
     "fix": ("deep-reasoning", "Fixing what a gate blocked is implementation under a narrower brief: the blockers, the tree, and nothing else."),
     "commit": ("fast-draft", "Commit reads the tree, removes Run working state and records the head; nothing here needs depth."),
@@ -105,7 +106,7 @@ model_profiles:
 """
 
 PACKAGE_TITLE = "AI Factory profiled development workflow"
-PACKAGE_DESCRIPTION = "The classic AI Factory route with every step declaring the model profile it wants; plan and implement run in a session of their own."
+PACKAGE_DESCRIPTION = "Classic delivery with a declared model profile for each assisted step. Plan and implement run in a session of their own."
 
 VERSION_LINE = re.compile(r"^(\s*)version: (\d+)\.(\d+)\.(\d+)$", re.MULTILINE)
 PLACEHOLDER = re.compile(r"\{\{(step|workflow|context|schema)_([A-Za-z0-9-]+)\}\}")
@@ -155,6 +156,8 @@ def transform(relative, text):
         return re.sub(r"^id: aif:workflow/([a-z-]+)$", r"id: aif-profiled:workflow/\1", text, count=1, flags=re.MULTILINE)
     if parts[0] == "steps":
         name = relative.stem
+        if name == "capture-review-commit":
+            return None  # Both packages use the same deterministic Git reader.
         requested, reason = PROFILES[name]
         text = re.sub(r"^id: aif:step/([a-z-]+)$", r"id: aif-profiled:step/\1", text, count=1, flags=re.MULTILINE)
         return text.rstrip("\n") + f"\nmodel_profile:\n  requested: {requested}\n  reason: >-\n    {reason}\n"
@@ -202,7 +205,7 @@ def derive():
         # The package version answers for every byte in the folder: a shared
         # schema that moved with the source is a change here too, even though
         # no derived file names it.
-        shared_changed = any(committed.get(other) != text for other, text in shared.items() if other.suffix == ".yaml")
+        shared_changed = any(committed.get(other) != text for other, text in shared.items() if other.suffix in (".yaml", ".py"))
         derived_changed = any(other != root and normalised(text) != normalised(committed.get(other, "")) for other, text in derived.items() if other.suffix == ".yaml")
         if shared_changed or derived_changed:
             moved.add(root)
@@ -236,7 +239,7 @@ def committed_target():
         return {}
     files = {}
     for line in listing.stdout.splitlines():
-        if not line.endswith((".yaml", ".md")):
+        if not line.endswith((".yaml", ".md", ".py")):
             continue
         shown = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{line}"], capture_output=True, text=True, check=True)
         files[Path(line).relative_to(TARGET.name)] = shown.stdout

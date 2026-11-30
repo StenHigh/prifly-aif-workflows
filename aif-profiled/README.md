@@ -1,8 +1,14 @@
 # AI Factory profiled workflow
 
-Profiled 3.4.0 derives its review graph from Classic.
+Profiled 3.5.0 derives its review graph from Classic.
 The [epic pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/classic-epic)
 opts in through its own Classic launch.
+
+## Одно ревью исправленного коммита
+
+Profiled 3.5.0 экспортирует `review-commit`. Программный шаг читает точные объекты Git.
+Ревьюер запрашивает профиль `careful-review` и возвращает один отчёт.
+[Входы, настройка импорта и запуск на Pri-Fly 0.13.99](../examples/review-limit/README.md).
 
 ## Project task limit
 
@@ -30,7 +36,7 @@ Task now uses the package-owned `aif:schema/task@1.2.0` source.
 Project-owned consumers must use `{{schema_task}}` for the exact compiled type.
 The former external `{{contract_schema_task}}` alias is removed from these packages.
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
-Profiled 3.4.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
+Profiled 3.5.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
 
 [Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.
@@ -45,8 +51,8 @@ sealed Runs are never rewritten automatically. Review the migration before a
 new Run. [Complete examples and native checks](https://github.com/StenHigh/prifly-aif-workflows/blob/v1.57.0/examples/unified-composition/README.md).
 
 
-`aif-profiled` — это `aif-classic`, у которого **каждый шаг объявляет, чего он
-хочет от модели**, а `warmup`, `plan`, `implement` и второй читатель review
+`aif-profiled` — это `aif-classic`, у которого **каждый шаг с моделью объявляет
+профиль модели**, а `warmup`, `plan`, `implement` и второй читатель review
 просят исполнять себя в отдельной сессии. Маршрут, мосты, схемы и каталог решений те же самые: папка не пишется
 руками, её порождает `tools/derive_profiled.py` из `aif-classic`, и ворота
 (`tests/test_folders.py`) отказывают, если она разошлась с тем, что пишет
