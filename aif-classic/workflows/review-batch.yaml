@@ -1,7 +1,7 @@
-authoring: prifly-workflow/1
-schema_version: "4"
+authoring: prifly-workflow/2
+schema_version: "10"
 id: aif:workflow/review-batch
-version: 1.17.0
+version: 2.0.0
 title: Review and fix until nothing blocks or the declared limit is reached
 refs:
   schema_task: "{{schema_task}}"
@@ -20,6 +20,10 @@ inputs:
   implementation: schema_implementation
   handoff: schema_warmup-handoff
   plan: schema_plan_manifest
+  stop_reason:
+    schema_ref: "{{schema_owner-stop-reason}}"
+    required: false
+    configuration: {scope: project, default: Остановил владелец}
   review_round_limit:
     schema_ref: schema_round-limit
     required: false
@@ -97,15 +101,18 @@ stages:
     default: exhausted
     on_unknown: exhausted
   owner-reviews:
-    kind: repeat
+    kind: owner_attempt
+    decision_id: review_repaired_commit
+    action_stage: review
+    target_input: implementation
+    target_pointer: /head_commit
+    report_input: previous_gate
     body_workflow_ref: "{{workflow_owner-review}}"
-    initial_bindings: {handoff: $inputs.handoff, implementation: $stages.round.implementation, previous_gate: $stages.round.gate, round_limit: $inputs.review_round_limit}
-    next_bindings: {handoff: $inputs.handoff, implementation: $iteration.implementation, previous_gate: $iteration.gate, round_limit: $inputs.review_round_limit}
+    initial_bindings: {handoff: $inputs.handoff, implementation: $stages.round.implementation, previous_gate: $stages.round.gate}
+    next_bindings: {handoff: $inputs.handoff, implementation: $iteration.implementation, previous_gate: $iteration.gate}
     continue_on: [partial]
-    until: false
-    max_iterations: 8
-    on_complete: {succeeded: owner-passed, rejected: owner-stopped, no_work: owner-unavailable}
-    on_limit: owner-limit
+    on_complete: {succeeded: owner-passed, no_work: owner-unavailable}
+    on_stop: owner-stopped
   owner-passed:
     kind: finish
     outcome: succeeded
@@ -113,18 +120,13 @@ stages:
   owner-stopped:
     kind: finish
     outcome: rejected
-    output_bindings: {gate: $stages.owner-reviews.gate, stop_reason: $stages.owner-reviews.stop_reason}
+    output_bindings: {gate: $stages.owner-reviews.owner_report, stop_reason: $inputs.stop_reason}
     description: Остановил владелец.
   owner-unavailable:
     kind: finish
     outcome: partial
     output_bindings: {gate: $stages.owner-reviews.gate}
     description: The owner decision or exact review could not be verified.
-  owner-limit:
-    kind: finish
-    outcome: partial
-    output_bindings: {gate: $stages.owner-reviews.gate}
-    description: All eight individually approved reviews returned findings. The last report is attached.
   passed:
     kind: finish
     outcome: succeeded

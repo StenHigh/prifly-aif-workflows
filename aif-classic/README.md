@@ -8,14 +8,14 @@
 
 ## Одно ревью исправленного коммита
 
-Classic 3.7.0 спрашивает владельца после каждого принятого исправления на границе лимита.
+Кандидат Classic 3.8.0 требует Core с возможностью `owner_attempt` (WorkflowRevision 10). После каждого принятого исправления новый вопрос закрепляет его полный SHA.
 Владелец видит исправленный SHA и замечания. Одно согласие запускает одно ревью в исходном Run.
 При повторных замечаниях шаг `fix` создаёт новое исправление. Следующий вопрос и ревью получают его SHA. Чистый отчёт передаёт проверенный SHA в `commit`. Остановка сохраняет последний отчёт и завершает Run с `partial`.
 [Настройка, ответ и отдельный экспорт review-commit](../examples/review-limit/README.md).
 
 ## Epic pilot
 
-The current `epic-classic` launch uses Pri-Fly 0.13.101 and Codex App.
+The current `epic-classic` launch uses Codex App and the same Core build as Classic.
 It asks the operator after every exhausted series of three review rounds.
 Each approval allows one more series in the original Run, up to eight series.
 The ordinary `aif-classic` launch keeps its project review settings.
@@ -23,7 +23,7 @@ The ordinary `aif-classic` launch keeps its project review settings.
 
 ## Project task limit
 
-Use **Pri-Fly 0.13.101** and Project profile `/3`, `/4` or `/5`.
+Use a Core build with `owner_attempt` and Project profile `/3`, `/4` or `/5`.
 The package declares `task_description_limit` in `compile-parameters.yaml`.
 The default is **12000 Unicode characters**. The allowed range is
 `1..9007199254740991`, Core's safe JSON integer range. Other input/document
