@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Static authoring contract of the AI Factory folders: distinct roles and pinned inventory."""
 
-import importlib.util
 from pathlib import Path
 import re
 import unittest
@@ -9,7 +8,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 CLASSIC = ROOT / "aif-classic"
 FANOUT = ROOT / "aif-fanout"
-PROFILED = ROOT / "aif-profiled"
 FIX = ROOT / "aif-fix"
 EVIDENCE = ROOT / "aif-review-evidence"
 PRODUCT = ROOT / "aif-ui-ux"
@@ -19,7 +17,11 @@ TEST_AUDIT = ROOT / "openclaw-test-audit"
 
 class WorkflowFolderTest(unittest.TestCase):
     def test_folders_are_marked_workflow_folders(self):
-        for folder in (CLASSIC, FANOUT, FIX, PROFILED, EVIDENCE, PRODUCT, FEATURE, TEST_AUDIT):
+        folders = (CLASSIC, FANOUT, FIX, EVIDENCE, PRODUCT, FEATURE, TEST_AUDIT)
+        names = {folder.name for folder in folders}
+        self.assertEqual(names, {path.parent.name for path in ROOT.glob("*/workflow.yaml")})
+        self.assertEqual(names, {path.stem for path in (ROOT / "catalog").glob("*.yaml")})
+        for folder in folders:
             workflow = (folder / "workflow.yaml").read_text()
             self.assertTrue(workflow.startswith("authoring: prifly-project-workflow/3\n"), folder)
             extension = (folder / "extend.yaml").read_text()
@@ -40,7 +42,7 @@ class WorkflowFolderTest(unittest.TestCase):
             self.assertFalse(any(line.strip() == "---" for source in yaml_sources for line in source.splitlines()), folder)
 
     def test_classic_decision_catalog_names_its_own_install_path(self):
-        for folder in (CLASSIC, FIX, PROFILED, FEATURE):
+        for folder in (CLASSIC, FIX, FEATURE):
             workflow = (folder / "workflow.yaml").read_text()
             self.assertIn("decision_catalog:", workflow)
             entries = [line.strip()[2:] for line in workflow.splitlines() if line.strip().startswith("- .prifly/workflows/")]
@@ -48,31 +50,6 @@ class WorkflowFolderTest(unittest.TestCase):
             for path in entries:
                 self.assertTrue(path.startswith(f".prifly/workflows/{folder.name}/decisions/"), path)
                 self.assertTrue((folder / path.split(f"{folder.name}/", 1)[1]).is_file(), path)
-
-    def test_profiled_is_classic_derived_by_the_tool_and_nothing_else(self):
-        # aif-profiled is not edited by hand: it is what tools/derive_profiled.py
-        # writes from aif-classic, so a fix to a classic bridge reaches it by
-        # regeneration and a hand edit here is a divergence the gate names.
-        spec = importlib.util.spec_from_file_location("derive_profiled", ROOT / "tools" / "derive_profiled.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        files = module.derive()
-        self.assertGreater(len(files), 50, "the derivation produced almost nothing")
-        for relative, text in files.items():
-            with self.subTest(file=str(relative)):
-                self.assertEqual((PROFILED / relative).read_text(), text, f"aif-profiled/{relative} is not what tools/derive_profiled.py writes")
-        generated = set(files)
-        for path in PROFILED.rglob("*.yaml"):
-            self.assertIn(path.relative_to(PROFILED), generated, f"{path} is not derived from aif-classic")
-        # The README is the one file written by hand, and a regeneration from an
-        # empty folder does not bring it back: v1.41.0 shipped without it.
-        self.assertIn("model_profiles", (PROFILED / "README.md").read_text())
-        # Every step carries a profile, and a profile names work, not a product.
-        for name, (requested, reason) in module.PROFILES.items():
-            step = (PROFILED / "steps" / f"{name}.yaml").read_text()
-            self.assertIn(f"requested: {requested}\n", step)
-            self.assertNotRegex(requested, r"claude|gpt|opus|sonnet|haiku|gemini", requested)
-            self.assertTrue(0 < len(reason) <= 512, name)
 
     def test_classic_inventory_records_the_skill_revisions_it_was_written_against(self):
         # This compares the document with itself on purpose: the skills live on

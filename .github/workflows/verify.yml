@@ -89,7 +89,7 @@ jobs:
         with:
           name: classic-readability-results
           path: /tmp/aif-readability-results.json
-      - name: Classic and profiled reject missing verify results and continue at verify
+      - name: Classic rejects missing verify results and continues at verify
         run: |
           python3 -B tests/probes/verify_outcomes.py --binary "$HOME/.local/bin/prifly" \
             --jobs 3 --report /tmp/aif-verify-outcomes.json
@@ -113,7 +113,7 @@ jobs:
       - name: Child outcomes, gate flags and preservation of scoped points
         run: |
           binary="$HOME/.local/bin/prifly"
-          for package in aif-classic aif-profiled epic-classic; do
+          for package in aif-classic epic-classic; do
             python3 -B tests/probes/audit_outcomes.py --binary "$binary" --package "$package" --case review
           done
           python3 -B tests/probes/audit_outcomes.py --binary "$binary" --package aif-fanout --case fanout
@@ -287,8 +287,6 @@ jobs:
       matrix:
         include:
           - package: aif-classic
-            cases: clean repair disabled continue permissions
-          - package: aif-profiled
             cases: clean repair disabled continue permissions
           - package: aif-fix
             cases: clean repair disabled

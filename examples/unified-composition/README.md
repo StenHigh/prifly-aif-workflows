@@ -6,7 +6,7 @@ Use the same checkout for packages, schemas and tools.
 | Recipe | Inputs | Entry point |
 | --- | --- | --- |
 | Public configure → quality | Configuration | The composed UI/UX launch below |
-| Nested measurements | Task and implementation | Classic, Profiled or Fix extension point |
+| Nested measurements | Task and implementation | Classic or Fix extension point |
 | Public review-for-change inside Fix | Full task, implementation and configuration | [Fix before-quality](../fix-uiux/README.md) |
 
 ## Public UI/UX components
@@ -104,7 +104,7 @@ shared schemas → configure (public Step) → quality (public Call)
 
 ## Nested measurement points
 
-Classic/profiled expose `before-verify` and `before-review` inside each repeat
+Classic exposes `before-verify` and `before-review` inside each repeat
 body. Fix exposes `before-build`, `before-quality` and output-free `after-commit`. Their
 `extension-points.yaml` owns anchors, routes, input bindings and consumers.
 The project writes only `extend.yaml` and `project/**`:
@@ -134,8 +134,6 @@ Runnable bounded native checks against the actual shipping workflows:
 ```sh
 python3 -B tests/probes/unified_measurement.py --binary "$PRIFLY_BIN" \
   --package aif-classic --case repair --report /absolute/scratch/classic.json
-python3 -B tests/probes/unified_measurement.py --binary "$PRIFLY_BIN" \
-  --package aif-profiled --case repair --report /absolute/scratch/profiled.json
 python3 -B tests/probes/unified_fix_measurement.py --binary "$PRIFLY_BIN" \
   --case repair --report /absolute/scratch/fix.json
 ```

@@ -16,7 +16,7 @@ from unittest.mock import patch
 from release_baseline import previous_release
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ("aif-classic", "aif-fanout", "aif-fix", "aif-profiled", "aif-review-evidence", "aif-ui-ux", "aif-feature", "openclaw-test-audit")
+PACKAGES = ("aif-classic", "aif-fanout", "aif-fix", "aif-review-evidence", "aif-ui-ux", "aif-feature", "openclaw-test-audit")
 
 
 def git(*arguments, ok=(0,)):
@@ -92,9 +92,7 @@ class ReleasedVersionTest(unittest.TestCase):
         # bridge and leaving the step alone makes the step's version name two
         # different documents. Authorities on prifly-project-profile/2 key their
         # inventory on exactly that version and refuse the second one.
-        # A placeholder names a file of its own package: aif-profiled's
-        # `{{context_aif-implement-bridge}}` is not aif-classic's, so what moved
-        # is kept per package.
+        # Placeholders resolve within the package that declares them.
         moved = {package: set() for package in PACKAGES}
         for path in self.changed:
             if not path.endswith(".yaml") or "/contexts/" not in path and "/schemas/" not in path:

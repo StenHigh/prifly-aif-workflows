@@ -15,7 +15,7 @@ import tempfile
 import yaml
 
 from release_baseline import previous_release
-from verify import ROOT, PACKAGES, HOSTS, compile_package, forget_authority, prepare_repository, run
+from verify import ROOT, HOSTS, compile_package, forget_authority, prepare_repository, run
 
 from fixture_environment import scratch_root
 
@@ -63,8 +63,12 @@ def check_collisions(records):
     return len(seen)
 
 
+def release_packages(source):
+    return sorted(path.parent.name for path in source.glob("*/workflow.yaml"))
+
+
 def matrix(source):
-    for package in PACKAGES:
+    for package in release_packages(source):
         manifest = yaml.safe_load((source / package / "workflow.yaml").read_text())
         profiles = manifest["package"].get("profiles", {}).get("values", {})
         for host in HOSTS:
@@ -74,7 +78,7 @@ def matrix(source):
 
 def source_digest(source):
     entries = {}
-    for directory in (*PACKAGES, "contracts"):
+    for directory in (*release_packages(source), "contracts"):
         for path in sorted((source / directory).rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo"):
                 entries[str(path.relative_to(source))] = fingerprint(path.read_bytes())
@@ -85,7 +89,7 @@ def compile_release(binary, source, root, label):
     root.mkdir()
     authority = root / "authority"
     try:
-        repository, _ = prepare_repository(binary, root, source_root=source)
+        repository, _ = prepare_repository(binary, root, source_root=source, packages=release_packages(source))
         before = run(binary, "--project", authority, "package", "list")
         records, builds = [], []
         for index, (package, host, profile) in enumerate(matrix(source)):

@@ -1,7 +1,7 @@
 # Проектный предел описания задачи
 
-Пример использует Classic и Profiled **3.4.0** или Fix **3.2.0** из выпуска v1.60.0.
-Установите официальный Pri-Fly **0.13.98**. [Руководство выпуска](../../docs/releases/modern-workflow-contracts.md)
+Пример использует Classic **3.6.0** или Fix **3.2.0** из выпуска v1.61.0.
+Установите официальный Pri-Fly **0.13.102**. [Руководство выпуска](../../docs/releases/v1.61.0.md)
 Project profile должен иметь версию `/3`, `/4` или `/5`.
 Для вывода старой сборки после зависимых Run используйте [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` предназначен для необратимого отзыва доверия.
@@ -22,13 +22,13 @@ package compile-parameters.yaml + project/compile-values.yaml
 
 ## Подготовка и самостоятельный запуск
 
-Замените три абсолютных пути. `WORKFLOW_SOURCE` — checkout v1.60.0 с contracts и tools.
+Замените три абсолютных пути. `WORKFLOW_SOURCE` — checkout v1.61.0 с contracts и tools.
 `PRIFLY_BIN` — официальный released binary; `REPOSITORY` — целевой Git-проект.
 Команды ниже предназначены для нового проекта. В существующем проекте пропустите `project init`.
 `SOURCE_REF` фиксирует коммит. Используйте проверенный checkout с этим примером.
 
 ```bash
-PRIFLY_BIN=/absolute/path/to/prifly-v0.13.98
+PRIFLY_BIN=/absolute/path/to/prifly-v0.13.102
 WORKFLOW_SOURCE=/absolute/path/to/aif-workflows-source
 REPOSITORY=/absolute/path/to/project
 FLOW=aif-classic
@@ -61,7 +61,7 @@ cp "$WORKFLOW_SOURCE/examples/task-description-limit/compile-values.yaml" \
 ```
 
 Команда `cp` предназначена для первого создания owner file. Существующий файл измените после просмотра его значений.
-Настройка предела принадлежит каждому workflow отдельно. Установка profiled не копирует настройку из classic.
+Настройка предела принадлежит каждому workflow отдельно.
 При необходимости отредактируйте task, сохранив его вне целевого Git-дерева.
 Просмотрите конфигурацию и сохраните выбранный workflow в Git:
 
@@ -115,7 +115,6 @@ REVIEW_DIGEST=sha256:REPLACE_WITH_REVIEWED_DIGEST
 cat "$SCRATCH/start.json"
 ```
 
-Для profiled выберите `FLOW=aif-profiled` до установки и используйте те же команды.
 Команды используют Bash. Для `full` или `ultra` выберите `PLAN_PROFILE` до подготовки.
 В этих профилях `PLAN_ANSWERS` явно выбирает standard logging и docs warning.
 При необходимости замените эти ответы решениями проекта.
@@ -186,18 +185,18 @@ inputs:
   task: {schema_ref: "{{schema_task}}"}
 ```
 
-[Публичный UI/UX внутри Fix](../fix-uiux/README.md) использует эту же длинную задачу. Шаг передаёт байты задачи через общую схему `review-task`. Приёмка Classic и Profiled перед commit показана в [примере W6](../review-uiux-extensions/README.md).
+[Публичный UI/UX внутри Fix](../fix-uiux/README.md) использует эту же длинную задачу. Шаг передаёт байты задачи через общую схему `review-task`. Приёмка Classic перед commit показана в [примере W6](../review-uiux-extensions/README.md).
 
 ## Проверка примера
 
-Готовые YAML и оба JSON проверяются на Pri-Fly 0.13.98 через prepare/start для Classic, Profiled и Fix.
+Готовые YAML и оба JSON проверяются на Pri-Fly 0.13.102 через prepare/start для Classic и Fix.
 Экспорт сохранённого task совпал с исходным JSON-значением целиком.
 Эта проверка останавливается после read-only warmup; живые skills и прикладная логика не выполняются.
 Полная synthetic native matrix отдельно проверяет repair, review, continue и update.
 
 ```bash
 python3 -B tests/probes/task_limit_examples.py \
-  --binary /absolute/path/to/released/prifly-v0.13.98 \
+  --binary /absolute/path/to/released/prifly-v0.13.102 \
   --output /tmp/aif-task-limit-examples.json
 ```
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from compiled_versions import check_collisions, fingerprint, previous_release, read_components, source_digest
+from compiled_versions import check_collisions, fingerprint, matrix, previous_release, read_components, source_digest
 from verify import git
 
 
@@ -81,6 +81,18 @@ class CompiledVersionTest(unittest.TestCase):
             git("-C", repository, "commit", "--allow-empty", "-qm", "prerelease")
             git("-C", repository, "tag", "v1.2.0-rc1")
             self.assertEqual(previous_release(repository), "v1.1.0")
+
+    def test_baseline_includes_packages_retired_from_the_candidate(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            baseline, candidate = (Path(temporary) / name for name in ("baseline", "candidate"))
+            for release, names in ((baseline, ("kept", "retired")), (candidate, ("kept",))):
+                for name in names:
+                    package = release / name
+                    package.mkdir(parents=True)
+                    (package / "workflow.yaml").write_text("package: {}\n")
+            self.assertEqual({name for name, _, _ in matrix(baseline)}, {"kept", "retired"})
+            self.assertEqual({name for name, _, _ in matrix(candidate)}, {"kept"})
+            self.assertNotEqual(source_digest(baseline), source_digest(candidate))
 
     def test_source_digest_ignores_python_cache_but_tracks_source(self):
         with tempfile.TemporaryDirectory() as temporary:

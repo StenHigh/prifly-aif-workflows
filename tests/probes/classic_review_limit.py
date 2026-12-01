@@ -82,13 +82,11 @@ def present(stand, run_id, task):
     return evidence, ask
 
 
-def boundary(binary, rounds=1, *, case="clean", package="aif-classic"):
+def boundary(binary, rounds=1, *, case="clean"):
     # EpicStand only enables Epic when configure() is called. Use its ordinary Classic launch here.
     stand = EpicStand(binary)
     try:
-        stand.package = package
-        stand.folder = stand.folder.parent / package
-        install_example(stand, package)
+        install_example(stand)
         example = verify.ROOT / "examples/review-limit/ordinary-extend.yaml"
         (stand.folder / "extend.yaml").write_text(example.read_text().replace("review_round_limit: 1", f"review_round_limit: {rounds}"))
         stand.commit()
@@ -224,20 +222,17 @@ def boundary(binary, rounds=1, *, case="clean", package="aif-classic"):
         stand.close()
 
 
-def install_example(stand, package):
+def install_example(stand):
     example = verify.ROOT / "examples/review-limit"
     shutil.copytree(example / "review-commit", stand.folder.parent / "review-commit")
     project = stand.repo / ".prifly/project.yaml"
-    project.write_text((example / "project.yaml").read_text().replace("aif-classic", package))
-    if package == "aif-profiled":
-        overlay = stand.folder.parent / "review-commit/extend.yaml"
-        overlay.write_text(overlay.read_text().replace("aif-classic", package))
+    shutil.copyfile(example / "project.yaml", project)
 
 
-def exact_review(binary, package):
+def exact_review(binary):
     stand = EpicStand(binary)
     try:
-        install_example(stand, package)
+        install_example(stand)
         stand.call("project", "local", "set", "--repository", stand.repo,
                    "--allow-executable", "python=" + str(Path(sys.executable).resolve()))
         stand.commit()
@@ -251,14 +246,14 @@ def exact_review(binary, package):
         implementation = {"base_commit": base, "head_commit": fixed, "changed_files": ["change.txt"]}
         gate = {**host.GATE_PASSED, "gate": "review", "status": "failed", "blocking": True,
                 "findings": ["Previous blocker"], "suggested_next": "/aif-fix"}
-        cases = ("clean", "findings", "blocked", "wrong-commit", "missing-commit") if package == "aif-classic" else ("clean",)
+        cases = ("clean", "findings", "blocked", "wrong-commit", "missing-commit")
         for case in cases:
-            check_one_review(stand, case, implementation, gate, subject, package)
+            check_one_review(stand, case, implementation, gate, subject)
     finally:
         stand.close()
 
 
-def check_one_review(stand, case, implementation, previous_gate, subject, package):
+def check_one_review(stand, case, implementation, previous_gate, subject):
     fixed = implementation["head_commit"]
     request = dict(implementation)
     if case == "missing-commit":
@@ -280,8 +275,6 @@ def check_one_review(stand, case, implementation, previous_gate, subject, packag
         stand.stop(rid)
         return
     assert task and input_value(task, "previous_gate") == previous_gate
-    if package == "aif-profiled":
-        assert task["model_profile"]["requested"] == "careful-review"
     candidate = input_value(task, "candidate")
     assert candidate["head_commit"] == fixed and candidate["base_commit"] == implementation["base_commit"]
     assert host.git_out(task["repository_workspace"], "rev-parse", "HEAD") != fixed
@@ -332,10 +325,6 @@ if __name__ == "__main__":
         for case, rounds in (("clean", 1), ("findings", 2), ("stop", 1), ("unknown", 1), ("blocked", 1), ("unchanged", 1), ("standing-answer", 1)):
             boundary(args.binary.resolve(), rounds, case=case)
             print(f"Classic: {case} after {rounds} round(s)", flush=True)
-        boundary(args.binary.resolve(), package="aif-profiled", case="stop")
-        print("Profiled: the owner stopped the original Run", flush=True)
     if args.case in ("review", "all"):
-        exact_review(args.binary.resolve(), "aif-classic")
+        exact_review(args.binary.resolve())
         print("Exact commit: clean, findings, blocked, wrong SHA and missing SHA passed")
-        exact_review(args.binary.resolve(), "aif-profiled")
-        print("Profiled: public import and careful-review passed")

@@ -85,6 +85,7 @@ def followup_reports(run, batch, fixed_ref, gate_ref):
 def question_data(run, read):
     invocations = run["invocations"]
     activations = run["activations"]
+    # Older Runs can still identify their review batch with the profiled namespace.
     batch = one((inv for inv in invocations.values()
                  if inv.get("parent_invocation_id") == run["root_workflow_invocation_id"]
                  and inv["workflow_ref"]["id"] in ("aif:workflow/review-batch", "aif-profiled:workflow/review-batch")

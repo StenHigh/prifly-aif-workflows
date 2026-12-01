@@ -51,7 +51,7 @@ def case(binary,package,scenario):
    f=root/'reference.json';out=root/'export.json';f.write_text(json.dumps(ref));out.unlink(missing_ok=True)
    call('artifact','export','--ref',f,'--output',out);raw=out.read_bytes();assert digest(raw)==ref['digest'];return json.loads(raw)
   try:
-   # Isolated installation also verifies profiled works without classic.
+   # Exercise the extension in a standalone Classic installation.
    for p in (repo/'.prifly/workflows').iterdir():shutil.rmtree(p)
    folder=repo/'.prifly/workflows'/package;shutil.copytree(verify.ROOT/package,folder)
    profile=repo/'.prifly/project.yaml';s=profile.read_text()
@@ -141,7 +141,7 @@ def case(binary,package,scenario):
 
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',required=True,type=Path);p.add_argument('--package',choices=['aif-classic','aif-profiled'],default='aif-classic');p.add_argument('--case',choices=['clean','repair','disabled','continue','permissions'],default='repair');p.add_argument('--report',type=Path);a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--binary',required=True,type=Path);p.add_argument('--package',choices=['aif-classic'],default='aif-classic');p.add_argument('--case',choices=['clean','repair','disabled','continue','permissions'],default='repair');p.add_argument('--report',type=Path);a=p.parse_args()
  result=case(a.binary.resolve(strict=True),a.package,a.case);result.update(binary_sha256=digest(a.binary.read_bytes()),prifly=verify.run(a.binary,'version')['version'],cleaned=True)
  if a.report:a.report.write_text(json.dumps(result,indent=2)+'\n')
  print(json.dumps({k:v for k,v in result.items() if k not in ('measurements','readers')}))

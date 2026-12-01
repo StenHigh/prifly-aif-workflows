@@ -1,4 +1,0 @@
-id: aif:context/aif-verify-bridge
-version: 1.19.0
-media_type: text/markdown; charset=utf-8
-source: .prifly/workflows/aif-profiled/instructions/aif-verify-bridge.md

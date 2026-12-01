@@ -51,7 +51,7 @@ model_profile; it does not select a verdict or change submitted reports.
 
 # Probes
 
-`shipping_task_limit.py` qualifies the implemented parameter on classic/profiled/fix3.0.0.
+`shipping_task_limit.py` qualifies the implemented parameter on Classic and Fix.
 The native matrix covers Unicode boundaries, bad values, all package profiles/hosts,
 project consumers, verify/review repair, reviewed continue, shared authority and package update.
 Actors are scripted. No live model judgement or private application acceptance is claimed.
@@ -299,7 +299,7 @@ Final route comparison remains valid after bump because it checks outcomes and b
 
 ## Verify fail/no_work: issue #7
 
-`verify_outcomes.py` checks 12 cases: classic/profiled × fail/no_work before repair,
+`verify_outcomes.py` checks six Classic cases: fail/no_work before repair,
 after repair and inside fix. Each launch has only its own package installed.
 It uses the ready task and reviewed prepare/start commands from `examples/classic`.
 
