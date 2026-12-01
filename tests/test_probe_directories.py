@@ -1,5 +1,6 @@
 """Manual probe commands must leave a caller's existing directory intact."""
 
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -28,6 +29,29 @@ class ProbeDirectoryTest(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("FileExistsError", result.stderr)
                 self.assertEqual(marker.read_text(), "preserve")
+
+
+    def test_next_probe_cleans_interrupted_work_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            work = root / "manual" / "capture"
+            env = {**os.environ, "TMPDIR": str(root), "PYTHONPATH": str(PROBES.parent)}
+            stopped = subprocess.run([sys.executable, "-B", "-c", """
+import os, sys
+from pathlib import Path
+from fixture_environment import probe_directory
+with probe_directory("capture-", Path(sys.argv[1])) as fixture:
+    (fixture / "data").touch()
+    os._exit(7)
+""", str(work)], env=env, timeout=20)
+            self.assertEqual(stopped.returncode, 7)
+            self.assertTrue((work / "data").is_file())
+            fixture = work.resolve(strict=True)
+            subprocess.run([sys.executable, "-B", "-c",
+                            "from fixture_environment import scratch_root; scratch_root()"],
+                           check=True, env=env, timeout=20)
+            self.assertFalse(os.path.lexists(work))
+            self.assertFalse(fixture.exists())
 
 
 if __name__ == "__main__":

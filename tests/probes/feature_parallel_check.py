@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 from feature_check import run_case
 import verify
 
@@ -69,7 +70,7 @@ def main():
     if args.jobs > 1:
         # Each subprocess gets a private HOME/registry, not merely a separate Run.
         # No live credentials or user monitor entries enter this synthetic path.
-        with tempfile.TemporaryDirectory(prefix='w5-feature-matrix-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='w5-feature-matrix-', dir=scratch_root()) as tmp:
             def isolated(name):
                 root = Path(tmp) / name
                 fixture_home = root / 'home'; fixture_home.mkdir(parents=True)

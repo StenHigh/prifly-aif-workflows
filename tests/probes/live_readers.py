@@ -7,6 +7,7 @@ user-configured Codex model and real AI Factory 2.19.0 skills.
 import argparse,hashlib,json,shutil,subprocess,sys,tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment, scratch_root
 import verify
 from fix_check import Host,BAD,git_out
 from run_check import clean
@@ -40,7 +41,7 @@ Do not invoke Pri-Fly submit/drive/start/continue. The controller will submit yo
  assert data['result']['outputs']['gate']['digest']==digest(gate_path)
  shutil.copyfile(report,prefix.with_suffix('.submission.json'));shutil.copyfile(gate_path,prefix.with_suffix('.gate.json'))
  (prefix.with_suffix('.task.json')).write_text(json.dumps(task,indent=2))
- done=subprocess.run([str(BINARY),'--json','--project',str(h.authority),'session','submit','--file',str(report)],capture_output=True,text=True,timeout=120)
+ done=subprocess.run([str(BINARY),'--json','--project',str(h.authority),'session','submit','--file',str(report)],env=cli_environment(), capture_output=True,text=True,timeout=120)
  (prefix.with_suffix('.receipt.json')).write_text(done.stdout or done.stderr)
  assert done.returncode==0,done.stderr
  receipt=json.loads(done.stdout);assert not (receipt.get('receipt') or {}).get('rejection'),receipt
@@ -73,7 +74,7 @@ class ReaderHost(Host):
   raise AssertionError('Run did not settle')
 
 def run(target):
- with tempfile.TemporaryDirectory(prefix='aif-fix-live-reader-') as tmp:
+ with tempfile.TemporaryDirectory(prefix='aif-fix-live-reader-', dir=scratch_root()) as tmp:
   root=Path(tmp);repo,authority=verify.prepare_repository(BINARY,root);external=root/'external';external.mkdir();dependency=external/'control.txt';dependency.write_text('fixture-control-v1\n')
   h=ReaderHost(BINARY,authority,'direct','default',target=target,dependency=dependency)
   try:

@@ -57,12 +57,12 @@ def boundary(binary, rounds=1, *, blocked=False):
         ]
         if blocked:
             assert len(reviews) == 1 and not fixes
-            refused = subprocess.run(command, capture_output=True, text=True)
+            refused = subprocess.run(command, env=verify.cli_environment(), capture_output=True, text=True)
             assert refused.returncode and "ordinary review limit" in refused.stderr and not refused.stdout
             assert stand.state(run_id)["run"] == state
             return
         assert len(reviews) == len(fixes) == rounds and fixes[-1] != reviews[-1]
-        evidence = json.loads(subprocess.check_output(command))
+        evidence = json.loads(subprocess.check_output(command, env=verify.cli_environment()))
         assert evidence["run_id"] == run_id and evidence["round"] == evidence["limit"] == rounds
         assert evidence["previous_review"]["gate"] == gate
         assert evidence["previous_review"]["output"] == state["output_artifacts"]["gate"]
