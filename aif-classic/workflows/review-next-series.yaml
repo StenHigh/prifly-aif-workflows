@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
 schema_version: "4"
 id: aif:workflow/review-next-series
-version: 1.1.0
+version: 1.2.0
 title: Ask in the task chat before running another review series
 refs:
   task: "{{schema_task}}"

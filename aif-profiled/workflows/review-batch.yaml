@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
 schema_version: "4"
 id: aif-profiled:workflow/review-batch
-version: 1.16.0
+version: 1.17.0
 title: Review and fix until nothing blocks or the declared limit is reached
 refs:
   schema_task: "{{schema_task}}"
@@ -34,7 +34,8 @@ inputs:
     configuration: {scope: project, default: false}
 outputs:
   implementation: {schema_ref: schema_implementation, required_for: [succeeded]}
-  gate: {schema_ref: schema_gate-result, required_for: [partial]}
+  gate: {schema_ref: schema_gate-result, required_for: [partial, rejected]}
+  stop_reason: {schema_ref: "{{schema_owner-stop-reason}}", required_for: [rejected]}
 # The compiler budgets even the inactive epic path. The ordinary package
 # profiles keep that path shorter than ordinary review. The epic launch
 # compiles the first three-round series and up to seven approved followups.
@@ -80,7 +81,50 @@ stages:
     max_iterations: 8
     limit_configuration: review_round_limit
     on_complete: {succeeded: passed, rejected: standing, no_work: unstarted}
-    on_limit: exhausted
+    on_limit: repaired
+  repaired:
+    kind: choice
+    selection: exclusive
+    branches:
+      - id: changed
+        predicate:
+          op: all
+          args:
+            - {op: ne, left: $stages.round.implementation#/head_commit, right: $stages.round.reviewed#/head_commit}
+            - {op: eq, left: $stages.round.gate#/gate, right: review}
+            - {op: eq, left: $stages.round.gate#/blocking, right: true}
+        next: owner-reviews
+    default: exhausted
+    on_unknown: exhausted
+  owner-reviews:
+    kind: repeat
+    body_workflow_ref: "{{workflow_owner-review}}"
+    initial_bindings: {implementation: $stages.round.implementation, previous_gate: $stages.round.gate, round_limit: $inputs.review_round_limit}
+    next_bindings: {implementation: $stages.round.implementation, previous_gate: $iteration.gate, round_limit: $inputs.review_round_limit}
+    continue_on: [partial]
+    until: false
+    max_iterations: 8
+    on_complete: {succeeded: owner-passed, rejected: owner-stopped, no_work: owner-unavailable}
+    on_limit: owner-limit
+  owner-passed:
+    kind: finish
+    outcome: succeeded
+    output_bindings: {implementation: $stages.round.implementation}
+  owner-stopped:
+    kind: finish
+    outcome: rejected
+    output_bindings: {gate: $stages.owner-reviews.gate, stop_reason: $stages.owner-reviews.stop_reason}
+    description: Остановил владелец.
+  owner-unavailable:
+    kind: finish
+    outcome: partial
+    output_bindings: {gate: $stages.owner-reviews.gate}
+    description: The owner decision or exact review could not be verified.
+  owner-limit:
+    kind: finish
+    outcome: partial
+    output_bindings: {gate: $stages.owner-reviews.gate}
+    description: All eight individually approved reviews returned findings. The last report is attached.
   passed:
     kind: finish
     outcome: succeeded

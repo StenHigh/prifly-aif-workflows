@@ -1,0 +1,5 @@
+authoring: prifly-extension/5
+profile: fast
+exclude: [improve]
+settings:
+  review-batch: {review_round_limit: 1}

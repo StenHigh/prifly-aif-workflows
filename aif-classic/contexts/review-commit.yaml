@@ -1,18 +1,21 @@
 id: aif:context/review-commit
-version: 1.0.0
+version: 1.1.0
 media_type: text/markdown; charset=utf-8
 text: |
-  Perform one read-only aif-review of the recorded repair. The candidate names
-  the base and repaired commits and their verified Git trees. Use its sealed
-  patch when present. For more context, binary files or a large patch, read
-  the exact objects in the handed repository with these commands.
+  Perform one read-only aif-review. Read base_commit and head_commit from the
+  implementation. Resolve both full IDs in the handed repository with
+  git --no-replace-objects cat-file -t <id> (both must be commits) and
+  git --no-replace-objects rev-parse <id>^{tree}. Require the base to be an
+  ancestor of the head with git --no-replace-objects merge-base --is-ancestor.
+  If a candidate is attached, verify it names those same commits and trees.
+  Use its sealed patch when present. Otherwise inspect the exact trees:
 
       git --no-replace-objects diff-tree --no-commit-id -r --raw --no-abbrev --no-renames <base_tree> <head_tree> --
       git --no-replace-objects ls-tree -r <head_tree>
       git --no-replace-objects cat-file blob <base_tree>:<path>
       git --no-replace-objects cat-file blob <head_tree>:<path>
 
-  Use the two object IDs from candidate for every read. HEAD, the index,
+  Use the two resolved tree IDs for every read. HEAD, the index,
   untracked files and the working copy can belong to a later revision.
   Recheck the previous gate's findings and inspect the rest of the change.
   Return one fresh review gate and the reviewed implementation with the exact

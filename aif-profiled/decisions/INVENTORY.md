@@ -65,6 +65,14 @@ documentation, roadmap linkage, conditional milestone and free-form
 constraints. A selected `plan_profile` is passed to `aif-plan` as its leading
 mode (`fast`, `full` or `ultra`).
 
+## Ordinary review after the limit
+
+Classic asks `review_repaired_commit` when the final accepted fix changes the
+reviewed SHA. The host shows the saved question input and requests an answer
+for the current attempt. Both answers complete the asking step. The next choice
+reads that attempt's decision record. A missing answer ends the branch with the
+latest available report. A standing runtime answer cannot grant a series of reviews.
+
 ## Epic review
 
 The project-owned epic launch adds `continue_epic_review` to its catalog.

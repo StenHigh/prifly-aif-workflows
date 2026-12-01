@@ -1,6 +1,7 @@
 # Эпик Classic с Codex и GitLab
 
-Используйте исходники Classic 3.4.0 из checkout v1.60.0, Pri-Fly 0.13.98 и Codex CLI 0.167.1.
+Для текущего примера используйте Classic 3.6.0 и Pri-Fly 0.13.101.
+Опубликованный пилот использовал Classic 3.4.0, Pri-Fly 0.13.98 и Codex CLI 0.167.1. [Пилот v1.60.0](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/classic-epic).
 Создайте отдельный проект GitLab и дайте оператору право сливать MR в ветку эпика.
 Скопируйте `.gitlab-ci.yml` и `check.sh` из [заготовки](gitlab-fixture) в checkout.
 Закоммитьте их в ветку эпика и отправьте ветку в GitLab.
@@ -24,7 +25,7 @@ C ── review → CI → merge → подтверждение ──┘
 Подготовьте GitLab CLI и доступ Git к этому проекту. Профиль ниже предназначен для нового проекта.
 
 ```bash
-BIN=/absolute/path/to/prifly-v0.13.98
+BIN=/absolute/path/to/prifly-v0.13.101
 SOURCE=/absolute/path/to/aif-workflows-checkout
 CORE_SOURCE=/absolute/path/to/prifly-source
 PROJECT=/absolute/path/to/test-gitlab-checkout

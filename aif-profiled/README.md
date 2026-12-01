@@ -1,18 +1,19 @@
 # AI Factory profiled workflow
 
-Profiled 3.5.0 derives its review graph from Classic.
+Profiled 3.6.0 derives its review graph from Classic.
 The [epic pilot](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/classic-epic)
 opts in through its own Classic launch.
 
 ## Одно ревью исправленного коммита
 
-Profiled 3.5.0 экспортирует `review-commit`. Программный шаг читает точные объекты Git.
-Ревьюер запрашивает профиль `careful-review` и возвращает один отчёт.
-[Входы, настройка импорта и запуск на Pri-Fly 0.13.99](../examples/review-limit/README.md).
+На Pri-Fly 0.13.101 владелец выбирает дополнительное ревью после последнего принятого исправления.
+Ревьюер использует профиль `careful-review` и читает точный SHA в исходном Run.
+Чистый отчёт открывает `commit`. Публичный экспорт `review-commit` также доступен отдельно.
+[Настройка и команды](../examples/review-limit/README.md).
 
 ## Project task limit
 
-Use **Pri-Fly 0.13.98** and Project profile `/3`, `/4` or `/5`.
+Use **Pri-Fly 0.13.101** and Project profile `/3`, `/4` or `/5`.
 The package declares `task_description_limit` in `compile-parameters.yaml`.
 The default is **12000 Unicode characters**. The allowed range is
 `1..9007199254740991`, Core's safe JSON integer range. Other input/document
@@ -36,7 +37,7 @@ Task now uses the package-owned `aif:schema/task@1.2.0` source.
 Project-owned consumers must use `{{schema_task}}` for the exact compiled type.
 The former external `{{contract_schema_task}}` alias is removed from these packages.
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
-Profiled 3.5.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
+Profiled 3.6.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
 
 [Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.

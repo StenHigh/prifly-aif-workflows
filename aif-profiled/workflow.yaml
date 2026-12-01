@@ -1,7 +1,7 @@
 authoring: prifly-project-workflow/3
 package:
   id: aif-profiled:package/classic
-  version: 3.5.0
+  version: 3.6.0
   description: Classic delivery with a declared model profile for each assisted step. Plan and implement run in a session of their own.
   requires_core_protocol: "1"
   profiles:
@@ -47,7 +47,7 @@ package:
     workspace_tree_manifest: core:schema/workspace-tree-manifest@1.0.0
 id: aif-profiled:workflow/classic
 schema_version: "8"
-version: 3.5.0
+version: 3.6.0
 title: AI Factory profiled development workflow
 refs:
   schema_task: "{{schema_task}}"
@@ -87,6 +87,7 @@ decision_catalog:
   - .prifly/workflows/aif-profiled/decisions/improve/apply.yaml
   - .prifly/workflows/aif-profiled/decisions/gates/checks.yaml
   - .prifly/workflows/aif-profiled/decisions/gates/warnings.yaml
+  - .prifly/workflows/aif-profiled/decisions/gates/review-repair.yaml
 outputs:
   implementation:
     schema_ref: schema_implementation
@@ -97,6 +98,7 @@ outputs:
   gate:
     schema_ref: schema_gate-result
     required_for: [partial]
+  stop_reason: {schema_ref: "{{schema_owner-stop-reason}}", required_for: []}
 limits:
   max_step_instances: 256
   max_control_transitions: 1024
@@ -220,6 +222,7 @@ stages:
     on:
       succeeded: commit
       partial: fix-after-review
+      rejected: owner-stopped
       no_work: abandoned
   commit:
     kind: step
@@ -262,6 +265,11 @@ stages:
     output_bindings:
       gate: $stages.review.gate
     description: Review rounds ended with blockers still open; the findings are reported unchanged.
+  owner-stopped:
+    kind: finish
+    outcome: partial
+    output_bindings: {gate: $stages.review.gate, stop_reason: $stages.review.stop_reason}
+    description: Остановил владелец.
   # A step that cannot finish its work has nowhere to go on this route: there
   # is no revision loop outside the gates. Ending here reports that plainly,
   # where an undeclared verdict would end the Run as an engine failure.

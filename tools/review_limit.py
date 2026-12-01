@@ -27,9 +27,7 @@ def accepted_attempt(run, body, stage):
                 and run["attempts"][i]["accepted"]["outputs"] == step["outputs"]), f"accepted {stage} attempt")
 
 
-def compare_findings(run, bodies, iteration, findings, target, read):
-    if iteration == 1:
-        return {"status": "unavailable", "reason": "first_round", "description": "Сравнение недоступно. Это первый раунд."}
+def prior_findings(run, bodies, iteration, target, read):
     complete = sorted(bodies) == list(range(1, iteration + 1))
     texts = set()
     for index in range(1, iteration):
@@ -45,13 +43,43 @@ def compare_findings(run, bodies, iteration, findings, target, read):
             texts.update(read(review["accepted"]["outputs"]["gate"])["findings"])
         except (OSError, KeyError, ValueError, subprocess.CalledProcessError):
             complete = False
+    return texts, complete
+
+
+def compare_findings(findings, known, complete, first):
+    if first:
+        return {"status": "unavailable", "reason": "first_round", "description": "Сравнение недоступно. Это первый раунд."}
     if not complete:
         return {"status": "unavailable", "reason": "incomplete_history",
                 "description": "Сравнение недоступно. История предыдущих ревью неполна."}
     unique = list(dict.fromkeys(findings))
     return {"status": "available", "method": "exact_text_in_this_batch",
-            "repeated": [text for text in unique if text in texts],
-            "new": [text for text in unique if text not in texts]}
+            "repeated": [text for text in unique if text in known],
+            "new": [text for text in unique if text not in known]}
+
+
+def followup_reports(run, batch, fixed_ref, gate_ref):
+    """Follow the owner's repeat in order. Each fresh gate must consume the preceding one."""
+    repeat_ids = {a["id"] for a in run["activations"].values()
+                  if a["workflow_invocation_id"] == batch["id"] and a["stage_id"] == "owner-reviews"}
+    bodies = sorted((inv for inv in run["invocations"].values() if inv.get("caller_stage_activation_id") in repeat_ids),
+                    key=lambda inv: inv["iteration"])
+    for body in bodies:
+        if body.get("outcome") not in ("partial", "succeeded"):
+            continue
+        child = one((inv for inv in run["invocations"].values()
+                     if inv.get("parent_invocation_id") == body["id"]
+                     and run["activations"][inv["caller_stage_activation_id"]]["stage_id"] == "review"), "authorized exact review")
+        attempt = accepted_attempt(run, child, "review")
+        inputs = attempt["context"]["inputs"]
+        fresh = attempt["accepted"]["outputs"]["gate"]
+        if (inputs["previous_gate"]["ref"] != gate_ref or inputs["implementation"]["ref"] != fixed_ref
+                or child["output_refs"]["gate"] != fresh):
+            raise ValueError("The exact review does not match this repair and previous gate")
+        if body["outcome"] == "succeeded":
+            raise ValueError("The exact review already cleared this repair")
+        gate_ref = fresh
+        yield attempt
 
 
 def question_data(run, read):
@@ -88,14 +116,40 @@ def question_data(run, read):
     if iteration != limit:
         raise ValueError("The saved iteration does not match the configured review limit")
     target = fixed["head_commit"]
+    known, complete = prior_findings(run, bodies, iteration, target, read)
+    extra = 0
+    for attempt in followup_reports(run, batch, fixed_ref, gate_ref):
+        known.update(gate["findings"])
+        review = attempt
+        gate_ref = review["accepted"]["outputs"]["gate"]
+        gate = read(gate_ref)
+        reviewed = target
+        extra += 1
     return {
         "schema_version": "classic-review-limit/1", "run_id": run["id"], "round": iteration, "limit": limit,
-        "question": f"Лимит ревью исчерпан ({iteration}/{limit}). Последнее исправление принято. Проверить коммит {target} ещё раз?",
+        "extra_reviews": extra,
+        "question": f"Использованы все раунды ({iteration}/{limit}). Проверить исправленный коммит {target} ещё раз?",
         "reviewed_commit": reviewed, "implementation": fixed,
         "last_fix": {"attempt_id": fix["id"], "summary": fix["accepted"]["summary"], "output": fixed_ref},
         "previous_review": {"attempt_id": review["id"], "gate": gate, "output": gate_ref},
-        "comparison": compare_findings(run, bodies, iteration, gate["findings"], target, read),
+        "comparison": compare_findings(gate["findings"], known, complete, iteration == 1 and extra == 0),
     }
+
+
+def question_text(data):
+    gate = data["previous_review"]["gate"]
+    lines = [data["question"], f"Последнее исправление: {data['last_fix']['summary']}",
+             f"Последнее ревью: {data['reviewed_commit']} ({gate['status']}).",
+             f"Дополнительных ревью этого коммита: {data['extra_reviews']}.", "Замечания последнего ревью:"]
+    lines.extend(gate["findings"] or ["Замечаний нет."])
+    comparison = data["comparison"]
+    if comparison["status"] == "available":
+        for label, field in (("Повторились", "repeated"), ("Новые", "new")):
+            lines.append(f"{label}:")
+            lines.extend(comparison[field] or ["Нет."])
+    else:
+        lines.append(comparison["description"])
+    return "\n".join(lines)
 
 
 def export_artifact(cli, ref):
@@ -110,9 +164,13 @@ def export_artifact(cli, ref):
         return json.loads(raw)
 
 
-def load_question(binary, project, run_id):
+def load_question(binary, project, run_id, *, for_owner=False):
     cli = [str(binary), "--json", "--project", str(project)]
     run = json.loads(subprocess.check_output([*cli, "run", "status", run_id]))["run"]
+    if for_owner and any(record["definition_id"] == "review_repaired_commit" and record["status"] == "answered"
+                         and record["source"] in ("actor", "project_default")
+                         for record in (run.get("decision_sheet") or {}).get("records", [])):
+        raise ValueError("This review needs a fresh owner answer; the launch sealed a standing answer")
     return question_data(run, lambda ref: export_artifact(cli, ref))
 
 
@@ -121,12 +179,13 @@ def main():
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--run", required=True)
+    parser.add_argument("--text", action="store_true", help="Print the question for the owner")
     args = parser.parse_args()
     try:
-        data = load_question(args.binary, args.project, args.run)
+        data = load_question(args.binary, args.project, args.run, for_owner=args.text)
     except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Cannot prepare review-limit evidence: {exc}")
-    print(json.dumps(data, ensure_ascii=False, indent=2))
+    print(question_text(data) if args.text else json.dumps(data, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

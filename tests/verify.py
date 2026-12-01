@@ -34,10 +34,12 @@ READ_STEPS = ("aif:step/verify", "aif:step/review", "aif:step/review-challenge")
 # WorkflowRevision v6 closes the verdict set, `blocked` included; a stage answers
 # for all of it, by a route or by declaring the verdict impossible.
 STEP_VERDICTS = ("pass", "fail", "needs_revision", "no_work", "blocked")
-# The graphs that run a gate are on v6, the first revision that can route
-# `blocked`; the root is on v8, which adds `resumable`; the rest stay on v4,
-# whose four verdicts are all they can see.
-GATE_GRAPHS = ("aif:workflow/classic", "aif:workflow/verify-once", "aif:workflow/review-once", "aif:workflow/review-commit")
+# The root uses resumable. The owner-review choice reads a decision record.
+CLASSIC_GRAPH_REVISIONS = {
+    "aif:workflow/classic": "8", "aif:workflow/owner-review": "9",
+    "aif:workflow/verify-once": "6", "aif:workflow/review-once": "6",
+    "aif:workflow/review-commit": "6", "aif:workflow/review-pinned": "6",
+}
 GATE_STEPS = ("aif:step/verify", "aif:step/review", "aif:step/security", "aif:step/review-commit")
 ROUND_CEILING = 8
 CLASSIC_DECISIONS = {
@@ -49,6 +51,7 @@ CLASSIC_DECISIONS = {
     "roadmap_milestone": "preflight",
     "plan_constraints": "preflight",
     "improve_apply": "runtime",
+    "review_repaired_commit": "runtime",
     "gate_checks": "preflight",
     "gate_warnings": "preflight",
 }
@@ -236,7 +239,7 @@ def check_classic(binary, authority, repository, root):
     result, documents = compile_package(binary, authority, repository, "aif-classic", output)
     # 49 until 1.41.0; the second reviewer added a step, its findings schema and its bridge.
     # The exact-commit export adds a workflow, two steps, a context and a schema.
-    assert result["package"]["id"] == "aif:package/classic" and len(result["components"]) == 54, (result["package"], len(result["components"]))
+    assert result["package"]["id"] == "aif:package/classic" and len(result["components"]) == 62, (result["package"], len(result["components"]))
     catalog = by_id(json.loads((output / "decisions.json").read_text())["decisions"])
     assert {name: entry["phase"] for name, entry in catalog.items()} == CLASSIC_DECISIONS, sorted(catalog)
     assert catalog["plan_profile"]["destination"]["kind"] == "package_profile", catalog["plan_profile"]
@@ -264,7 +267,7 @@ def check_classic(binary, authority, repository, root):
     # the compiler now enforces, so the revision itself is pinned.
     for name, document in documents.items():
         if name.startswith("aif:workflow/"):
-            expected = "8" if name == "aif:workflow/classic" else "6" if name in GATE_GRAPHS else "4"
+            expected = CLASSIC_GRAPH_REVISIONS.get(name, "4")
             assert document["schema_version"] == expected, (name, document["schema_version"])
     # A project step inserted into the root may write outside (the pilot's tests
     # raise a Docker stack), and it can declare that only under a policy that
@@ -409,7 +412,7 @@ def check_classic(binary, authority, repository, root):
         assert batch["choose"]["default"] == "unchanged" and batch["unchanged"]["outcome"] == "succeeded", gate
         assert batch["unchanged"]["output_bindings"]["implementation"]["from"] == "workflow_input", gate
     assert root_stages["review"]["workflow_ref"]["id"] == "aif:workflow/review-batch"
-    assert root_stages["review"]["on"] == {"succeeded": "commit", "partial": "fix-after-review", "no_work": "abandoned"}
+    assert root_stages["review"]["on"] == {"succeeded": "commit", "partial": "fix-after-review", "rejected": "owner-stopped", "no_work": "abandoned"}
     assert root_stages["verify"]["workflow_ref"]["id"] == "aif:workflow/verify-batch"
     assert root_stages["verify"]["on"] == {"succeeded": "choose-security", "partial": "fix-after-verify", "no_work": "abandoned"}
     for terminal in ("fix-after-review", "fix-after-verify"):

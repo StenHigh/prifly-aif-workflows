@@ -14,17 +14,91 @@ from shipping_task_limit import verify, write
 import run_check as host
 
 
-def boundary(binary, rounds=1, *, blocked=False):
+DECISION = "review_repaired_commit"
+
+
+def redeliver(stand, run_id, answer):
+    before = stand.state(run_id)
+    response = subprocess.run([str(stand.binary), "--json", "--project", str(stand.authority), *map(str, answer)],
+                              capture_output=True, text=True, timeout=30)
+    if response.returncode:
+        assert json.loads(response.stderr)["code"] in ("invalid_usage", "decision_conflict"), response.stderr
+    assert stand.state(run_id) == before
+
+
+def deliver(stand, run_id, task, allow, *, previous=None):
+    """Take a new delivery in each CLI process, including after the owner has parked the Run."""
+    args = ("--run", run_id, "--attempt", task["attempt_id"])
+    stand.call("session", "take", *args)
+    task = stand.call("session", "task", *args)
+    stand.call("run", "decision", run_id, "request", "--attempt", task["attempt_id"],
+               "--envelope-digest", task["envelope_digest"], "--decision", DECISION,
+               "--expected-run-version", task["run_version"], "--yield-execution")
+    ledger = stand.call("run", "decisions", run_id)
+    pending = ledger["pending"]
+    assert pending["attempt_id"] == task["attempt_id"] and pending["decision_id"] == DECISION
+    assert stand.call("run", "next", run_id)["action"] == "waiting_decision"
+    if previous:
+        assert ledger["pending_request_digest"] != previous[previous.index("--request-digest") + 1]
+        redeliver(stand, run_id, previous)
+        assert stand.call("run", "decisions", run_id) == ledger
+    answer = ("run", "decision", run_id, "answer", "--decision", DECISION,
+              "--request-digest", ledger["pending_request_digest"], "--expected-run-version", ledger["run_version"],
+              "--value", json.dumps(allow))
+    stand.call(*answer)
+    redeliver(stand, run_id, answer)
+    stand.call("run", "drive", run_id)
+    renewed = stand.call("session", "task", *args)
+    assert renewed["decision_context"][DECISION] is allow
+    if renewed.get("take_command"):
+        stand.call("session", "take", *args)
+    report = stand.call("session", "submit", "--template", *args)
+    summary = input_value(renewed, "question").splitlines()[0] if allow else "Остановил владелец"
+    report["result"].update(verdict="pass", summary=summary, outputs={})
+    report["answered_questions"] = [{"question": "Проверить исправленный коммит ещё раз?", "answer": json.dumps(allow),
+                                     "basis": "decision", "decision_id": DECISION}]
+    if renewed.get("model_profile"):
+        report["model_profile"] = {"outcome": "unavailable", "reason": "Scripted acceptance"}
+    write(stand.root / "answer.json", report)
+    stand.call("session", "submit", "--file", stand.root / "answer.json")
+    return answer
+
+
+def present(stand, run_id, task):
+    script = verify.ROOT / "tools/review_limit.py"
+    cmd = [sys.executable, "-B", str(script), "--binary", str(stand.binary), "--project", str(stand.authority), "--run", run_id]
+    evidence = json.loads(subprocess.check_output(cmd))
+    question = subprocess.check_output([*cmd, "--text"], text=True).strip()
+    assert input_value(task, "implementation") == evidence["implementation"]
+    assert input_value(task, "previous_gate") == evidence["previous_review"]["gate"]
+    assert input_value(task, "round_limit") == evidence["round"] == evidence["limit"]
+    assert evidence["implementation"]["head_commit"] in question and evidence["last_fix"]["summary"] in question
+    assert all(text in question for text in evidence["previous_review"]["gate"]["findings"])
+    submit(stand.binary, stand.authority, run_id, task, "pass", {"question": question})
+    stand.call("run", "drive", run_id)
+    ask = stand.task(run_id)
+    assert ask["skill_refs"][0]["id"].endswith("/review-limit-choice") and input_value(ask, "question") == question
+    return evidence, ask
+
+
+def boundary(binary, rounds=1, *, case="clean", package="aif-classic"):
     # EpicStand only enables Epic when configure() is called. Use its ordinary Classic launch here.
     stand = EpicStand(binary)
     try:
-        write(stand.folder / "extend.yaml", {
-            "authoring": "prifly-extension/5", "profile": "fast", "exclude": ["improve"],
-            "settings": {"review-batch": {"review_round_limit": rounds}},
-        })
+        stand.package = package
+        stand.folder = stand.folder.parent / package
+        install_example(stand, package)
+        example = verify.ROOT / "examples/review-limit/ordinary-extend.yaml"
+        (stand.folder / "extend.yaml").write_text(example.read_text().replace("review_round_limit: 1", f"review_round_limit: {rounds}"))
         stand.commit()
         task_file, _ = stand.taskfile(32)
-        run_id = stand.start(task_file)
+        if case == "standing-answer":
+            options = stand.options(task_file) + ("--runtime-answer", DECISION + "=true")
+            preview = stand.call("project", "questionnaire", *options, "--prepare")
+            run_id = stand.call("project", "start", *options, "--expected-launch-digest", preview["review_digest"])["run_id"]
+            stand.runs.append(run_id)
+        else:
+            run_id = stand.start(task_file)
         reviews, fixes = [], []
         for _ in range(12 + 4 * rounds):
             stand.call("run", "drive", run_id)
@@ -32,10 +106,12 @@ def boundary(binary, rounds=1, *, blocked=False):
             if task is None:
                 break
             role = task["skill_refs"][0]["id"].split("/")[-1]
+            if role == "review-limit-report":
+                break
             assert role != "aif-commit-bridge", "a pending repair reached commit"
             if role == "aif-review-bridge":
                 reviews.append(input_value(task, "implementation")["head_commit"])
-                if blocked:
+                if case == "blocked":
                     submit(binary, stand.authority, run_id, task, "blocked", {"gate": {**host.GATE_BLOCKED, "gate": "review"}})
                     continue
                 findings = ["Repeated finding", f"Finding in round {len(reviews)}"]
@@ -43,29 +119,40 @@ def boundary(binary, rounds=1, *, blocked=False):
                         "suggested_next": "/aif-fix", "findings": findings}
                 submit(binary, stand.authority, run_id, task, "pass", {"gate": gate})
                 continue
+            if role == "aif-fix-bridge" and case == "unchanged":
+                submit(binary, stand.authority, run_id, task, "pass", {"implementation": input_value(task, "implementation")})
+                continue
             stand.reply(run_id, task, len(reviews), clean=False)
             if role == "aif-fix-bridge":
                 fixes.append(host.git_out(task["repository_workspace"], "rev-parse", "HEAD"))
         else:
             raise AssertionError("Classic did not finish its ordinary review rounds")
         state = stand.state(run_id)["run"]
-        assert (state["interaction_mode"], state["status"], state["outcome"]) == ("with_human", "completed", "partial")
-        assert stand.call("run", "decisions", run_id)["pending"] is None
-        command = [
-            sys.executable, "-B", str(verify.ROOT / "tools/review_limit.py"),
-            "--binary", str(binary), "--project", str(stand.authority), "--run", run_id,
-        ]
-        if blocked:
+        if case in ("blocked", "unchanged"):
+            assert (state["status"], state["outcome"]) == ("completed", "partial")
+            assert stand.call("run", "decisions", run_id)["pending"] is None
             assert len(reviews) == 1 and not fixes
+            command = [sys.executable, "-B", str(verify.ROOT / "tools/review_limit.py"),
+                       "--binary", str(binary), "--project", str(stand.authority), "--run", run_id]
             refused = subprocess.run(command, capture_output=True, text=True)
-            assert refused.returncode and "ordinary review limit" in refused.stderr and not refused.stdout
+            reason = "ordinary review limit" if case == "blocked" else "already reviewed commit"
+            assert refused.returncode and reason in refused.stderr and not refused.stdout
             assert stand.state(run_id)["run"] == state
             return
+        assert state["interaction_mode"] == "with_human" and task and role == "review-limit-report"
         assert len(reviews) == len(fixes) == rounds and fixes[-1] != reviews[-1]
-        evidence = json.loads(subprocess.check_output(command))
+        if case == "standing-answer":
+            refusal = subprocess.run([sys.executable, "-B", str(verify.ROOT / "tools/review_limit.py"), "--binary", str(binary),
+                                      "--project", str(stand.authority), "--run", run_id, "--text"], capture_output=True, text=True)
+            assert refusal.returncode and "fresh owner answer" in refusal.stderr and not refusal.stdout
+            submit(binary, stand.authority, run_id, task, "no_work", {})
+            stand.call("run", "drive", run_id)
+            result = stand.state(run_id)["run"]
+            assert result["outcome"] == "partial" and not any(a["stage_id"] == "ask" for a in result["activations"].values())
+            return
+        evidence, ask = present(stand, run_id, task)
         assert evidence["run_id"] == run_id and evidence["round"] == evidence["limit"] == rounds
         assert evidence["previous_review"]["gate"] == gate
-        assert evidence["previous_review"]["output"] == state["output_artifacts"]["gate"]
         assert evidence["last_fix"]["summary"] == "Synthetic readability probe"
         comparison = evidence["comparison"]
         if rounds == 1:
@@ -74,23 +161,81 @@ def boundary(binary, rounds=1, *, blocked=False):
             assert comparison["repeated"] == ["Repeated finding"]
             assert comparison["new"] == [f"Finding in round {rounds}"]
         assert evidence["implementation"]["head_commit"] in evidence["question"]
-        assert stand.state(run_id)["run"] == state
         assert evidence["reviewed_commit"] == reviews[-1] and evidence["implementation"]["head_commit"] == fixes[-1]
+        if case == "unknown":
+            submit(binary, stand.authority, run_id, ask, "pass", {})
+        else:
+            answer = deliver(stand, run_id, ask, case != "stop")
+        stand.call("run", "drive", run_id)
+        if case in ("clean", "findings"):
+            check = stand.task(run_id)
+            assert check["skill_refs"][0]["id"].endswith("/review-commit")
+            assert input_value(check, "previous_gate") == gate and input_value(check, "implementation") == evidence["implementation"]
+            assert host.git_out(check["repository_workspace"], "cat-file", "-t", fixes[-1]) == "commit"
+            fresh = {**host.GATE_PASSED, "gate": "review"}
+            if case == "findings":
+                fresh = {**gate, "findings": ["Repeated finding", "New exact finding"]}
+            submit(binary, stand.authority, run_id, check, "pass", {"reviewed": evidence["implementation"], "gate": fresh})
+            stand.call("run", "drive", run_id)
+            following = stand.task(run_id)
+            if case == "clean":
+                assert following["skill_refs"][0]["id"].endswith("/aif-commit-bridge")
+                assert input_value(following, "implementation")["head_commit"] == fixes[-1]
+                stand.reply(run_id, following, rounds, clean=True)
+            else:
+                next_evidence, ask_again = present(stand, run_id, following)
+                assert next_evidence["extra_reviews"] == 1 and next_evidence["previous_review"]["gate"] == fresh
+                assert next_evidence["comparison"]["repeated"] == ["Repeated finding"]
+                assert next_evidence["comparison"]["new"] == ["New exact finding"]
+                deliver(stand, run_id, ask_again, False, previous=answer)
+            stand.call("run", "drive", run_id)
+        final = stand.state(run_id)
+        result = final["run"]
+        assert result["status"] == "completed" and result["outcome"] == ("succeeded" if case == "clean" else "partial")
+        stages = [a["stage_id"] for a in result["activations"].values()]
+        assert stages.count("commit") == stages.count("done") == int(case == "clean")
+        assert ("owner-stopped" in stages) == (case in ("stop", "findings"))
+        assert ("stop_reason" in result["output_artifacts"]) == (case in ("stop", "findings"))
+        assert stages.count("fix") == rounds
+        if case in ("stop", "findings"):
+            gate_evidence = next_evidence if case == "findings" else evidence
+            assert result["output_artifacts"]["gate"] == gate_evidence["previous_review"]["output"]
+            reason_ref = stand.root / "stop-reason-ref.json"
+            reason = stand.root / "stop-reason.json"
+            write(reason_ref, result["output_artifacts"]["stop_reason"])
+            stand.call("artifact", "export", "--ref", reason_ref, "--output", reason)
+            assert json.loads(reason.read_bytes()) == "Остановил владелец"
+            assert any((attempt.get("accepted") or {}).get("summary") == "Остановил владелец" for attempt in result["attempts"].values())
+        checks = [s for s in result["steps"].values() if s["definition_ref"]["id"].endswith("/review-commit")]
+        assert sum(len(s["attempt_ids"]) for s in checks) == int(case in ("clean", "findings"))
+        records = [r for r in stand.call("run", "decisions", run_id)["records"] if r["definition_id"] == DECISION and r["status"] == "answered"]
+        assert [r["value"] for r in records] == {"unknown": [], "stop": [False], "findings": [True, False], "clean": [True]}[case]
+        choices = [e["data"] for e in stand.call("run", "events", run_id, "--limit", 1000)["view"]["events"]
+                   if e["type"] == "stage.choice_decided" and e["data"].get("schema_version") == "choice-decision/2"]
+        assert [c["route"] for c in choices] == (["on_unknown"] if case == "unknown" else ["branch" if r["value"] else "default" for r in records])
+        for choice, record in zip(choices, records):
+            assert choice["inputs"][0]["decision"]["attempt_id"] == record["attempt_id"]
+        if case != "unknown":
+            redeliver(stand, run_id, answer)
         return evidence
     finally:
         stand.close()
 
 
+def install_example(stand, package):
+    example = verify.ROOT / "examples/review-limit"
+    shutil.copytree(example / "review-commit", stand.folder.parent / "review-commit")
+    project = stand.repo / ".prifly/project.yaml"
+    project.write_text((example / "project.yaml").read_text().replace("aif-classic", package))
+    if package == "aif-profiled":
+        overlay = stand.folder.parent / "review-commit/extend.yaml"
+        overlay.write_text(overlay.read_text().replace("aif-classic", package))
+
+
 def exact_review(binary, package):
     stand = EpicStand(binary)
     try:
-        example = verify.ROOT / "examples/review-limit"
-        shutil.copytree(example / "review-commit", stand.folder.parent / "review-commit")
-        project = stand.repo / ".prifly/project.yaml"
-        project.write_text((example / "project.yaml").read_text().replace("aif-classic", package))
-        if package == "aif-profiled":
-            overlay = stand.folder.parent / "review-commit/extend.yaml"
-            overlay.write_text(overlay.read_text().replace("aif-classic", package))
+        install_example(stand, package)
         stand.call("project", "local", "set", "--repository", stand.repo,
                    "--allow-executable", "python=" + str(Path(sys.executable).resolve()))
         stand.commit()
@@ -182,11 +327,11 @@ if __name__ == "__main__":
     parser.add_argument("--case", choices=("boundary", "review", "all"), default="all")
     args = parser.parse_args()
     if args.case in ("boundary", "all"):
-        for rounds in (1, 2):
-            data = boundary(args.binary.resolve(), rounds)
-            print(f"Ordinary Classic: {rounds} round(s), comparison {data['comparison']['status']}")
-        boundary(args.binary.resolve(), blocked=True)
-        print("An unavailable review with no accepted fix produces no question data")
+        for case, rounds in (("clean", 1), ("findings", 2), ("stop", 1), ("unknown", 1), ("blocked", 1), ("unchanged", 1), ("standing-answer", 1)):
+            boundary(args.binary.resolve(), rounds, case=case)
+            print(f"Classic: {case} after {rounds} round(s)", flush=True)
+        boundary(args.binary.resolve(), package="aif-profiled", case="stop")
+        print("Profiled: the owner stopped the original Run", flush=True)
     if args.case in ("review", "all"):
         exact_review(args.binary.resolve(), "aif-classic")
         print("Exact commit: clean, findings, blocked, wrong SHA and missing SHA passed")
