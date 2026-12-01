@@ -238,11 +238,20 @@ def boundary(binary, rounds=1, *, case="clean"):
         assert sum(len(s["attempt_ids"]) for s in checks) == {"clean": 1, "findings": 1, "repair-clean": 2}.get(case, 0)
         records = [r for r in stand.call("run", "decisions", run_id)["records"] if r["definition_id"] == DECISION and r["status"] == "answered"]
         assert [r["value"] for r in records] == {"unknown": [], "stop": [False], "findings": [True, False], "clean": [True], "repair-clean": [True, True]}[case]
-        choices = [e["data"] for e in stand.call("run", "events", run_id, "--limit", 1000)["view"]["events"]
-                   if e["type"] == "stage.choice_decided" and e["data"].get("schema_version") == "choice-decision/2"
-                   and e["data"]["stage_id"] == "choose"
-                   and e["data"]["workflow_ref"]["id"].endswith(":workflow/owner-review")]
-        assert [c["route"] for c in choices] == (["on_unknown"] if case == "unknown" else ["branch" if r["value"] else "default" for r in records])
+        choices = []
+        after = 0
+        while True:
+            page = stand.call("run", "events", run_id, "--after", after, "--limit", 1000)
+            for event in page["view"]["events"]:
+                choice = event["data"]
+                if (event["type"] == "stage.choice_decided" and choice.get("schema_version") == "choice-decision/2"
+                        and choice["stage_id"] == "choose" and choice["workflow_ref"]["id"] == "aif:workflow/owner-review"):
+                    choices.append(choice)
+            if not page["view"]["more"]:
+                break
+            after = page["next_after"]
+        expected_routes = ["on_unknown"] if case == "unknown" else ["branch" if r["value"] else "default" for r in records]
+        assert [c["route"] for c in choices] == expected_routes, (case, [c["route"] for c in choices], expected_routes)
         for choice, record in zip(choices, records):
             assert choice["inputs"][0]["decision"]["attempt_id"] == record["attempt_id"]
         if case != "unknown":
