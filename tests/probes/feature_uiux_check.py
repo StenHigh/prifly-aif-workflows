@@ -19,6 +19,7 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 from feature_check import FeatureHost, run_case
 from evidence_check import read
 from fix_check import implementation
@@ -341,7 +342,7 @@ def main():
         print(json.dumps({'scenario':row['scenario'],'source_outcome':row['source_outcome'],'outcome':row['outcome'],
             'pairs':len(row['uiux_pairs']),'actual_llm_sessions':row['actual_independent_llm_sessions'],'cleaned':row['cleaned']}),flush=True)
     def isolated(name):
-        with tempfile.TemporaryDirectory(prefix='w5-feature-uiux-job-') as directory:
+        with tempfile.TemporaryDirectory(prefix='w5-feature-uiux-job-', dir=scratch_root()) as directory:
             root=Path(directory);env=os.environ.copy()
             # Preserve the parent's installed browser cache before HOME isolation.
             if not env.get('PLAYWRIGHT_BROWSERS_PATH'):

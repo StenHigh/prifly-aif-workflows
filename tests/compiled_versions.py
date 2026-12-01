@@ -17,6 +17,8 @@ import yaml
 from release_baseline import previous_release
 from verify import ROOT, PACKAGES, HOSTS, compile_package, forget_authority, prepare_repository, run
 
+from fixture_environment import scratch_root
+
 
 def git(repository, *arguments):
     return subprocess.run(["git", "-C", str(repository), *arguments], check=True,
@@ -171,7 +173,7 @@ def main():
         parser.error("No preceding stable release tag; specify --baseline")
     # Resolve before archive; never interpolate a ref into a shell command.
     commit = git(ROOT, "rev-parse", "--verify", f"{baseline}^{{commit}}")
-    with tempfile.TemporaryDirectory(prefix="aif-compiled-versions-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="aif-compiled-versions-", dir=scratch_root()) as temporary:
         root = Path(temporary)
         source = root / "released-source"
         source.mkdir()

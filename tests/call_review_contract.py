@@ -13,13 +13,15 @@ import verify
 sys.path.insert(0, str(verify.ROOT / "examples/review-uiux-extensions"))
 import install
 
+from fixture_environment import scratch_root
+
 
 def check(binary):
     results = []
     refusals = []
     for consumer in ("classic", "minimal"):
         for mode in ("review", "uiux", "combined"):
-            with tempfile.TemporaryDirectory(prefix="w6-contract-") as temporary:
+            with tempfile.TemporaryDirectory(prefix="w6-contract-", dir=scratch_root()) as temporary:
                 root = Path(temporary)
                 repo, authority = verify.prepare_repository(binary, root)
                 try:

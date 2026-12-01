@@ -11,6 +11,7 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 from integration_fixture import EXAMPLE, fixture, install, i, report, FakeGitLab, publication, publication_spec
 from evidence_check import read
@@ -88,7 +89,7 @@ Your sandbox grants only this task and the exact fixture source/integration dire
 def run_case(binary, case, host='codex-cli', live=None, skills=None):
     started = time.monotonic()
     runs, sessions, observations, claims = [], [], [], set()
-    with tempfile.TemporaryDirectory(prefix='w4-run-') as directory:
+    with tempfile.TemporaryDirectory(prefix='w4-run-', dir=scratch_root()) as directory:
         root = Path(directory)
         repository, authority = verify.prepare_repository(binary, root)
         try:

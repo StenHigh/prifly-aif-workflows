@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 import run_check as probe
 from readability_compare import input_value
@@ -23,7 +24,7 @@ def digest(raw):
 
 def run_case(binary, case):
     result = {"case": case}
-    with tempfile.TemporaryDirectory(prefix="report-transport-") as directory:
+    with tempfile.TemporaryDirectory(prefix="report-transport-", dir=scratch_root()) as directory:
         root = Path(directory)
         repository, authority = root / "repository", root / "authority"
         repository.mkdir()

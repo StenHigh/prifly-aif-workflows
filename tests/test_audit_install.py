@@ -12,11 +12,13 @@ import yaml
 
 import verify
 
+from fixture_environment import scratch_root
+
 NAME = 'openclaw-test-audit'
 
 
 def check_install(binary, catalog=None, expected_commit=None):
-    with tempfile.TemporaryDirectory(prefix='test-audit-install-') as directory:
+    with tempfile.TemporaryDirectory(prefix='test-audit-install-', dir=scratch_root()) as directory:
         root = Path(directory)
         repository, authority = root / 'repository', root / 'authority'
         repository.mkdir()

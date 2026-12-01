@@ -13,6 +13,7 @@ import tarfile
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 import run_check as host
 import fix_check
@@ -46,7 +47,7 @@ def submit_plan(s, rid, task, location):
 class Stand:
     def __init__(self, binary, package):
         self.binary, self.package = binary, package
-        self.temporary = tempfile.TemporaryDirectory(prefix="shipping-task-limit-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="shipping-task-limit-", dir=scratch_root())
         self.root = Path(self.temporary.name)
         self.repo, self.authority = verify.prepare_repository(binary, self.root)
         self.registry_authority = self.authority

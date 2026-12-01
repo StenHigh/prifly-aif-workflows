@@ -23,6 +23,8 @@ from evidence_check import read
 from test_review_evidence import report
 from product_environment import OwnedEnvironment
 
+from fixture_environment import scratch_root
+
 BINARY = Path("/home/dev/.local/bin/prifly")
 LIVE_SKILLS = None
 ARTIFACTS = None
@@ -52,7 +54,7 @@ def case(
     library=None,
     host="codex-cli",
 ):
-    with tempfile.TemporaryDirectory(prefix="w6-run-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="w6-run-", dir=scratch_root()) as tmp:
         root = Path(tmp)
         repository, authority = verify.prepare_repository(binary, root)
         runs = []

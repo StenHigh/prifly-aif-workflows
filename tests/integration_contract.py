@@ -9,10 +9,12 @@ import tempfile
 from integration_fixture import EXAMPLE, install, i
 import verify
 
+from fixture_environment import scratch_root
+
 
 def check(binary):
     results = []
-    with tempfile.TemporaryDirectory(prefix='w4-compile-') as directory:
+    with tempfile.TemporaryDirectory(prefix='w4-compile-', dir=scratch_root()) as directory:
         root = Path(directory)
         repository, authority = verify.prepare_repository(binary, root)
         try:
