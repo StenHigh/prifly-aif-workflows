@@ -1,6 +1,6 @@
-# Кандидат Classic 3.8.0
+# Classic 3.8.0
 
-Кандидат требует Core с возможностью `owner_attempt` и WorkflowRevision 10. Проверьте её командой `prifly capabilities`. Берите пакеты и установщик схем из одного checkout. [Изменение Core №49](https://github.com/StenHigh/prifly/issues/49)
+Classic 3.8.0 требует Pri-Fly 0.13.103 или новее с возможностью `owner_attempt` и WorkflowRevision 10. Проверьте её командой `prifly capabilities`. Берите пакеты и установщик схем из одного checkout. [Изменение Core №49](https://github.com/StenHigh/prifly/issues/49)
 
 1. Установите `composition-contracts@2.0.0` в каталог состояния, который обслуживает запуск. Этот пакет поставляет `aif:schema/gate-result@1.3.0`.
 2. Обновите Classic, сохранив проектные настройки. Соберите пакет и проверьте сводку запуска.
