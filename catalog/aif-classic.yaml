@@ -6,14 +6,12 @@ categories:
 workflows:
   aif-classic:
     title: AI Factory classic development workflow
-    description: Canonical delivery with a project-selected task description limit
-      and scoped verify/review points. This release uses Pri-Fly 0.13.90 or later and
-      composition-contracts 1.3.0 from its source checkout.
+    description: Classic 3.6.0. Full delivery with a configurable task description limit and owner approval for another review of the repaired commit. Use Pri-Fly 0.13.102 and install composition-contracts 2.0.0.
     category: software-delivery
     repository: https://github.com/StenHigh/prifly-aif-workflows.git
     path: aif-classic
-    ref: v1.59.0
-    commit: c6a9724bcac2b742487f4e52c16bc2d3acc0f0f7
+    ref: 13866c4cc814b0cbff2e646c2441733cdd352892
+    commit: 13866c4cc814b0cbff2e646c2441733cdd352892
     tags:
     - ai-factory
     - codex-cli
