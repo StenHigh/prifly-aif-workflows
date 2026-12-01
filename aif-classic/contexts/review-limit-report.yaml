@@ -1,5 +1,5 @@
 id: aif:context/review-limit-report
-version: 1.0.0
+version: 1.1.0
 media_type: text/markdown; charset=utf-8
 text: |
   Use the host's read-only Pri-Fly commands in the authority that owns this
@@ -14,8 +14,9 @@ text: |
   input. Require a changed head_commit that earlier ordinary rounds did not
   review. Read the fix summary, the reviewed SHA, and the bound round limit.
   For a follow-up, trace the preceding owner-review iteration's accepted exact
-  review of this repair. Match its gate to previous_gate. Each question must
-  show the latest accepted review for this target and the original fix summary.
+  review and fix. Match the review gate to previous_gate and the fix input.
+  Match the accepted fix output to this question's implementation. Show the
+  newly repaired SHA, the preceding reviewed SHA, and the latest fix summary.
 
   Include round/limit, repaired SHA, fix summary, reviewed SHA, review status
   and all findings in the question. Compare finding texts with all earlier
