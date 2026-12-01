@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 from run_check import clean, git_out
 from test_review_evidence import config, report
@@ -40,7 +41,7 @@ def submit_report(binary, authority, run_id, task, report):
 
 
 def run_case(binary, case, host='codex-cli'):
-    with tempfile.TemporaryDirectory(prefix='w1-run-') as directory:
+    with tempfile.TemporaryDirectory(prefix='w1-run-', dir=scratch_root()) as directory:
         root = Path(directory)
         repository, authority = verify.prepare_repository(binary, root)
         runs = []

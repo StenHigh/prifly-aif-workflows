@@ -8,6 +8,7 @@ import argparse, copy, hashlib, json, re, shutil, subprocess, sys, tempfile
 from contextlib import contextmanager
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 import run_check as host
 from readability_compare import input_value, submit
@@ -16,14 +17,8 @@ from verify_outcomes import start
 
 @contextmanager
 def owned_fixture(prefix):
- root=Path(tempfile.mkdtemp(prefix=prefix))
- try:
-  yield root
- except BaseException:
-  print('Preserved failed native fixture: '+str(root),file=sys.stderr)
-  raise
- else:
-  shutil.rmtree(root)
+    with tempfile.TemporaryDirectory(prefix=prefix, dir=scratch_root()) as folder:
+        yield Path(folder)
 
 
 def digest(raw):return 'sha256:'+hashlib.sha256(raw).hexdigest()

@@ -1,12 +1,18 @@
-import argparse,hashlib,json,shutil,sys,tempfile
+import argparse,hashlib,json,os,shutil,sys,tempfile
 from pathlib import Path
 p=argparse.ArgumentParser()
 for name in ['binary','baseline','candidate','skills','local-extend','output']:p.add_argument('--'+name,required=True,type=Path)
 a=p.parse_args()
-sys.path.insert(0,str(a.baseline.resolve()/'tests'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment, scratch_root
+
+# The historical harness reads HOME when imported and launches the baseline CLI itself.
+test_env = cli_environment()
+os.environ.update(HOME=test_env["HOME"], XDG_CONFIG_HOME=test_env["XDG_CONFIG_HOME"])
+sys.path.insert(0, str(a.baseline.resolve() / "tests"))
 import verify
 binary=a.binary.resolve()
-root=Path(tempfile.mkdtemp(prefix='paired-build-'))
+root=Path(tempfile.mkdtemp(prefix='paired-build-', dir=scratch_root()))
 repository,authority=verify.prepare_repository(binary,root)
 report=[]
 try:

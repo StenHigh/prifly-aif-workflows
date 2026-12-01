@@ -2,6 +2,7 @@
 import argparse, hashlib, json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment, scratch_root
 import verify, compatibility
 import run_check as probe
 
@@ -26,7 +27,7 @@ def submit(binary,authority,run_id,task,verdict,values,*,expect_ok=True):
     return verify.run(binary,'--project',authority,'session','submit','--file',report,expect_ok=expect_ok)
 
 def check(binary,source,case):
-    with tempfile.TemporaryDirectory(prefix='readable-route-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='readable-route-', dir=scratch_root()) as temporary:
         root=Path(temporary);old=verify.ROOT;verify.ROOT=source
         repository,authority,taskfile=probe.prepare(binary,root,None)
         verify.ROOT=old
@@ -40,7 +41,7 @@ def check(binary,source,case):
             started=compatibility.start_launch(binary,authority,repository,taskfile,'codex-cli',None)
             run_id=started['run']['run']['id'];runs.append(run_id)
             for turn in range(40):
-                done=subprocess.run([str(binary),'--json','--project',str(authority),'run','drive',run_id],capture_output=True,text=True)
+                done=subprocess.run([str(binary),'--json','--project',str(authority),'run','drive',run_id],env=cli_environment(), capture_output=True,text=True)
                 if done.returncode:
                     refusal=json.loads((done.stderr or done.stdout).strip().splitlines()[-1])['code'];break
                 tasks=verify.run(binary,'--project',authority,'session','task','--run',run_id,'--all')['tasks']

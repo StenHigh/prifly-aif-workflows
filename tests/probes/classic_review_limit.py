@@ -20,7 +20,7 @@ DECISION = "review_repaired_commit"
 def redeliver(stand, run_id, answer):
     before = stand.state(run_id)
     response = subprocess.run([str(stand.binary), "--json", "--project", str(stand.authority), *map(str, answer)],
-                              capture_output=True, text=True, timeout=30)
+                              env=verify.cli_environment(), capture_output=True, text=True, timeout=30)
     if response.returncode:
         assert json.loads(response.stderr)["code"] in ("invalid_usage", "decision_conflict"), response.stderr
     assert stand.state(run_id) == before
@@ -67,8 +67,9 @@ def deliver(stand, run_id, task, allow, *, previous=None):
 def present(stand, run_id, task):
     script = verify.ROOT / "tools/review_limit.py"
     cmd = [sys.executable, "-B", str(script), "--binary", str(stand.binary), "--project", str(stand.authority), "--run", run_id]
-    evidence = json.loads(subprocess.check_output(cmd))
-    question = subprocess.check_output([*cmd, "--text"], text=True).strip()
+    env = verify.cli_environment()
+    evidence = json.loads(subprocess.check_output(cmd, env=env))
+    question = subprocess.check_output([*cmd, "--text"], env=env, text=True).strip()
     assert input_value(task, "implementation") == evidence["implementation"]
     assert input_value(task, "previous_gate") == evidence["previous_review"]["gate"]
     assert input_value(task, "round_limit") == evidence["round"] == evidence["limit"]
@@ -134,7 +135,7 @@ def boundary(binary, rounds=1, *, case="clean", package="aif-classic"):
             assert len(reviews) == 1 and not fixes
             command = [sys.executable, "-B", str(verify.ROOT / "tools/review_limit.py"),
                        "--binary", str(binary), "--project", str(stand.authority), "--run", run_id]
-            refused = subprocess.run(command, capture_output=True, text=True)
+            refused = subprocess.run(command, env=verify.cli_environment(), capture_output=True, text=True)
             reason = "ordinary review limit" if case == "blocked" else "already reviewed commit"
             assert refused.returncode and reason in refused.stderr and not refused.stdout
             assert stand.state(run_id)["run"] == state
@@ -143,7 +144,8 @@ def boundary(binary, rounds=1, *, case="clean", package="aif-classic"):
         assert len(reviews) == len(fixes) == rounds and fixes[-1] != reviews[-1]
         if case == "standing-answer":
             refusal = subprocess.run([sys.executable, "-B", str(verify.ROOT / "tools/review_limit.py"), "--binary", str(binary),
-                                      "--project", str(stand.authority), "--run", run_id, "--text"], capture_output=True, text=True)
+                                      "--project", str(stand.authority), "--run", run_id, "--text"],
+                                     env=verify.cli_environment(), capture_output=True, text=True)
             assert refusal.returncode and "fresh owner answer" in refusal.stderr and not refusal.stdout
             submit(binary, stand.authority, run_id, task, "no_work", {})
             stand.call("run", "drive", run_id)

@@ -13,6 +13,7 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 from test_review_evidence import config, report, evidence as review_evidence
 from test_product_review import configuration as product_configuration
@@ -422,7 +423,7 @@ def recovery_snapshot(h, rid):
 def run_case(binary, case, host='codex-cli', library=None, live=False, artifacts=None, skills=None,
              review_mode='sequential', parallel_fault=None, parallel_live=False,
              host_factory=None, adapter_factory=None, task_mutator=None, expected_outcome=None, quality_limit=None):
-    with tempfile.TemporaryDirectory(prefix='w3-run-') as directory:
+    with tempfile.TemporaryDirectory(prefix='w3-run-', dir=scratch_root()) as directory:
         root = Path(directory); repository, authority = verify.prepare_repository(binary, root); runs=[]; h=None
         try:
             frontend = review_mode == 'parallel-ui-ux' or case in ('frontend','repair-ui','repair-ux','frontend-unavailable','frontend-cancel')

@@ -11,6 +11,7 @@ from readability_compare import input_value, submit
 import run_check as host
 from shipping_task_limit import Stand, submit_plan
 import verify
+from fixture_environment import scratch_root
 
 
 CASES = {
@@ -87,7 +88,7 @@ def check(binary, package, case):
 
 
 def check_fanout(binary, case):
-    with tempfile.TemporaryDirectory(prefix="audit-fanout-") as directory:
+    with tempfile.TemporaryDirectory(prefix="audit-fanout-", dir=scratch_root()) as directory:
         root = Path(directory)
         repository, authority = verify.prepare_repository(binary, root)
         runs = []

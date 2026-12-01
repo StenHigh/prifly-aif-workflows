@@ -8,6 +8,7 @@ disposable authorities; no Run starts.
 import argparse
 import hashlib
 import json
+import os
 import platform
 import re
 from pathlib import Path
@@ -15,6 +16,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+from fixture_environment import cli_environment, monitor_directories, scratch_root
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = ("aif-classic", "aif-fanout", "aif-feature", "aif-fix", "aif-profiled", "aif-review-evidence", "aif-ui-ux", "openclaw-test-audit")
@@ -65,7 +68,7 @@ def by_id(entries, key="id"):
 
 
 def run(binary, *arguments, expect_ok=True):
-    result = subprocess.run([str(binary), "--json", *map(str, arguments)], capture_output=True, text=True, timeout=120)
+    result = subprocess.run([str(binary), "--json", *map(str, arguments)], env=cli_environment(), capture_output=True, text=True, timeout=120)
     if expect_ok:
         assert result.returncode == 0, f"{arguments}: {result.stderr}"
         document = json.loads(result.stdout)
@@ -108,7 +111,7 @@ def prepare_repository(binary, root, *, source_root=None):
         install = subprocess.run(
             [sys.executable, "-B", str(source_root / "tools/install_composition_contracts.py"),
              "--binary", str(binary), "--project", str(authority)],
-            capture_output=True, text=True, timeout=120,
+            env=cli_environment(), capture_output=True, text=True, timeout=120,
         )
         assert install.returncode == 0, install.stderr
     for name in PACKAGES:
@@ -150,30 +153,20 @@ def prepare_repository(binary, root, *, source_root=None):
     return repository, authority
 
 
-REGISTRY = Path.home() / ".prifly" / "monitor" / "sources"
-
-
 def forget_authority(authority):
-    """Drop the monitor's registry entry for an authority this run created.
-
-    `project init` and every `run start` register the authority for the
-    user's monitor, and a
-    fixture that builds its authority in a temporary directory leaves that
-    entry pointing at nothing once the directory is gone. The owner's rule is
-    that a test Run is cleaned up by whoever started it, and the registry is
-    part of what a Run leaves behind.
-    """
-    if not REGISTRY.is_dir():
-        return 0
-    # The engine records the real path; a temporary directory on macOS is
-    # handed out as /var/... and lives at /private/var/... — comparing the
-    # unresolved string removed nothing and reported zero, which read as clean.
-    wanted = Path(authority).resolve()
+    """Remove this fixture's entry from the private test registry."""
+    wanted = os.fsencode(Path(authority).resolve())
+    source_id = hashlib.sha256(wanted).hexdigest()
     removed = 0
-    for entry in REGISTRY.iterdir():
-        if entry.is_file() and Path(entry.read_text().strip()).resolve() == wanted:
+    for directory in monitor_directories(Path(cli_environment()["HOME"])):
+        entry = directory / "sources" / source_id
+        try:
+            if entry.read_bytes() != wanted:
+                raise AssertionError(f"Unexpected authority in {entry}")
             entry.unlink()
             removed += 1
+        except FileNotFoundError:
+            continue
     return removed
 
 
@@ -565,7 +558,7 @@ def main():
     parser.add_argument("--binary", required=True, type=Path)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
-    with tempfile.TemporaryDirectory(prefix="prifly-aif-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="prifly-aif-", dir=scratch_root()) as temporary:
         root = Path(temporary)
         repository, authority = prepare_repository(binary, root)
         try:

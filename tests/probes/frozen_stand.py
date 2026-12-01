@@ -13,6 +13,7 @@ import argparse, difflib, json, shutil, subprocess, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment
 import compatibility, verify
 
 DEFAULT = Path.home() / ".prifly" / "stands" / "aif-classic"
@@ -100,7 +101,7 @@ def build(binary, at, live=False):
 def read(binary, authority, run_id, arguments, repository=""):
     call = [str(binary), "--json", "--project", str(authority),
             *(part.format(run=run_id, repository=repository) for part in arguments)]
-    done = subprocess.run(call, capture_output=True, text=True, timeout=120)
+    done = subprocess.run(call, env=cli_environment(), capture_output=True, text=True, timeout=120)
     return (done.stdout or done.stderr).strip()
 
 
@@ -265,8 +266,7 @@ def main():
     if arguments.mode != "destroy":
         assert binaries, "build and compare need --binary"
     if arguments.mode == "destroy":
-        # A stand is a test Run, and a test Run is removed by whoever started
-        # it — the directory and the monitor registry entry its start left.
+        # The stand outlives the build process and its private registry.
         at = arguments.at.resolve()
         stand = json.loads((at / "stand.json").read_text())
         forgotten = verify.forget_authority(stand["authority"])

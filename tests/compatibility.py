@@ -20,6 +20,8 @@ import tempfile
 
 from verify import HOSTS, forget_authority, git, prepare_repository, run
 
+from fixture_environment import scratch_root
+
 # A project owner's own extend.yaml: a setting the package did not default to,
 # a declared feature switched off, and a step inserted into one exact route.
 # Against a WorkflowRevision v6 root the insertion answers for every verdict
@@ -214,7 +216,7 @@ def main():
     parser.add_argument("--binary", required=True, type=Path)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
-    with tempfile.TemporaryDirectory(prefix="prifly-aif-compat-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="prifly-aif-compat-", dir=scratch_root()) as temporary:
         root = Path(temporary)
         repository, authority = prepare_repository(binary, root)
         (repository / ".prifly" / "workflows" / "aif-classic" / "extend.yaml").write_text(EXTEND)
