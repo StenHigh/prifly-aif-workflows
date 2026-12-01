@@ -26,6 +26,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 from parallel_product_fixture import install
 from parallel_product_environment import ProductHandler
@@ -393,7 +394,7 @@ class Fixture:
 
 
 def check(binary, case, library, host='codex-cli'):
-    with tempfile.TemporaryDirectory(prefix='w5-browser-native-') as directory:
+    with tempfile.TemporaryDirectory(prefix='w5-browser-native-', dir=scratch_root()) as directory:
         f = Fixture(binary, Path(directory), case, library, host)
         try:
             state = f.drive(f.rid, 0)
@@ -451,7 +452,7 @@ if __name__ == '__main__':
 
     def isolated(case):
         # Each subprocess owns its authority, registry, config and browser data.
-        with tempfile.TemporaryDirectory(prefix='w5-browser-job-') as directory:
+        with tempfile.TemporaryDirectory(prefix='w5-browser-job-', dir=scratch_root()) as directory:
             root = Path(directory)
             fixture_env = os.environ.copy()
             if 'PLAYWRIGHT_BROWSERS_PATH' not in fixture_env:

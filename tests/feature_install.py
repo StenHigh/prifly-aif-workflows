@@ -6,9 +6,11 @@ import sys
 import tempfile
 import verify
 
+from fixture_environment import scratch_root
+
 
 def check_install(binary):
-    with tempfile.TemporaryDirectory(prefix='w3-install-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='w3-install-', dir=scratch_root()) as tmp:
         root=Path(tmp);repository,authority=verify.prepare_repository(binary,root)
         try:
             source=root/'source';source.mkdir();shutil.copytree(verify.ROOT/'aif-feature',source/'aif-feature')

@@ -13,6 +13,7 @@ import tempfile
 import traceback
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import verify
 import run_check as probe
 from readability_compare import input_value, submit
@@ -57,7 +58,7 @@ def stopped(state):
 
 
 def run_case(binary, source, package, case):
-    with tempfile.TemporaryDirectory(prefix="verify-outcome-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="verify-outcome-", dir=scratch_root()) as temporary:
         root = Path(temporary)
         repository, authority = verify.prepare_repository(binary, root)
         runs, claims, seen = [], set(), []

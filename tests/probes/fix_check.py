@@ -16,6 +16,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment, scratch_root
 import verify
 from run_check import clean, git_out
 
@@ -92,7 +93,7 @@ class Host:
         report = Path(task['workspace']) / 'submission.json'
         report.write_text(json.dumps(template))
         done = subprocess.run([str(self.binary), '--json', '--project', str(self.authority), 'session', 'submit', '--file', str(report)],
-                              capture_output=True, text=True, timeout=120)
+                              env=cli_environment(), capture_output=True, text=True, timeout=120)
         if done.returncode:
             problem = json.loads((done.stderr or done.stdout).strip().splitlines()[-1])
             self.refusals.append(problem)
@@ -280,7 +281,7 @@ class Host:
 
 
 def run_case(binary, case, host='codex-cli'):
-    with tempfile.TemporaryDirectory(prefix='aif-fix-probe-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='aif-fix-probe-', dir=scratch_root()) as temporary:
         root = Path(temporary); repository, authority = verify.prepare_repository(binary, root)
         probe = Host(binary, authority, case, 'custom' if case == 'custom' else 'default')
         try:

@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment, scratch_root
 import verify
 
 FIXTURE = verify.ROOT / "tests/fixtures/task-description-limit"
@@ -30,7 +31,7 @@ def write_json(path, value):
 
 
 def check(binary, report):
-    with tempfile.TemporaryDirectory(prefix="task-limit-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="task-limit-", dir=scratch_root()) as temporary:
         root = Path(temporary)
         repository, authority = root / "repository", root / "authority"
         repository.mkdir()
@@ -39,7 +40,7 @@ def check(binary, report):
 
         def invoke(*args, code=None):
             arguments = [str(binary), "--json", "--project", str(authority), *map(str, args)]
-            result = subprocess.run(arguments, capture_output=True, text=True, timeout=120)
+            result = subprocess.run(arguments, env=cli_environment(), capture_output=True, text=True, timeout=120)
             event = {"args": list(map(str, args)), "exit_code": result.returncode}
             calls.append(event)
             if result.returncode:

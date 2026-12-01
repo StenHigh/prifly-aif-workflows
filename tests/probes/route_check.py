@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 from verify import forget_authority, run
 
 FIXTURE = Path(__file__).resolve().parent / "route-probe"
@@ -32,7 +33,7 @@ def main():
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     refusals = {}
-    with tempfile.TemporaryDirectory(prefix="prifly-route-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="prifly-route-", dir=scratch_root()) as temporary:
         root = Path(temporary)
         repository, authority = root / "repository", root / "authority"
         repository.mkdir()

@@ -11,6 +11,7 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment, scratch_root
 import verify
 from parallel_fixture import install
 from evidence_check import read
@@ -25,7 +26,7 @@ KEEP = False
 
 def invoke(binary, authority, *args):
     result = subprocess.run([str(binary), '--json', '--project', str(authority), *map(str, args)],
-                            capture_output=True, text=True, timeout=120)
+                            env=cli_environment(), capture_output=True, text=True, timeout=120)
     document = json.loads(result.stdout or result.stderr)
     rejection = (document.get('receipt') or {}).get('rejection')
     return {'exit': result.returncode, 'document': document, 'rejection': rejection}
@@ -148,7 +149,7 @@ class Fixture:
 
 
 def check(binary, case='pass', host='codex-cli'):
-    context = nullcontext(tempfile.mkdtemp(prefix='w5-native-')) if KEEP else tempfile.TemporaryDirectory(prefix='w5-native-')
+    context = nullcontext(tempfile.mkdtemp(prefix='w5-native-')) if KEEP else tempfile.TemporaryDirectory(prefix='w5-native-', dir=scratch_root())
     with context as directory:
         root = Path(directory)
         fixture = Fixture(binary, root, case, host)

@@ -17,6 +17,8 @@ import time
 
 from parallel_check import Fixture, read, aggregate, evidence, verify
 
+from fixture_environment import scratch_root
+
 
 def actor(f, task, destination):
     workspace = Path(task['workspace'])
@@ -78,7 +80,7 @@ Do not submit your result: the controller submits the exact unedited file. Finis
 
 
 def observe(binary, skills, artifacts, mode):
-    with tempfile.TemporaryDirectory(prefix='w5-live-') as directory:
+    with tempfile.TemporaryDirectory(prefix='w5-live-', dir=scratch_root()) as directory:
         root = Path(directory)
         f = Fixture(binary, root, 'pass', parallelism=2 if mode == 'parallel' else 1, skills=skills)
         observations = []

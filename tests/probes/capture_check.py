@@ -5,9 +5,11 @@ One Run per capture kind plus one with no capture. Reports what `context.json`
 and the memo each say about the captured port, and whether ordinary ports moved
 — only the second can lose a Run's result rather than raise a refusal.
 """
-import argparse, json, shutil, sys
+import argparse, json, sys
+import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import scratch_root
 import compatibility, verify
 
 CAPTURE = """outputs:
@@ -16,7 +18,6 @@ CAPTURE = """outputs:
 
 def stand(binary, base, name, with_capture, profile):
     root = (base / name).resolve()
-    shutil.rmtree(root, ignore_errors=True)
     root.mkdir(parents=True)
     repository, authority = verify.prepare_repository(binary, root)
     warmup = repository / ".prifly" / "workflows" / "aif-classic" / "steps" / "warmup.yaml"
@@ -43,11 +44,16 @@ def stand(binary, base, name, with_capture, profile):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True, type=Path)
-    parser.add_argument("--work", default="capture-check", type=Path)
+    parser.add_argument("--work", type=Path, help="parent for a new temporary fixture directory")
     arguments = parser.parse_args()
     binary = arguments.binary.resolve(strict=True)
-    base = arguments.work.resolve()
-    shutil.rmtree(base, ignore_errors=True)
+    if arguments.work:
+        arguments.work.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="capture-", dir=scratch_root(arguments.work)) as directory:
+        exercise(binary, Path(directory))
+
+
+def exercise(binary, base):
     print(f"prifly {verify.run(binary, 'version')['version']}")
     ordinary = {}
     for name, with_capture, profile in (("nocapture", False, None), ("fast", True, "fast"), ("full", True, "full"), ("ultra", True, "ultra")):
@@ -68,7 +74,6 @@ def main():
     # Four Runs were started to answer this; a test Run is removed by whoever
     # started it — the directories and the registry entries their starts left.
     forgotten = sum(verify.forget_authority(path) for path in base.glob("*/authority"))
-    shutil.rmtree(base)
     print(f"cleaned: 4 stands removed, {forgotten} registry entries removed")
 
 if __name__ == "__main__":

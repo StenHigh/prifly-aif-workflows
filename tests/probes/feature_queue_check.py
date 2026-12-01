@@ -19,6 +19,9 @@ import time
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from fixture_environment import cli_environment, scratch_root
+
 
 def digest(raw):
     return 'sha256:' + hashlib.sha256(raw).hexdigest()
@@ -59,8 +62,6 @@ def stop_monitors(binary, home):
 
 
 def qualify(binary, case, root, record):
-    # Import after private HOME is installed, including verify.REGISTRY.
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import verify
     from feature_check import FeatureHost, task_input
     from run_check import clean, git_out
@@ -73,7 +74,7 @@ def qualify(binary, case, root, record):
 
     def cli(*args, refusal=None):
         process = subprocess.run([str(binary), '--json', '--project', str(authority), *map(str, args)],
-                                 capture_output=True, text=True, timeout=120)
+                                 env=cli_environment(), capture_output=True, text=True, timeout=120)
         output = process.stdout if process.returncode == 0 else process.stderr
         value = json.loads(output.strip().splitlines()[-1])
         commands.append({'args': list(map(str, args)), 'exit_code': process.returncode, 'response': value})
@@ -226,7 +227,7 @@ def qualify(binary, case, root, record):
         with socket.socket() as sock:
             sock.bind(('127.0.0.1', 0)); port = sock.getsockname()[1]
         with (root / 'monitor.log').open('w') as log:
-            monitor = subprocess.Popen([str(binary), '--project', str(authority), 'monitor', '--addr', f'127.0.0.1:{port}'], stdout=log, stderr=log)
+            monitor = subprocess.Popen([str(binary), '--project', str(authority), 'monitor', '--addr', f'127.0.0.1:{port}'], env=cli_environment(), stdout=log, stderr=log)
         base_url = f'http://127.0.0.1:{port}'
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         def http(path, **query):
@@ -293,12 +294,12 @@ def main():
               'mode': 'synthetic assisted actors, real released CLI/programs/Git/full-monitor HTTP; no live host/model or browser attestation',
               'cases': [], 'cleanup': {}}
     try:
-        with tempfile.TemporaryDirectory(prefix='aif-feature-queue-') as directory:
+        with tempfile.TemporaryDirectory(prefix='aif-feature-queue-', dir=scratch_root()) as directory:
             root = Path(directory); home = root / 'home'; home.mkdir()
             os.environ.update(HOME=str(home), XDG_CONFIG_HOME=str(home / '.config'), XDG_CACHE_HOME=str(home / '.cache'),
                               XDG_DATA_HOME=str(home / '.local/share'), GIT_CONFIG_GLOBAL='/dev/null', GIT_CONFIG_NOSYSTEM='1')
             try:
-                version = subprocess.run([str(binary), '--json', 'version'], capture_output=True, text=True, check=True, timeout=30)
+                version = subprocess.run([str(binary), '--json', 'version'], env=cli_environment(), capture_output=True, text=True, check=True, timeout=30)
                 report['prifly'] = json.loads(version.stdout)
                 for case in ([args.case] if args.case else ['backend', 'blocked-resume', 'cancel-resume']):
                     stand = root / case; stand.mkdir()
@@ -307,7 +308,7 @@ def main():
                     qualify(binary, case, stand, record)
                     print(json.dumps({'case': case, 'result': 'PASS'}), flush=True)
             finally:
-                report['cleanup']['stopped_owned_monitors'] = stop_monitors(binary, home)
+                report['cleanup']['stopped_owned_monitors'] = stop_monitors(binary, Path(cli_environment()['HOME']))
         report['cleanup']['temporary_root_removed'] = not root.exists()
         report['result'] = 'PASS'
     except BaseException as error:

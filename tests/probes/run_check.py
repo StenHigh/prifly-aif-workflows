@@ -37,6 +37,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+from fixture_environment import cli_environment, scratch_root
 import compatibility  # noqa: E402
 import verify  # noqa: E402
 
@@ -116,7 +117,7 @@ def submit(binary, authority, run_id, task, verdict, values, bridge):
     template["result"]["summary"] = f"run probe: {bridge} -> {verdict}"
     submission = workspace / "submission.json"
     submission.write_text(json.dumps(template))
-    result = subprocess.run([str(binary), "--json", "--project", str(authority), "session", "submit", "--file", str(submission)], capture_output=True, text=True)
+    result = subprocess.run([str(binary), "--json", "--project", str(authority), "session", "submit", "--file", str(submission)], env=cli_environment(), capture_output=True, text=True)
     return None if result.returncode == 0 else json.loads(result.stderr or result.stdout)
 
 
@@ -124,7 +125,7 @@ def drive(binary, authority, run_id, verdict):
     """Answer attempts until verify has been answered; return what was seen."""
     seen = []
     for _ in range(MAX_TURNS):
-        refused = subprocess.run([str(binary), "--json", "--project", str(authority), "run", "drive", run_id], capture_output=True, text=True)
+        refused = subprocess.run([str(binary), "--json", "--project", str(authority), "run", "drive", run_id], env=cli_environment(), capture_output=True, text=True)
         if refused.returncode != 0:
             return seen, json.loads(refused.stderr or refused.stdout)
         tasks = verify.run(binary, "--project", authority, "session", "task", "--run", run_id, "--all")["tasks"]
@@ -136,7 +137,7 @@ def drive(binary, authority, run_id, verdict):
                 # and the Run has no outcome. The gate is read-only, so nothing is
                 # left unsettled that `run resolve` would have to answer first.
                 verify.run(binary, "--project", authority, "run", "cancel", run_id, "--reason", "run probe: the host went away")
-                subprocess.run([str(binary), "--json", "--project", str(authority), "run", "drive", run_id], capture_output=True)
+                subprocess.run([str(binary), "--json", "--project", str(authority), "run", "drive", run_id], env=cli_environment(), capture_output=True)
                 seen.append({"bridge": "aif-verify-bridge", "routed_verdicts": task["routed_verdicts"], "result_schema": task["result_schema_ref"]["version"]})
                 return seen, None
             bridge, step_verdict, values = answer(task, verdict)
@@ -176,12 +177,12 @@ def clean(binary, authority, run_ids):
         state = verify.run(binary, "--project", authority, "run", "status", run_id)["run"]
         if state["status"] not in ("completed", "failed", "cancelled"):
             verify.run(binary, "--project", authority, "run", "cancel", run_id, "--reason", "run probe finished")
-            subprocess.run([str(binary), "--json", "--project", str(authority), "run", "drive", run_id], capture_output=True)
+            subprocess.run([str(binary), "--json", "--project", str(authority), "run", "drive", run_id], env=cli_environment(), capture_output=True)
     # Since 0.13.56 a Run that did not succeed keeps its tree, and a
     # continuation takes it over, so every claim this fixture made is released.
     for claim in verify.run(binary, "--project", authority, "claim", "list")["claims"]:
         if claim["status"] == "active":
-            subprocess.run([str(binary), "--json", "--project", str(authority), "claim", "release", "--id", claim["id"], "--generation", str(claim["generation"])], capture_output=True)
+            subprocess.run([str(binary), "--json", "--project", str(authority), "claim", "release", "--id", claim["id"], "--generation", str(claim["generation"])], env=cli_environment(), capture_output=True)
 
 
 def main():
@@ -194,7 +195,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
-    root = Path(tempfile.mkdtemp(prefix="aif-run-probe-"))
+    root = Path(tempfile.mkdtemp(prefix="aif-run-probe-", dir=None if args.keep else scratch_root()))
     repository, authority, task = prepare(binary, root, args.tag)
     started = compatibility.start_launch(binary, authority, repository, task, "codex-cli", None)
     run_id = started["run"]["run"]["id"]

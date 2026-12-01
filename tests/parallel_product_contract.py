@@ -10,10 +10,12 @@ from parallel_product_fixture import install
 import verify
 from context_sources import assert_same_context
 
+from fixture_environment import scratch_root
+
 
 def check(binary):
     results = []
-    with tempfile.TemporaryDirectory(prefix='w5-browser-compile-') as directory:
+    with tempfile.TemporaryDirectory(prefix='w5-browser-compile-', dir=scratch_root()) as directory:
         root = Path(directory)
         repo, authority = verify.prepare_repository(binary, root)
         try:

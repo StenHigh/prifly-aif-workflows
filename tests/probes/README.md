@@ -251,22 +251,23 @@ this list is kept rather than remembered. A stand's silence about what it does
 not read is not evidence: "one of nine reads differed" is a complete statement
 about those nine, and says nothing about the rest of a release.
 
-## A test Run is removed by whoever started it
+## Isolation and cleanup of test Runs
 
-Every probe here that starts a Run removes what the Run left: its directory and
-the entry its `run start` wrote into the monitor registry
-(`~/.prifly/monitor/sources`). `capture_check.py` and `shapes_check.py` do it
-on exit and print how many entries they removed; the compatibility gate does
-the same and reports `registry_entries_removed` beside its result. A stand kept
-on purpose is removed with `frozen_stand.py destroy --at DIR`, never with
-`rm -rf`, so its registry entry goes with it. The registry compares real paths:
-a temporary directory is handed out as `/var/...` and recorded as
-`/private/var/...`, and matching the unresolved string removed nothing while
-reporting zero.
+Native probes give Pri-Fly a private monitor registry from the first command.
+Each test removes its temporary projects, Runs and registry on exit, including
+on failure. After a forced stop, the next native test using the same temporary
+directory removes abandoned sessions. Concurrent sessions keep their own files.
+The compatibility gate reports entries removed from its private registry in
+`registry_entries_removed`.
 
-They live here rather than in a scratch directory because a scratch directory is
-cleared between sessions, and these were once rewritten from nothing for that
-reason.
+Use `--keep` where supported, or build a frozen stand, to retain a project.
+Remove a frozen stand with `frozen_stand.py destroy --at DIR`.
+Reports and artifacts requested explicitly stay at the selected paths.
+
+Run a one-off acceptance script with
+`python3 -B tests/fixture_environment.py sh /absolute/path/to/probe.sh`.
+Create the project in the script's current directory. The launcher also gives the
+script a private home and temporary directory, and returns its exit status.
 
 ## Readability: issue #6
 
