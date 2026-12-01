@@ -8,14 +8,14 @@
 
 ## Одно ревью исправленного коммита
 
-Classic 3.5.0 экспортирует `review-commit`. Он читает два записанных Git-коммита и возвращает свежий отчёт.
-При исчерпании обычного лимита Run по-прежнему заканчивается с `partial`.
-Данные вопроса можно получить из этого Run. Отдельный запуск требует явной команды владельца.
-[Подготовка данных, самостоятельный запуск и подключение экспорта](../examples/review-limit/README.md).
+Classic 3.6.0 на Pri-Fly 0.13.101 спрашивает владельца после последнего принятого исправления.
+Владелец видит исправленный SHA и замечания. Одно согласие запускает одно ревью в исходном Run.
+Чистый отчёт открывает `commit`. Остановка сохраняет последний отчёт и завершает Run с `partial`.
+[Настройка, ответ и отдельный экспорт review-commit](../examples/review-limit/README.md).
 
 ## Epic pilot
 
-The optional `epic-classic` launch uses Pri-Fly 0.13.98 and Codex App.
+The current `epic-classic` launch uses Pri-Fly 0.13.101 and Codex App.
 It asks the operator after every exhausted series of three review rounds.
 Each approval allows one more series in the original Run, up to eight series.
 The ordinary `aif-classic` launch keeps its project review settings.
@@ -23,7 +23,7 @@ The ordinary `aif-classic` launch keeps its project review settings.
 
 ## Project task limit
 
-Use **Pri-Fly 0.13.98** and Project profile `/3`, `/4` or `/5`.
+Use **Pri-Fly 0.13.101** and Project profile `/3`, `/4` or `/5`.
 The package declares `task_description_limit` in `compile-parameters.yaml`.
 The default is **12000 Unicode characters**. The allowed range is
 `1..9007199254740991`, Core's safe JSON integer range. Other input/document
@@ -47,7 +47,7 @@ Task now uses the package-owned `aif:schema/task@1.2.0` source.
 Project-owned consumers must use `{{schema_task}}` for the exact compiled type.
 The former external `{{contract_schema_task}}` alias is removed from these packages.
 Cross-owner consumers of the frozen task1.1.0 type require an explicit compatible design.
-Classic 3.5.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
+Classic 3.6.0 uses [shared schemas 2.0.0](../contracts/README.md) from the same checkout.
 
 [Complete setup, prepare/start, continue and opt-in example](https://github.com/StenHigh/prifly-aif-workflows/tree/v1.60.0/examples/task-description-limit).
 The 2.0.0 section below records the previous release.

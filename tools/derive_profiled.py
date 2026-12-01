@@ -39,6 +39,8 @@ PROFILES = {
     "verify": ("careful-review", "A gate's product is a judgement about what the plan promised; it needs care and honesty, and it must look past the diff before it reports anything outside it."),
     "security": ("careful-review", "A security checklist is read against the change and the tree; care over speed, and no writes."),
     "review-commit": ("careful-review", "Review the recorded repair against its exact Git trees and previous findings."),
+    "review-limit-report": ("fast-draft", "Present the recorded repair and the latest findings to the owner."),
+    "review-limit-choice": ("fast-draft", "Request one scoped decision and deliver its receipt."),
     "review": ("careful-review", "Review judges the change on its own terms and against the plan; care over speed, and it must look past the diff before it reports anything outside it."),
     "fix": ("deep-reasoning", "Fixing what a gate blocked is implementation under a narrower brief: the blockers, the tree, and nothing else."),
     "commit": ("fast-draft", "Commit reads the tree, removes Run working state and records the head; nothing here needs depth."),

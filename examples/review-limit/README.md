@@ -1,13 +1,83 @@
 # Одно ревью исправленного коммита
 
-Classic и Profiled 3.5.0 из рабочего дерева предоставляют публичный workflow `review-commit`. Пример проверен на Pri-Fly 0.13.99.
-В обычном Classic последнее принятое исправление при исчерпании лимита завершает Run с `partial`.
-До выпуска поддержки Core №31 дополнительное ревью запускает владелец явной командой. [Issue №24](https://github.com/StenHigh/prifly-aif-workflows/issues/24) · [Core №31](https://github.com/StenHigh/prifly/issues/31)
+Classic и Profiled 3.6.0 получают решение владельца в исходном Run на Pri-Fly 0.13.101.
+Обычная ветвь открывает вопрос после последнего принятого исправления, когда изменился SHA.
+Вопрос содержит номер раунда, SHA, сводку исправления, последний отчёт и сравнение замечаний.
 
 ```text
-История Classic → отчёт к A + принятый fix B → данные вопроса
-Отдельный запуск → объекты Git для B → одно ревью → свежий отчёт
+отчёт по A → принятый fix B → вопрос в том же Run
+                                ├─ остановить → partial («Остановил владелец»)
+                                └─ проверить B → одно ревью
+                                                  ├─ чисто → commit → done
+                                                  └─ препятствие → свежий отчёт → новый вопрос
 ```
+
+## Запустить обычный Classic с одним раундом
+
+Укажите `SOURCE` как корень checkout кандидата, `BIN` как путь к Pri-Fly 0.13.101.
+Укажите `PROJECT` как корень нового Git-проекта с исходным коммитом, `AUTHORITY` как его каталог состояния.
+`AIF_SKILLS` содержит каталоги установленных навыков AI Factory 2.19.0 для Codex CLI.
+Выполните в Bash. Шаблон расширения предназначен для нового проекта.
+
+```bash
+"$BIN" project init --repository "$PROJECT" --state-root "$AUTHORITY" --host codex-cli
+mkdir -p "$PROJECT/.prifly/workflows" "$PROJECT/.codex/skills"
+cp -R "$SOURCE/aif-classic" "$SOURCE/examples/review-limit/review-commit" "$PROJECT/.prifly/workflows/"
+cp "$SOURCE/examples/review-limit/project.yaml" "$PROJECT/.prifly/project.yaml"
+cp "$SOURCE/examples/review-limit/ordinary-extend.yaml" "$PROJECT/.prifly/workflows/aif-classic/extend.yaml"
+for skill in aif-warmup aif-plan aif-improve aif-implement aif-verify aif-security-checklist aif-review aif-fix aif-commit; do
+  cp -R "$AIF_SKILLS/$skill" "$PROJECT/.codex/skills/"
+done
+python3 "$SOURCE/tools/install_composition_contracts.py" --binary "$BIN" --project "$AUTHORITY"
+git -C "$PROJECT" add .prifly .codex
+git -C "$PROJECT" commit -m 'Install Classic with one review round'
+pf() { "$BIN" --json --project "$AUTHORITY" "$@"; }
+WORK=$(mktemp -d)
+pf project compile --repository "$PROJECT" --host codex-cli --package aif-classic --output "$WORK/compiled"
+options=(--repository "$PROJECT" --host codex-cli --launch aif-classic --workspace worktree
+         --input "task=$SOURCE/examples/classic/task.json" --decision-policy attended --package-profile fast
+         --preflight-answer 'plan_tests=true' --preflight-answer 'plan_constraints=""'
+         --preflight-answer 'roadmap_linkage="skip"' --preflight-answer 'gate_checks=""'
+         --preflight-answer 'gate_warnings="ignore"')
+pf project questionnaire "${options[@]}" --prepare > "$WORK/preview.json"
+jq '{execution, workflow, review_digest}' "$WORK/preview.json"
+RID=$(pf project start "${options[@]}" --expected-launch-digest "$(jq -er .review_digest "$WORK/preview.json")" | jq -er .run_id)
+pf run drive "$RID"
+pf session task --run "$RID" --all
+```
+
+Передайте задание хосту. Хост показывает текст из входа `question` и открывает решение `review_repaired_commit`.
+В Full откройте ожидающий вопрос исходного Run. У шага запроса есть вход `question` со всеми данными.
+Ответьте через Full или через хост. После перезапуска используйте тот же Run и ожидающий запрос.
+Для ответа через CLI задайте `ANSWER=true` для одного ревью или `ANSWER=false` для остановки.
+Прочитайте сохранённую версию и идентификатор запроса.
+
+```bash
+pf run decisions "$RID" > "$WORK/pending.json"
+jq '{pending, pending_request_digest, run_version}' "$WORK/pending.json"
+pf run decision "$RID" answer --decision review_repaired_commit --value "$ANSWER" \
+  --request-digest "$(jq -er .pending_request_digest "$WORK/pending.json")" \
+  --expected-run-version "$(jq -er .run_version "$WORK/pending.json")"
+pf run drive "$RID"
+pf session task --run "$RID" --all
+```
+
+Хост завершает запрос после доставки ответа. При остановке Run возвращает последний `gate` и отдельный результат `stop_reason` со значением «Остановил владелец».
+Повторная доставка с прежними реквизитами сохраняет первое решение. Для следующего отчёта требуется свой ответ.
+Core ограничивает число итераций. Пакет допускает восемь отдельных согласий на ревью одного исправления.
+При восьмом блокирующем отчёте Run возвращает `partial` и сохраняет этот отчёт.
+Используйте интерактивный ответ владельца. Постоянный ответ проекта или `--runtime-answer` для этого решения закрывает ветвь без ревью.
+
+Ожидающий Run продолжает работу после ответа. Для нового запуска из завершённого `partial` обычного Classic доступны команды:
+
+```bash
+resume=(--repository "$PROJECT" --launch aif-classic --host codex-cli --source-run "$RID")
+pf project continue "${resume[@]}" --prepare > "$WORK/continue.json"
+jq '{workflow, review_digest}' "$WORK/continue.json"
+pf project continue "${resume[@]}" --expected-launch-digest "$(jq -er .review_digest "$WORK/continue.json")"
+```
+
+История завершённых Run хранит граф и решения своего запуска. [Задача пакетов №24](https://github.com/StenHigh/prifly-aif-workflows/issues/24) · [Контракт решения Core №31](https://github.com/StenHigh/prifly/issues/31)
 
 ## Прочитать данные вопроса из существующего Run
 
@@ -29,7 +99,7 @@ JSON содержит номер раунда и лимит, SHA из входа
 
 ## Самостоятельный запуск в учебном проекте
 
-Откройте Bash в корне этого checkout. Задайте `BIN` абсолютным путём к Pri-Fly 0.13.99.
+Откройте Bash в корне этого checkout. Задайте `BIN` абсолютным путём к Pri-Fly 0.13.101.
 Задайте `AIF_SKILLS` каталогом установленных навыков AI Factory для выбранного хоста. Пример использует `codex-cli`, Git, Python 3 и jq.
 Команды создают новый Git-проект, каталог состояния и три настоящих коммита.
 

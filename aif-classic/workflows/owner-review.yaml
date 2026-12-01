@@ -1,0 +1,60 @@
+authoring: prifly-workflow/1
+schema_version: "9"
+id: aif:workflow/owner-review
+version: 1.0.0
+title: Ask the owner before one review of the accepted repair
+policy_ref: "{{local_policy}}"
+inputs:
+  implementation: {schema_ref: "{{contract_schema_implementation}}"}
+  previous_gate: {schema_ref: "{{contract_schema_gate-result}}"}
+  round_limit: {schema_ref: "{{contract_schema_round-limit}}"}
+  stop_reason:
+    schema_ref: "{{schema_owner-stop-reason}}"
+    required: false
+    configuration: {scope: project, default: Остановил владелец}
+outputs:
+  gate: {schema_ref: "{{contract_schema_gate-result}}", required_for: [partial, rejected, no_work]}
+  stop_reason: {schema_ref: "{{schema_owner-stop-reason}}", required_for: [rejected]}
+limits: {max_step_instances: 3, max_control_transitions: 24, max_parallelism: 1, max_child_depth: 2}
+entry: present
+stages:
+  present:
+    kind: step
+    step_ref: "{{step_review-limit-report}}"
+    input_bindings: {implementation: $inputs.implementation, previous_gate: $inputs.previous_gate, round_limit: $inputs.round_limit}
+    on: {pass: ask, fail: unavailable, needs_revision: unavailable, no_work: unavailable}
+    impossible_verdicts: [blocked]
+  ask:
+    kind: step
+    step_ref: "{{step_review-limit-choice}}"
+    input_bindings: {question: $stages.present.question}
+    on: {pass: choose, fail: unavailable, needs_revision: unavailable, no_work: unavailable}
+    impossible_verdicts: [blocked]
+  choose:
+    kind: choice
+    selection: exclusive
+    branches:
+      - id: review
+        predicate: {op: eq, left: $decisions.ask.review_repaired_commit, right: true}
+        next: review
+    default: stopped
+    on_unknown: unavailable
+  review:
+    kind: call
+    workflow_ref: "{{workflow_review-pinned}}"
+    input_bindings: {implementation: $inputs.implementation, previous_gate: $inputs.previous_gate}
+    on: {succeeded: clean, partial: findings, rejected: unavailable}
+  clean: {kind: finish, outcome: succeeded}
+  findings:
+    kind: finish
+    outcome: partial
+    output_bindings: {gate: $stages.review.gate}
+  stopped:
+    kind: finish
+    outcome: rejected
+    description: Остановил владелец.
+    output_bindings: {gate: $inputs.previous_gate, stop_reason: $inputs.stop_reason}
+  unavailable:
+    kind: finish
+    outcome: no_work
+    output_bindings: {gate: $inputs.previous_gate}
