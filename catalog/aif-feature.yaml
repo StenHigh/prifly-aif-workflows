@@ -6,12 +6,12 @@ categories:
 workflows:
   aif-feature:
     title: AI Factory small feature workflow
-    description: Bounded feature delivery with regression checks, code review and optional UI/UX evidence.
+    description: Feature 2.0.0. Deliver a small backend or frontend feature with quality checks and optional parallel review. Use Pri-Fly 0.13.102.
     category: software-delivery
     repository: https://github.com/StenHigh/prifly-aif-workflows.git
     path: aif-feature
-    ref: v1.59.0
-    commit: c6a9724bcac2b742487f4e52c16bc2d3acc0f0f7
+    ref: 13866c4cc814b0cbff2e646c2441733cdd352892
+    commit: 13866c4cc814b0cbff2e646c2441733cdd352892
     tags:
     - ai-factory
     - feature

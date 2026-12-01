@@ -1,6 +1,6 @@
 # Перейти на новые версии workflow
 
-Эта инструкция переводит существующий проект на [новые контракты workflow](releases/modern-workflow-contracts.md). Проверенная версия Pri-Fly — **0.13.98**. Для обычного обновления Pri-Fly сохраняет проектный `extend.yaml` и каталог `project/`. Вы переносите настройки в актуальный формат и создаёте новый Run.
+Эта инструкция переводит существующий проект на [выпуск v1.61.0](releases/v1.61.0.md). Проверенная версия Pri-Fly — **0.13.102**. Для обычного обновления Pri-Fly сохраняет проектный `extend.yaml` и каталог `project/`. Вы переносите настройки в актуальный формат и создаёте новый Run.
 
 ```text
 Выбрать выпуск → Выбрать каталог состояния → Обновить пакеты
@@ -12,7 +12,7 @@
 
 Завершите работу активных Run в текущем проекте. Сохраните изменения проекта в Git. Сохраните отдельно локальные настройки из `.prifly/local.yaml` и критерии из `PROJECT.md` вашего runner. Для клона зафиксируйте в Git действующий профиль и проектные расширения. Посмотрите `packages` и `launches` в `.prifly/project.yaml`. Запишите имена установленных пакетов, их `origin` и имена нужных запусков.
 
-Подставьте абсолютные пути. `AUTHORITY` — каталог состояния из `authority_root` в `.prifly/local.yaml`. `SOURCE` — отдельный checkout этого репозитория. `TARGET_REF` выбирает выпуск `v1.60.0`.
+Подставьте абсолютные пути. `AUTHORITY` — каталог состояния из `authority_root` в `.prifly/local.yaml`. `SOURCE` — отдельный checkout этого репозитория. `TARGET_REF` выбирает выпуск `v1.61.0`.
 
 ```bash
 BIN=/absolute/path/to/prifly
@@ -20,7 +20,7 @@ PROJECT=/absolute/path/to/project
 AUTHORITY=/absolute/path/to/project-authority
 SOURCE=/absolute/path/to/aif-workflows
 SCRATCH=/absolute/path/to/new-scratch
-TARGET_REF=v1.60.0
+TARGET_REF=v1.61.0
 HOST=codex-cli
 
 "$BIN" version --json
@@ -61,6 +61,8 @@ AUTHORITY="$NEW_AUTHORITY"
 ## 3. Обновить установленные пакеты
 
 Для профиля проекта `prifly-project-profile/3`, `/4` или `/5` с сохранённым `origin` примените `update`. Если вы подключали W6, сначала снимите его вставки и файлы по сохранённому плану установки в обновляемом checkout. Порядок описан в [инструкции W6](../examples/review-uiux-extensions/README.md#обновление-и-удаление).
+
+Если проект использует `aif-profiled`, сохраните установленную папку и исходный launch для его Run. Для новых задач установите `aif-classic` отдельно. Полный порядок и архивный тег указаны в [руководстве выпуска](releases/v1.61.0.md#переход-с-aif-profiled).
 
 В `PACKAGES` укажите только установленные пакеты из этого репозитория. Используйте ключи из `packages` в `project.yaml`. В примере проект уже использует Fix и UI/UX.
 
@@ -118,7 +120,7 @@ python3 -B "$SOURCE/tools/install_composition_contracts.py" \
 ## 4. Перенести проектные настройки
 
 1. Сверьте каждый сохранённый `extend.yaml` с одноимённым файлом в `$SOURCE`. Перенесите нужные поля в `prifly-extension/5`. Проверьте `profile`, `settings`, `exclude`, вставки и их привязки. Сохраните свои файлы в `project/`. Pri-Fly сохраняет прежний overlay даже при `extend_upstream_changed`.
-2. В проектных компонентах Classic, Profiled и Fix, которые получают исходную задачу, используйте `{{schema_task}}`. Сохраните предел в `project/compile-values.yaml`. [Пример настройки предела](../examples/task-description-limit/README.md).
+2. В проектных компонентах Classic и Fix, которые получают исходную задачу, используйте `{{schema_task}}`. Сохраните предел в `project/compile-values.yaml`. [Пример настройки предела](../examples/task-description-limit/README.md).
 3. Если Fix напрямую вызывал `ui.review-for-change`, перенесите вставку на [пример Fix → UI/UX](../examples/fix-uiux/README.md#подключить-uiux). Перенесите `imports`, `references`, `execution_bindings`, запись `extensions` и файлы примера в `project/`. Оставьте одну активную вставку в `before-quality`. Укажите среду проекта в `uiux-configuration.json`. Шаг `prepare-uiux` передаёт полный текст через схему `review-task`. Для отдельного запуска UI/UX используйте [самостоятельный пример](../examples/review-ui-ux/README.md).
 4. Для W6 выполните [preview и apply текущего установщика](../examples/review-uiux-extensions/README.md) после переноса overlay. Сверьте точки вставки и сгенерированные файлы с настройками проекта.
 
@@ -147,7 +149,7 @@ START_DIGEST=sha256:REPLACE_WITH_REVIEWED_LAUNCH_DIGEST
 
 Возьмите входы и параметры запуска из примера вашего пакета. Пакеты уже установлены после шага 3.
 
-- [Classic и Profiled](../examples/task-description-limit/README.md#подготовка-и-самостоятельный-запуск)
+- [Classic](../examples/task-description-limit/README.md#подготовка-и-самостоятельный-запуск)
 - [Feature](../examples/small-feature/README.md)
 - [Fanout](../examples/fanout-fix/README.md)
 - [Review Evidence и UI/UX](../examples/review-ui-ux/README.md)

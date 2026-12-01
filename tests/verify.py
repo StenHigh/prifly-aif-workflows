@@ -20,7 +20,7 @@ import tempfile
 from fixture_environment import cli_environment, monitor_directories, scratch_root
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGES = ("aif-classic", "aif-fanout", "aif-feature", "aif-fix", "aif-profiled", "aif-review-evidence", "aif-ui-ux", "openclaw-test-audit")
+PACKAGES = ("aif-classic", "aif-fanout", "aif-feature", "aif-fix", "aif-review-evidence", "aif-ui-ux", "openclaw-test-audit")
 HOSTS = {"codex-cli": ".codex/skills", "codex-app": ".agents/skills", "claude-code": ".claude/skills"}
 CLASSIC_SKILLS = ("aif-warmup", "aif-plan", "aif-improve", "aif-implement", "aif-verify", "aif-security-checklist", "aif-review", "aif-commit", "aif-fix",)
 IMPROVE_REFERENCES = ("LIST-MODE.md", "CHECK-MODE.md", "EXAMPLES.md", "VALIDATOR.md")
@@ -95,7 +95,7 @@ def git(*arguments):
     )
 
 
-def prepare_repository(binary, root, *, source_root=None):
+def prepare_repository(binary, root, *, source_root=None, packages=PACKAGES):
     source_root = ROOT if source_root is None else source_root
     repository = root / "repository"
     authority = root / "authority"
@@ -114,7 +114,7 @@ def prepare_repository(binary, root, *, source_root=None):
             env=cli_environment(), capture_output=True, text=True, timeout=120,
         )
         assert install.returncode == 0, install.stderr
-    for name in PACKAGES:
+    for name in packages:
         shutil.copytree(source_root / name, repository / ".prifly" / "workflows" / name)
     for skills_root in HOSTS.values():
         for skill, names in (("aif-plan", ("TASK-FORMAT.md",)), ("aif-implement", ("IMPLEMENTATION-GUIDE.md", "LOGGING-GUIDE.md"))):
@@ -136,7 +136,7 @@ def prepare_repository(binary, root, *, source_root=None):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(f"# {reference}\n")
     profile = (repository / ".prifly" / "project.yaml").read_text()
-    profile = profile.replace("packages: {}\n", "packages:\n" + "".join(f"  {name}:\n    source: .prifly/workflows/{name}\n" for name in PACKAGES))
+    profile = profile.replace("packages: {}\n", "packages:\n" + "".join(f"  {name}:\n    source: .prifly/workflows/{name}\n" for name in packages))
     profile = profile.replace(
         "launches: {}\n",
         "launches:\n"
@@ -146,8 +146,7 @@ def prepare_repository(binary, root, *, source_root=None):
         "  aif-fix:\n    title: AI Factory bug fix workflow\n    description: Fix a specific bug with regression evidence; complex bugs use their own fix-plan executed by aif-fix.\n    kind: workflow\n    workflow: .prifly/workflows/aif-fix/workflow.yaml\n"
         "  aif-ui-ux:\n    title: UI and UX review\n    description: Owned environment and sequential product readers.\n    kind: workflow\n    workflow: .prifly/workflows/aif-ui-ux/workflow.yaml\n"
         "  openclaw-test-audit:\n    title: Test audit\n    description: Independent audit of changed tests.\n    kind: workflow\n    workflow: .prifly/workflows/openclaw-test-audit/workflow.yaml\n"
-        "  aif-review-evidence:\n    title: AI Factory review evidence\n    description: Check declared review coverage against the current candidate.\n    kind: workflow\n    workflow: .prifly/workflows/aif-review-evidence/workflow.yaml\n"
-        "  aif-profiled:\n    title: AI Factory profiled development workflow\n    description: The classic route with every step declaring the model profile it wants.\n    kind: workflow\n    workflow: .prifly/workflows/aif-profiled/workflow.yaml\n",
+        "  aif-review-evidence:\n    title: AI Factory review evidence\n    description: Check declared review coverage against the current candidate.\n    kind: workflow\n    workflow: .prifly/workflows/aif-review-evidence/workflow.yaml\n",
     )
     (repository / ".prifly" / "project.yaml").write_text(profile)
     return repository, authority
@@ -457,9 +456,9 @@ def check_classic(binary, authority, repository, root):
     assert challenger["outputs"]["challenge"]["required_for"] == ["pass", "needs_revision"], challenger["outputs"]["challenge"]
 
     for profile, expected in PROFILE_CAPTURES.items():
-        _, profiled = compile_package(binary, authority, repository, "aif-classic", root / f"classic-{profile}", profile=profile)
+        _, profile_documents = compile_package(binary, authority, repository, "aif-classic", root / f"classic-{profile}", profile=profile)
         for step_id in PLAN_STEPS + READ_STEPS:
-            capture = profiled[step_id]["workspace_trees"][0]["capture"]
+            capture = profile_documents[step_id]["workspace_trees"][0]["capture"]
             for key, value in expected.items():
                 assert capture.get(key) == value, (profile, step_id, capture)
     refused = run(binary, "--project", authority, "project", "compile", "--repository", repository, "--package", "aif-classic", "--host", "codex-cli", "--package-profile", "nondefault", "--output", root / "classic-invalid", expect_ok=False)
@@ -469,70 +468,6 @@ def check_classic(binary, authority, repository, root):
     extend_path.write_text(reviewed_extend)
     for host in HOSTS:
         compile_package(binary, authority, repository, "aif-classic", root / f"classic-{host}", host=host)
-    return len(documents)
-
-
-def by_reference_id(value):
-    """The same document with every compiled reference reduced to the id it names."""
-    if isinstance(value, dict):
-        if {"id", "version", "digest"} <= set(value):
-            return value["id"]
-        return {key: by_reference_id(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [by_reference_id(item) for item in value]
-    return value
-
-
-def check_profiled(binary, authority, repository, root):
-    """aif-profiled is aif-classic derived by tools/derive_profiled.py: the same
-    route with every step declaring the model profile it wants. The derivation
-    itself is held by test_folders.py; what is read here is what the compiler
-    made of it."""
-    sys.path.insert(0, str(ROOT / "tools"))
-    from derive_profiled import PROFILES, FRESH_SESSION  # noqa: E402
-    # Profiled is standalone: package-local context.source must resolve without
-    # an installed classic folder beside it.
-    classic = repository / ".prifly" / "workflows" / "aif-classic"
-    detached = root / "classic-not-installed"
-    profile_path = repository / ".prifly" / "project.yaml"
-    original_profile = profile_path.read_text()
-    standalone_profile, removed = re.subn(r"(?m)^  aif-classic:\n(?:    .*\n)+", "", original_profile)
-    assert removed == 2, "remove both classic package and launch for standalone fixture"
-    classic.rename(detached)
-    try:
-        profile_path.write_text(standalone_profile)
-        result, documents = compile_package(binary, authority, repository, "aif-profiled", root / "profiled")
-    finally:
-        profile_path.write_text(original_profile)
-        detached.rename(classic)
-    assert result["package"]["id"] == "aif-profiled:package/classic", result["package"]
-    classic_result, classic = compile_package(binary, authority, repository, "aif-classic", root / "classic-for-profiled")
-    assert len(result["components"]) == len(classic_result["components"]), (len(result["components"]), len(classic_result["components"]))
-    steps = {name: item for name, item in documents.items() if name.startswith("aif-profiled:step/")}
-    assert sorted(steps) == sorted(f"aif-profiled:step/{name}" for name in PROFILES), sorted(steps)
-    for name, (requested, reason) in PROFILES.items():
-        step = steps[f"aif-profiled:step/{name}"]
-        # Declaring a profile is what puts a step on StepDefinition v9; a step
-        # that lost its profile would compile fine one revision lower. A gate
-        # that promises its output on `blocked` sits one higher, on v10.
-        expected = "13" if name in ("security", "review-commit") else "10" if f"aif:step/{name}" in GATE_STEPS else "9"
-        assert step["schema_version"] == expected, (step["id"], step["schema_version"])
-        assert step["model_profile"] == {"requested": requested, "reason": reason}, (step["id"], step["model_profile"])
-        # Everything else is the classic step under another name. A compiled
-        # reference carries the build's own key and digest, so refs are
-        # compared by the component they name.
-        twin = classic[f"aif:step/{name}"]
-        for field in ("inputs", "outputs", "effects", "workspace_trees", "session_limits"):
-            assert by_reference_id(step.get(field)) == by_reference_id(twin.get(field)), (step["id"], field)
-    for bridge, step_name in FRESH_SESSION.items():
-        assert steps[f"aif-profiled:step/{step_name}"]["instructions_ref"]["id"] == f"aif-profiled:context/{bridge}", step_name
-    # The route is the classic route: the same stages bound the same way.
-    for workflow_id, document in documents.items():
-        if workflow_id.startswith("aif-profiled:workflow/"):
-            twin_id = workflow_id.replace("aif-profiled:", "aif:")
-            assert sorted(document["definition"]["stages"]) == sorted(classic[twin_id]["definition"]["stages"]), workflow_id
-    questionnaire = run(binary, "--project", authority, "project", "questionnaire", "--repository", repository, "--package", "aif-profiled")
-    assert {state["id"]: state["phase"] for state in questionnaire["decision_states"]} == CLASSIC_DECISIONS, questionnaire["decision_states"]
     return len(documents)
 
 
@@ -565,7 +500,6 @@ def main():
             before = run(binary, "--project", authority, "package", "list")
             components_read = check_classic(binary, authority, repository, root)
             components_read += check_fanout(binary, authority, repository, root)
-            components_read += check_profiled(binary, authority, repository, root)
             from fix_contract import check_fix
             components_read += check_fix(binary, authority, repository, root)
             from evidence_contract import check_evidence

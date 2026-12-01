@@ -157,7 +157,7 @@ def check_fanout(binary, case):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True, type=Path)
-    parser.add_argument("--package", choices=("aif-classic", "aif-profiled", "epic-classic", "aif-fanout"), required=True)
+    parser.add_argument("--package", choices=("aif-classic", "epic-classic", "aif-fanout"), required=True)
     parser.add_argument("--case", choices=(*CASES, "fanout"), required=True)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)

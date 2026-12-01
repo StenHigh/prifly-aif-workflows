@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real classic/profiled stops and continuation on released Pri-Fly; no model calls."""
+"""Real Classic stops and continuation on released Pri-Fly; no model calls."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -19,7 +19,7 @@ import run_check as probe
 from readability_compare import input_value, submit
 
 
-PACKAGES = ("aif-classic", "aif-profiled")
+PACKAGES = ("aif-classic",)
 CASES = ("fail", "no_work", "fail-after-fix", "no_work-after-fix", "fix-fail", "fix-no_work")
 PREFIX = {"warmup", "plan", "improve", "implement"}
 
@@ -153,7 +153,7 @@ def run_case(binary, source, package, case):
             return next_run
 
         try:
-            # Each launch works without any other package installed, including classic for profiled.
+            # Compile Classic in a project with only its standalone launch installed.
             for folder in (repository / ".prifly/workflows").iterdir():
                 shutil.rmtree(folder)
             folder = repository / ".prifly/workflows" / package

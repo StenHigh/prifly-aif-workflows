@@ -19,7 +19,7 @@ native вложенный workflow через проектный `extend.yaml`. 
 rejected. Локальный commit к этому моменту **может существовать**: вставка не
 даёт атомарную блокировку файлов и ничего не откатывает.
 
-Project-copy bundle 3.3.0 использует Classic или Profiled 3.4.0,
+Первоначальная приёмка project-copy bundle 3.3.0 использовала Classic и Profiled 3.4.0,
 общий пакет схем 2.0.0 из того же checkout, Python3.10+ и
 AI Factory2.19.0 skills выбранного host, включая `aif-review`. Для установки
 примеров нужен PyYAML6; runtime workers используют stdlib. Первый scope —

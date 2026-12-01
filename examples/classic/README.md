@@ -1,7 +1,7 @@
-# Самостоятельный classic и profiled
+# Самостоятельный Classic
 
-Для Classic и Profiled 3.3.0 из v1.59.0 используйте [пример с проектным пределом описания](../task-description-limit/README.md).
-Он содержит готовый task16557, owner config32000 и команды на released Core0.13.90.
+Для Classic 3.6.0 из v1.61.0 используйте [пример с проектным пределом описания](../task-description-limit/README.md).
+Он содержит готовую задачу, настройку предела описания и команды для Pri-Fly 0.13.102.
 После завершения зависимых Run выводите старую сборку через [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` оставьте для необратимого отзыва доверия.
 
@@ -10,7 +10,7 @@
 [основной пример /5](../unified-composition/README.md). Команды ниже сохраняют
 заявленные исторические tags; они не обновляют owner extensions автоматически.
 
-Пример использует `aif-classic@1.49.0` или `aif-profiled@1.50.0` с исправлением issue #7.
+Исторический пример ниже использует `aif-classic@1.49.0` с исправлением issue #7.
 Tag `v1.56.0` опубликован; команды ниже используют выпущенные пакеты.
 Требуется Pri-Fly0.13.82 для воспроизведения опубликованных проверок.
 Минимальная поддерживаемая версия пакетов остаётся0.13.64.
@@ -56,8 +56,6 @@ prifly project start --repository . --launch aif-classic   --host codex-cli --in
 
 Runner выбранного host исполняет assisted tasks. Сам start не заменяет runner.
 Политика `attended` сохраняет вопросы о scope и принятии улучшений плана.
-Для `aif-profiled` установите `--path aif-profiled` и используйте launch `aif-profiled` в этих командах.
-Его `extend.yaml.model_profiles` задаёт проектные переводы профилей моделей.
 
 ## Поддерживаемый continue
 
@@ -91,7 +89,6 @@ Security, review и commit ждут успешного verify либо его я
 
 ```sh
 prifly project workflows update aif-classic --ref v1.56.0 --repository .
-prifly project workflows update aif-profiled --ref v1.56.0 --repository .
 ```
 
 Выполняйте команду только для установленного пакета. Update сохраняет `extend.yaml` и `project/`.

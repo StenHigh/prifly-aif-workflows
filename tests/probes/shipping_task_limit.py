@@ -19,7 +19,7 @@ import run_check as host
 import fix_check
 from readability_compare import input_value, submit
 
-PACKAGES = ("aif-classic", "aif-profiled", "aif-fix")
+PACKAGES = ("aif-classic", "aif-fix")
 MAXIMUM = 9007199254740991
 
 
@@ -496,6 +496,10 @@ def main():
     parser.add_argument("--profile", choices=("fast", "full", "ultra"))
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
+    if args.case == "route" and args.package == "aif-fix":
+        parser.error("Use --case fix-route for aif-fix")
+    if args.case == "fix-route" and args.package == "aif-classic":
+        parser.error("Use --case route for aif-classic")
     binary = args.binary.resolve(strict=True)
     report = {"prifly": verify.run(binary, "version")["version"], "binary_sha256": digest(binary.read_bytes()),
               "probe_sha256": digest(Path(__file__).read_bytes()),
@@ -507,13 +511,10 @@ def main():
         if args.case in (None, "boundaries"):
             for package in (args.package,) if args.package else PACKAGES:
                 work.append((boundaries, (binary, package)))
-        if args.case in (None, "route"):
-            for package in (args.package,) if args.package else PACKAGES[:2]:
-                if package == "aif-fix":
-                    continue
-                for profile in (args.profile,) if args.profile else ("fast", "full", "ultra"):
-                    work.append((route, (binary, package, profile)))
-        if args.case in (None, "fix-route"):
+        if args.case in (None, "route") and args.package in (None, "aif-classic"):
+            for profile in (args.profile,) if args.profile else ("fast", "full", "ultra"):
+                work.append((route, (binary, "aif-classic", profile)))
+        if args.case in (None, "fix-route") and args.package in (None, "aif-fix"):
             work.append((fix_route, (binary,)))
         for name, implementation in (("shared-authority", shared_authority), ("update", update)):
             if args.case in (None, name):

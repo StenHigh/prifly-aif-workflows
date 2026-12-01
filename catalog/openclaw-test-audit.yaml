@@ -7,10 +7,10 @@ categories:
 workflows:
   openclaw-test-audit:
     title: OpenClaw test audit
-    description: Read-only audit of changed tests with explicit skip, coverage and freshness checks. Uses an in-package checklist.
+    description: OpenClaw Test Audit 2.0.0. Audit changed tests with an adapted checklist, explicit skip, coverage and freshness checks. Use Pri-Fly 0.13.102.
     category: software-delivery
     repository: https://github.com/StenHigh/prifly-aif-workflows.git
     path: openclaw-test-audit
-    ref: v1.59.0
-    commit: c6a9724bcac2b742487f4e52c16bc2d3acc0f0f7
+    ref: 13866c4cc814b0cbff2e646c2441733cdd352892
+    commit: 13866c4cc814b0cbff2e646c2441733cdd352892
     tags: [openclaw, test-audit, testing, review, codex-cli, codex-app, claude-code]

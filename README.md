@@ -1,6 +1,6 @@
 <h1 align="center">Pri-Fly workflows</h1>
 
-[Выпуск v1.60.0](docs/releases/modern-workflow-contracts.md) обновляет форматы всех восьми workflow.
+В v1.61.0 осталось семь workflow. Для полного цикла разработки используйте `aif-classic`. [Состав выпуска](docs/releases/v1.61.0.md).
 [Руководство по переходу](docs/upgrade-workflows.md) помогает перенести настройки существующих проектов.
 
 <p align="center">
@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/StenHigh/prifly-aif-workflows/actions/workflows/verify.yml"><img src="https://github.com/StenHigh/prifly-aif-workflows/actions/workflows/verify.yml/badge.svg" alt="verify"></a>
   <a href="https://github.com/StenHigh/prifly-aif-workflows/tags"><img src="https://img.shields.io/github/v/tag/StenHigh/prifly-aif-workflows?label=release&amp;color=1f6feb" alt="latest tag"></a>
-  <img src="https://img.shields.io/badge/pri--fly-%E2%89%A5%200.13.98-00ADD8" alt="Pri-Fly ≥ 0.13.98">
+  <img src="https://img.shields.io/badge/pri--fly-tested%200.13.102-00ADD8" alt="Проверено на Pri-Fly 0.13.102">
   <img src="https://img.shields.io/badge/hosts-codex--cli%20%C2%B7%20codex--app%20%C2%B7%20claude--code-4b5563" alt="hosts">
 </p>
 
@@ -42,7 +42,6 @@
 | Workflow | Когда выбирать | Что получите |
 |---|---|---|
 | [`aif-classic`](aif-classic/README.md) | Нужен полный канонический цикл автора AI Factory, с проработкой плана перед реализацией. | План и его улучшение → реализация → проверка требований, безопасности и ревью со вторым читателем → commit при успешной приёмке. |
-| [`aif-profiled`](aif-profiled/README.md) | Нужен цикл classic с настройкой моделей для разных этапов и отдельными сессиями для части задач. | Тот же маршрут с запросами профилей моделей и отчётом об их исполнении. Модели задаёт проект; возможность их выбрать зависит от хоста. |
 | [`aif-feature`](aif-feature/README.md) | Нужна одна небольшая новая фича с понятными границами и критериями: например, поле формы или опция API. | Короткий план → реализация → заданные проверки и ревью → локальный commit. Найденные дефекты исправляются в пределах лимита, после каждого исправления все проверки повторяются. |
 | [`aif-fix`](aif-fix/README.md) | Уже есть конкретное неправильное поведение; можно описать, что происходит и что должно происходить. | Воспроизведение и исправление бага → проверки и ревью → commit. При необходимости создаётся fix-план; после исправлений проверки повторяются. |
 | [`aif-review-evidence`](aif-review-evidence/README.md) | Код уже написан, и нужно проверить его по явному списку требований: тесты, обработка ошибок, совместимость или другие условия приёмки. | Отчёт по каждому пункту со свидетельствами проверки и привязкой к проверенному состоянию кода. Пропуски и недоступные обязательные проверки останавливают приёмку. |
@@ -80,10 +79,11 @@ workflow или отдельная очередь не добавляются.
 связана с реализацией и повторяется после исправлений. Для браузерных проверок
 понадобится [контракт тестовой среды проекта](docs/product-review-environment.md).
 
-В рабочем дереве Classic и Profiled 3.6.0 используют решение владельца из Pri-Fly 0.13.101.
-После лимита одно согласие разрешает одно ревью исправленного SHA в исходном Run.
-Для этого кандидата берите пакеты из одного checkout. Для каталожной установки ниже указаны опубликованные версии.
-[Запуск и ответ владельца](examples/review-limit/README.md) · [Руководство кандидата](docs/releases/review-limit.md).
+**Выпуск v1.61.0** содержит семь workflow. Полный цикл разработки выполняет `aif-classic@3.6.0` с профилями плана `fast`, `full` и `ultra`.
+После лимита одно согласие владельца открывает одно ревью исправленного коммита в исходном Run.
+Восьмой блокирующий отчёт пока завершает Run с `partial`. [Запуск и ответ владельца](examples/review-limit/README.md) · [Core №49](https://github.com/StenHigh/prifly/issues/49).
+
+Последний опубликованный `aif-profiled@3.4.0` доступен по тегу `v1.60.0`. [Переход на Classic и архивная установка](docs/releases/v1.61.0.md).
 
 **Выпуск v1.60.0** включает Classic и Profiled **3.4.0** и Fix **3.2.0**.
 Для запуска используйте Pri-Fly **0.13.98**. Проект задаёт предел описания в
@@ -167,19 +167,18 @@ AI Factory развиваются здесь.
 
 [Переход существующего проекта на новые версии](docs/upgrade-workflows.md) описывает обновление пакетов и настройку новых запусков.
 
-Для выпуска v1.60.0 используйте официальный Pri-Fly **0.13.98**.
+Для выпуска v1.61.0 используйте официальный Pri-Fly **0.13.102**.
 
 ```sh
 prifly project workflows add aif-classic          # запись официального каталога
 prifly project workflows add aif-fanout
-prifly project workflows add aif-profiled
 prifly project workflows add aif-fix              # требуется общий пакет схем
 prifly project workflows add aif-review-evidence  # проверка готового кода
 prifly project workflows add aif-ui-ux            # требуется общий пакет схем
 prifly project workflows add aif-feature          # небольшая новая фича
 prifly project workflows add openclaw-test-audit  # аудит тестов; без AI Factory skills
 # или напрямую из этого репозитория
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.60.0
+prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.61.0
 ```
 
 Команда копирует папку в `.prifly/workflows/aif-classic/`, объявляет package и
@@ -187,14 +186,14 @@ launch в `.prifly/project.yaml` и записывает `origin` с exact commi
 исполняется и не становится trusted: доверие package решается при
 `prifly project start`.
 
-Для Classic, Profiled, Fix и UI/UX установите общий пакет схем до compile и prepare.
-`WORKFLOW_SOURCE` — отдельный checkout v1.60.0.
+Для Classic, Fix и UI/UX установите общий пакет схем до compile и prepare.
+`WORKFLOW_SOURCE` — отдельный checkout v1.61.0.
 `PRIFLY_AUTHORITY` — существующая authority целевого проекта из его local settings.
 
 ```sh
-WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.60.0
+WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.61.0
 PRIFLY_AUTHORITY=/absolute/project-authority
-git clone --branch v1.60.0 --depth 1 \
+git clone --branch v1.61.0 --depth 1 \
   https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
 python3 "$WORKFLOW_SOURCE/tools/install_composition_contracts.py" \
   --binary "$(command -v prifly)" --project "$PRIFLY_AUTHORITY"
@@ -381,9 +380,6 @@ fix-плана и resume; [инструкция пилоту](docs/pilot-aif-fix
   Run, отвергнутый на `implement` из-за этого предела, после обновления
   возобновляется тем же launch: warmup, plan, improve переносятся, implement
   повторяется.
-- `aif-profiled/` не правится руками: `python3 tools/derive_profiled.py`
-  переписывает его из `aif-classic/`, `--check` говорит, разошлись ли они;
-  `tests/test_folders.py` держит то же самое.
 
 ## Возобновление: `project continue` тем же launch
 
@@ -561,16 +557,14 @@ python3 -B tests/test_versions.py
 python3 -B tests/test_compiled_versions.py
 python3 -B tests/compiled_versions.py --binary "$RELEASED_PRIFLY" --report /tmp/aif-compiled-versions.json
 python3 -B tests/test_folders.py
-python3 -B tools/derive_profiled.py --check
 python3 -B tests/verify.py --binary "$RELEASED_PRIFLY"
 python3 -B tests/compatibility.py --binary "$RELEASED_PRIFLY"
 python3 -B tests/probes/feature_queue_check.py --binary "$RELEASED_PRIFLY" --report /tmp/aif-feature-queue-results.json
 ```
 
-`tests/verify.py` ставит все восемь пакетов во временный Git-репозиторий,
+`tests/verify.py` ставит все семь пакетов во временный Git-репозиторий,
 создаёт stub skills и проверяет компиляцию, profiles, questionnaire, решения,
-расширения и контракты workflow. `derive_profiled.py --check` только сверяет
-производный пакет с classic. Эти проверки не вызывают LLM.
+расширения и контракты workflow. Проверки используют тестовые инструкции хоста.
 
 [Полный CI](.github/workflows/verify.yml) дополнительно проверяет W1/W2,
 последовательную фичу, параллельное backend- и UI/UX-ревью, приёмку перед
@@ -578,16 +572,9 @@ python3 -B tests/probes/feature_queue_check.py --binary "$RELEASED_PRIFLY" --rep
 Chromium и детерминированные отчёты; живые LLM-наблюдения записаны отдельно
 в [приёмке W5](docs/changes/qualify-parallel-implementation-review/feature-uiux-composition.md).
 
-`tests/compatibility.py` идёт дальше: в одной authority он ведёт Classic по
-Fast → Full → Ultra → default → Fast с собственным `extend.yaml` владельца и
-разными байтами host skills, каждый вариант импортирует и запускает; затем один
-раз запускает `aif-profiled` и читает, под какой версией состояния authority
-запечатал Run с объявленным профилем и переводом (`core-state/35` и новее — на
-0.13.41–0.13.44 такой Run уходил под контракт без этих полей). Каждый Run
-доходит до выданного assisted handoff и там останавливается: живого AI-хоста
-здесь нет, и всё, что за этой границей, проверкой не заявлено. Сеть,
-AI Factory runtime и LLM не нужны ни одной проверке. GitHub Actions выполняет
-то же самое после установки Pri-Fly официальным installer.
+`tests/compatibility.py` проверяет пять запусков Classic в одном каталоге состояния.
+Проверка переключает профили плана, меняет инструкции хоста и доводит каждый Run до первого задания исполнителю.
+Она сверяет сохранённые Run и проектный `extend.yaml` после каждого запуска.
 
 Отдельная [квалификация параллельного UI/UX](docs/changes/qualify-parallel-implementation-review/frontend-qualification.md)
 проверяет browser contexts, тестовые identities, порты, cleanup и отмену на
