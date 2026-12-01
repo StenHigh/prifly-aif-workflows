@@ -1,7 +1,7 @@
 authoring: prifly-workflow/1
 schema_version: "4"
 id: aif:workflow/review-batch
-version: 1.16.0
+version: 1.17.0
 title: Review and fix until nothing blocks or the declared limit is reached
 refs:
   schema_task: "{{schema_task}}"
@@ -99,8 +99,8 @@ stages:
   owner-reviews:
     kind: repeat
     body_workflow_ref: "{{workflow_owner-review}}"
-    initial_bindings: {implementation: $stages.round.implementation, previous_gate: $stages.round.gate, round_limit: $inputs.review_round_limit}
-    next_bindings: {implementation: $stages.round.implementation, previous_gate: $iteration.gate, round_limit: $inputs.review_round_limit}
+    initial_bindings: {handoff: $inputs.handoff, implementation: $stages.round.implementation, previous_gate: $stages.round.gate, round_limit: $inputs.review_round_limit}
+    next_bindings: {handoff: $inputs.handoff, implementation: $iteration.implementation, previous_gate: $iteration.gate, round_limit: $inputs.review_round_limit}
     continue_on: [partial]
     until: false
     max_iterations: 8
@@ -109,7 +109,7 @@ stages:
   owner-passed:
     kind: finish
     outcome: succeeded
-    output_bindings: {implementation: $stages.round.implementation}
+    output_bindings: {implementation: $stages.owner-reviews.implementation}
   owner-stopped:
     kind: finish
     outcome: rejected

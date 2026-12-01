@@ -78,8 +78,15 @@ def followup_reports(run, batch, fixed_ref, gate_ref):
             raise ValueError("The exact review does not match this repair and previous gate")
         if body["outcome"] == "succeeded":
             raise ValueError("The exact review already cleared this repair")
-        gate_ref = fresh
-        yield attempt
+        fix = accepted_attempt(run, body, "fix")
+        correction = fix["accepted"]["outputs"]["implementation"]
+        repair_inputs = fix["context"]["inputs"]
+        if (fix["accepted"]["verdict"] != "pass" or repair_inputs["gate"]["ref"] != fresh
+                or repair_inputs["implementation"]["ref"] != child["output_refs"]["implementation"]
+                or body["output_refs"]["implementation"] != correction):
+            raise ValueError("The next review target must come from the accepted repair of these findings")
+        fixed_ref, gate_ref = correction, fresh
+        yield attempt, fix
 
 
 def question_data(run, read):
@@ -119,12 +126,17 @@ def question_data(run, read):
     target = fixed["head_commit"]
     known, complete = prior_findings(run, bodies, iteration, target, read)
     extra = 0
-    for attempt in followup_reports(run, batch, fixed_ref, gate_ref):
+    for attempt, fix in followup_reports(run, batch, fixed_ref, gate_ref):
         known.update(gate["findings"])
         review = attempt
         gate_ref = review["accepted"]["outputs"]["gate"]
         gate = read(gate_ref)
         reviewed = target
+        fixed_ref = fix["accepted"]["outputs"]["implementation"]
+        fixed = read(fixed_ref)
+        target = fixed["head_commit"]
+        if reviewed == target:
+            raise ValueError("The follow-up repair returned the already reviewed commit")
         extra += 1
     return {
         "schema_version": "classic-review-limit/1", "run_id": run["id"], "round": iteration, "limit": limit,
@@ -141,7 +153,7 @@ def question_text(data):
     gate = data["previous_review"]["gate"]
     lines = [data["question"], f"Последнее исправление: {data['last_fix']['summary']}",
              f"Последнее ревью: {data['reviewed_commit']} ({gate['status']}).",
-             f"Дополнительных ревью этого коммита: {data['extra_reviews']}.", "Замечания последнего ревью:"]
+             f"Дополнительных ревью после лимита: {data['extra_reviews']}.", "Замечания последнего ревью:"]
     lines.extend(gate["findings"] or ["Замечаний нет."])
     comparison = data["comparison"]
     if comparison["status"] == "available":

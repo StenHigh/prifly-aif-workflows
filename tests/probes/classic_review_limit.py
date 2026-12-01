@@ -40,7 +40,9 @@ def deliver(stand, run_id, task, allow, *, previous=None):
     assert stand.call("run", "next", run_id)["action"] == "waiting_decision"
     if previous:
         assert ledger["pending_request_digest"] != previous[previous.index("--request-digest") + 1]
-        redeliver(stand, run_id, previous)
+        stale_target = list(previous)
+        stale_target[stale_target.index("--expected-run-version") + 1] = ledger["run_version"]
+        redeliver(stand, run_id, stale_target)
         assert stand.call("run", "decisions", run_id) == ledger
     answer = ("run", "decision", run_id, "answer", "--decision", DECISION,
               "--request-digest", ledger["pending_request_digest"], "--expected-run-version", ledger["run_version"],
@@ -167,13 +169,13 @@ def boundary(binary, rounds=1, *, case="clean"):
         else:
             answer = deliver(stand, run_id, ask, case != "stop")
         stand.call("run", "drive", run_id)
-        if case in ("clean", "findings"):
+        if case in ("clean", "findings", "repair-clean"):
             check = stand.task(run_id)
             assert check["skill_refs"][0]["id"].endswith("/review-commit")
             assert input_value(check, "previous_gate") == gate and input_value(check, "implementation") == evidence["implementation"]
             assert host.git_out(check["repository_workspace"], "cat-file", "-t", fixes[-1]) == "commit"
             fresh = {**host.GATE_PASSED, "gate": "review"}
-            if case == "findings":
+            if case in ("findings", "repair-clean"):
                 fresh = {**gate, "findings": ["Repeated finding", "New exact finding"]}
             submit(binary, stand.authority, run_id, check, "pass", {"reviewed": evidence["implementation"], "gate": fresh})
             stand.call("run", "drive", run_id)
@@ -183,20 +185,46 @@ def boundary(binary, rounds=1, *, case="clean"):
                 assert input_value(following, "implementation")["head_commit"] == fixes[-1]
                 stand.reply(run_id, following, rounds, clean=True)
             else:
-                next_evidence, ask_again = present(stand, run_id, following)
+                next_role = following["skill_refs"][0]["id"].rsplit("/", 1)[-1]
+                assert next_role == "aif-fix-bridge", (
+                    f"Expected a repair of {fixes[-1]} before asking again, got {next_role}"
+                )
+                assert input_value(following, "implementation") == evidence["implementation"]
+                assert input_value(following, "gate") == fresh
+                stand.reply(run_id, following, rounds + 1, clean=False)
+                repaired = host.git_out(following["repository_workspace"], "rev-parse", "HEAD")
+                assert repaired != fixes[-1]
+                stand.call("run", "drive", run_id)
+                next_evidence, ask_again = present(stand, run_id, stand.task(run_id))
+                assert next_evidence["implementation"]["head_commit"] == repaired
+                assert next_evidence["reviewed_commit"] == fixes[-1]
                 assert next_evidence["extra_reviews"] == 1 and next_evidence["previous_review"]["gate"] == fresh
                 assert next_evidence["comparison"]["repeated"] == ["Repeated finding"]
                 assert next_evidence["comparison"]["new"] == ["New exact finding"]
-                deliver(stand, run_id, ask_again, False, previous=answer)
+                deliver(stand, run_id, ask_again, case == "repair-clean", previous=answer)
+                if case == "repair-clean":
+                    stand.call("run", "drive", run_id)
+                    review = stand.task(run_id)
+                    assert review["skill_refs"][0]["id"].endswith("/review-commit")
+                    latest = input_value(review, "implementation")
+                    assert latest == next_evidence["implementation"]
+                    assert input_value(review, "previous_gate") == fresh
+                    submit(binary, stand.authority, run_id, review, "pass",
+                           {"reviewed": latest, "gate": {**host.GATE_PASSED, "gate": "review"}})
+                    stand.call("run", "drive", run_id)
+                    commit = stand.task(run_id)
+                    assert commit["skill_refs"][0]["id"].endswith("/aif-commit-bridge")
+                    assert input_value(commit, "implementation") == latest
+                    stand.reply(run_id, commit, rounds + 1, clean=True)
             stand.call("run", "drive", run_id)
         final = stand.state(run_id)
         result = final["run"]
-        assert result["status"] == "completed" and result["outcome"] == ("succeeded" if case == "clean" else "partial")
+        assert result["status"] == "completed" and result["outcome"] == ("succeeded" if case in ("clean", "repair-clean") else "partial")
         stages = [a["stage_id"] for a in result["activations"].values()]
-        assert stages.count("commit") == stages.count("done") == int(case == "clean")
+        assert stages.count("commit") == stages.count("done") == int(case in ("clean", "repair-clean"))
         assert ("owner-stopped" in stages) == (case in ("stop", "findings"))
         assert ("stop_reason" in result["output_artifacts"]) == (case in ("stop", "findings"))
-        assert stages.count("fix") == rounds
+        assert stages.count("fix") == rounds + int(case in ("findings", "repair-clean"))
         if case in ("stop", "findings"):
             gate_evidence = next_evidence if case == "findings" else evidence
             assert result["output_artifacts"]["gate"] == gate_evidence["previous_review"]["output"]
@@ -207,12 +235,23 @@ def boundary(binary, rounds=1, *, case="clean"):
             assert json.loads(reason.read_bytes()) == "Остановил владелец"
             assert any((attempt.get("accepted") or {}).get("summary") == "Остановил владелец" for attempt in result["attempts"].values())
         checks = [s for s in result["steps"].values() if s["definition_ref"]["id"].endswith("/review-commit")]
-        assert sum(len(s["attempt_ids"]) for s in checks) == int(case in ("clean", "findings"))
+        assert sum(len(s["attempt_ids"]) for s in checks) == {"clean": 1, "findings": 1, "repair-clean": 2}.get(case, 0)
         records = [r for r in stand.call("run", "decisions", run_id)["records"] if r["definition_id"] == DECISION and r["status"] == "answered"]
-        assert [r["value"] for r in records] == {"unknown": [], "stop": [False], "findings": [True, False], "clean": [True]}[case]
-        choices = [e["data"] for e in stand.call("run", "events", run_id, "--limit", 1000)["view"]["events"]
-                   if e["type"] == "stage.choice_decided" and e["data"].get("schema_version") == "choice-decision/2"]
-        assert [c["route"] for c in choices] == (["on_unknown"] if case == "unknown" else ["branch" if r["value"] else "default" for r in records])
+        assert [r["value"] for r in records] == {"unknown": [], "stop": [False], "findings": [True, False], "clean": [True], "repair-clean": [True, True]}[case]
+        choices = []
+        after = 0
+        while True:
+            page = stand.call("run", "events", run_id, "--after", after, "--limit", 1000)
+            for event in page["view"]["events"]:
+                choice = event["data"]
+                if (event["type"] == "stage.choice_decided" and choice.get("schema_version") == "choice-decision/2"
+                        and choice["stage_id"] == "choose" and choice["workflow_ref"]["id"] == "aif:workflow/owner-review"):
+                    choices.append(choice)
+            if not page["view"]["more"]:
+                break
+            after = page["next_after"]
+        expected_routes = ["on_unknown"] if case == "unknown" else ["branch" if r["value"] else "default" for r in records]
+        assert [c["route"] for c in choices] == expected_routes, (case, [c["route"] for c in choices], expected_routes)
         for choice, record in zip(choices, records):
             assert choice["inputs"][0]["decision"]["attempt_id"] == record["attempt_id"]
         if case != "unknown":
@@ -322,7 +361,7 @@ if __name__ == "__main__":
     parser.add_argument("--case", choices=("boundary", "review", "all"), default="all")
     args = parser.parse_args()
     if args.case in ("boundary", "all"):
-        for case, rounds in (("clean", 1), ("findings", 2), ("stop", 1), ("unknown", 1), ("blocked", 1), ("unchanged", 1), ("standing-answer", 1)):
+        for case, rounds in (("clean", 1), ("findings", 2), ("repair-clean", 1), ("stop", 1), ("unknown", 1), ("blocked", 1), ("unchanged", 1), ("standing-answer", 1)):
             boundary(args.binary.resolve(), rounds, case=case)
             print(f"Classic: {case} after {rounds} round(s)", flush=True)
     if args.case in ("review", "all"):
