@@ -160,6 +160,16 @@ def boundary(binary, rounds=1, *, case="clean"):
         assert result["status"] == "completed" and result["outcome"] == ("succeeded" if succeeded else "partial")
         stages = [a["stage_id"] for a in result["activations"].values()]
         assert stages.count("commit") == stages.count("done") == int(succeeded)
+        stopped = case in ("stop", "findings", "ninth", "standing-answer")
+        assert ("owner-stopped" in stages) == stopped
+        assert ("stop_reason" in result["output_artifacts"]) == stopped
+        if stopped:
+            assert result["output_artifacts"]["gate"] == evidence["previous_review"]["output"]
+            reason_ref = stand.root / "stop-reason-ref.json"
+            reason = stand.root / "stop-reason.json"
+            write(reason_ref, result["output_artifacts"]["stop_reason"])
+            stand.call("artifact", "export", "--ref", reason_ref, "--output", reason)
+            assert json.loads(reason.read_bytes()) == "Остановил владелец"
         records = [r for r in result["decision_ledger"] if r.get("owner_target") and r["definition_id"] == DECISION]
         assert [r["authorized_attempt_id"] for r in records if r["value"]] == accepted
         assert len(accepted) == allowed_reviews and stand.call("run", "decisions", run_id)["pending"] is None
