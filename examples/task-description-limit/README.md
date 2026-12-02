@@ -1,7 +1,7 @@
 # Проектный предел описания задачи
 
-Пример использует Classic **3.6.0** или Fix **3.2.0** из выпуска v1.61.0.
-Установите официальный Pri-Fly **0.13.102**. [Руководство выпуска](../../docs/releases/v1.61.0.md)
+Пример использует Classic **3.8.1** или Fix **3.2.0** из выпуска v1.62.0.
+Установите официальный Pri-Fly **0.13.106**. [Руководство выпуска](../../docs/releases/v1.62.0.md)
 Project profile должен иметь версию `/3`, `/4` или `/5`.
 Для вывода старой сборки после зависимых Run используйте [package remove](../compiled-versions/README.md#вывод-старой-сборки-после-обновления).
 `package revoke` предназначен для необратимого отзыва доверия.
@@ -22,13 +22,13 @@ package compile-parameters.yaml + project/compile-values.yaml
 
 ## Подготовка и самостоятельный запуск
 
-Замените три абсолютных пути. `WORKFLOW_SOURCE` — checkout v1.61.0 с contracts и tools.
+Замените три абсолютных пути. `WORKFLOW_SOURCE` — checkout v1.62.0 с contracts и tools.
 `PRIFLY_BIN` — официальный released binary; `REPOSITORY` — целевой Git-проект.
 Команды ниже предназначены для нового проекта. В существующем проекте пропустите `project init`.
 `SOURCE_REF` фиксирует коммит. Используйте проверенный checkout с этим примером.
 
 ```bash
-PRIFLY_BIN=/absolute/path/to/prifly-v0.13.102
+PRIFLY_BIN=/absolute/path/to/prifly-v0.13.106
 WORKFLOW_SOURCE=/absolute/path/to/aif-workflows-source
 REPOSITORY=/absolute/path/to/project
 FLOW=aif-classic
@@ -189,14 +189,14 @@ inputs:
 
 ## Проверка примера
 
-Готовые YAML и оба JSON проверяются на Pri-Fly 0.13.102 через prepare/start для Classic и Fix.
+Готовые YAML и оба JSON проверяются на Pri-Fly 0.13.106 через prepare/start для Classic и Fix.
 Экспорт сохранённого task совпал с исходным JSON-значением целиком.
 Эта проверка останавливается после read-only warmup; живые skills и прикладная логика не выполняются.
 Полная synthetic native matrix отдельно проверяет repair, review, continue и update.
 
 ```bash
 python3 -B tests/probes/task_limit_examples.py \
-  --binary /absolute/path/to/released/prifly-v0.13.102 \
+  --binary /absolute/path/to/released/prifly-v0.13.106 \
   --output /tmp/aif-task-limit-examples.json
 ```
 

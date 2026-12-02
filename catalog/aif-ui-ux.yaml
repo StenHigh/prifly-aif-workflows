@@ -6,12 +6,12 @@ categories:
 workflows:
   aif-ui-ux:
     title: AI Factory UI and UX review
-    description: UI/UX 3.0.0. Review a candidate in an owned environment and publish the evidence. Use Pri-Fly 0.13.102 and install composition-contracts 2.0.0.
+    description: UI/UX 3.0.0. Review a candidate in an owned environment and publish the evidence. Tested on Pri-Fly 0.13.106. Install composition-contracts 2.0.0.
     category: software-delivery
     repository: https://github.com/StenHigh/prifly-aif-workflows.git
     path: aif-ui-ux
-    ref: 13866c4cc814b0cbff2e646c2441733cdd352892
-    commit: 13866c4cc814b0cbff2e646c2441733cdd352892
+    ref: e6f7d307bf115b7b3943593b75da92e6e516622d
+    commit: e6f7d307bf115b7b3943593b75da92e6e516622d
     tags:
     - ai-factory
     - ui-ux
