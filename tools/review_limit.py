@@ -59,11 +59,11 @@ def compare_findings(findings, known, complete, first):
 
 
 def followup_reports(run, batch, fixed_ref, gate_ref):
-    """Follow the owner's repeat in order. Each fresh gate must consume the preceding one."""
+    """Follow authorized reviews in ledger order. Each fresh gate must consume the preceding one."""
     repeat_ids = {a["id"] for a in run["activations"].values()
                   if a["workflow_invocation_id"] == batch["id"] and a["stage_id"] == "owner-reviews"}
     bodies = sorted((inv for inv in run["invocations"].values() if inv.get("caller_stage_activation_id") in repeat_ids),
-                    key=lambda inv: inv["iteration"])
+                    key=lambda inv: inv["owner_record_number"])
     for body in bodies:
         if body.get("outcome") not in ("partial", "succeeded"):
             continue
@@ -89,7 +89,7 @@ def followup_reports(run, batch, fixed_ref, gate_ref):
         yield attempt, fix
 
 
-def question_data(run, read):
+def question_data(run, read, *, for_owner=False):
     invocations = run["invocations"]
     activations = run["activations"]
     # Older Runs can still identify their review batch with the profiled namespace.
@@ -121,8 +121,8 @@ def question_data(run, read):
         raise ValueError("The recorded fix does not follow a blocking review gate")
     bodies = {inv["iteration"]: inv for inv in invocations.values() if inv.get("caller_stage_activation_id") == repeat["id"]}
     limit = read(batch["input_refs"]["review_round_limit"])
-    if iteration != limit:
-        raise ValueError("The saved iteration does not match the configured review limit")
+    if not 1 <= iteration <= limit:
+        raise ValueError("The saved iteration exceeds the configured review limit")
     target = fixed["head_commit"]
     known, complete = prior_findings(run, bodies, iteration, target, read)
     extra = 0
@@ -138,10 +138,24 @@ def question_data(run, read):
         if reviewed == target:
             raise ValueError("The follow-up repair returned the already reviewed commit")
         extra += 1
+    pending = run.get("pending_decision") or {}
+    decision_id = "review_repaired_commit"
+    target_request = pending.get("owner_target") if pending.get("decision_id") == decision_id else None
+    if target_request is None and not for_owner and run["status"] == "completed":
+        stopped = [record for record in run["decision_ledger"]
+                   if record.get("definition_id") == decision_id and record.get("status") == "answered"
+                   and record.get("value") is False]
+        if stopped:
+            target_request = stopped[-1].get("owner_target")
+    if (not target_request
+            or target_request.get("target_ref") != fixed_ref or target_request.get("report_ref") != gate_ref
+            or target_request.get("target_label") != target):
+        raise ValueError("No open owner request for this repair and report")
+    boundary = "Использованы все раунды" if iteration == limit else "Исчерпан автоматический бюджет"
     return {
         "schema_version": "classic-review-limit/1", "run_id": run["id"], "round": iteration, "limit": limit,
         "extra_reviews": extra,
-        "question": f"Использованы все раунды ({iteration}/{limit}). Проверить исправленный коммит {target} ещё раз?",
+        "question": f"{boundary} ({iteration}/{limit}). Проверить исправленный коммит {target} ещё раз?",
         "reviewed_commit": reviewed, "implementation": fixed,
         "last_fix": {"attempt_id": fix["id"], "summary": fix["accepted"]["summary"], "output": fixed_ref},
         "previous_review": {"attempt_id": review["id"], "gate": gate, "output": gate_ref},
@@ -180,11 +194,7 @@ def export_artifact(cli, ref):
 def load_question(binary, project, run_id, *, for_owner=False):
     cli = [str(binary), "--json", "--project", str(project)]
     run = json.loads(subprocess.check_output([*cli, "run", "status", run_id]))["run"]
-    if for_owner and any(record["definition_id"] == "review_repaired_commit" and record["status"] == "answered"
-                         and record["source"] in ("actor", "project_default")
-                         for record in (run.get("decision_sheet") or {}).get("records", [])):
-        raise ValueError("This review needs a fresh owner answer; the launch sealed a standing answer")
-    return question_data(run, lambda ref: export_artifact(cli, ref))
+    return question_data(run, lambda ref: export_artifact(cli, ref), for_owner=for_owner)
 
 
 def main():
