@@ -2,6 +2,7 @@
 """Exercise the ordinary Classic review limit with released Core and real Git commits."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import shutil
@@ -17,12 +18,20 @@ import run_check as host
 DECISION = "review_repaired_commit"
 
 
-def redeliver(stand, run_id, answer):
-    before = stand.state(run_id)
+def send_answer(stand, answer):
     response = subprocess.run([str(stand.binary), "--json", "--project", str(stand.authority), *map(str, answer)],
                               env=verify.cli_environment(), capture_output=True, text=True, timeout=30)
     if response.returncode:
         assert json.loads(response.stderr)["code"] in ("invalid_usage", "decision_conflict"), response.stderr
+        return False
+    document = json.loads(response.stdout)
+    assert not (document.get("receipt") or {}).get("rejection"), document
+    return True
+
+
+def redeliver(stand, run_id, answer):
+    before = stand.state(run_id)
+    send_answer(stand, answer)
     assert stand.state(run_id) == before
 
 
@@ -49,7 +58,10 @@ def answer_question(stand, run_id, ledger, allow, previous):
     command = ("run", "decision", run_id, "answer", "--decision", DECISION,
                "--request-digest", ledger["pending_request_digest"],
                "--expected-run-version", ledger["run_version"], "--value", json.dumps(allow))
-    stand.call(*command)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        deliveries = [pool.submit(send_answer, stand, command) for _ in range(2)]
+        accepted = [delivery.result() for delivery in deliveries]
+    assert any(accepted), "Both deliveries were refused for the current owner request"
     redeliver(stand, run_id, command)
     stand.call("run", "drive", run_id)
     return command
@@ -171,8 +183,14 @@ def boundary(binary, rounds=1, *, case="clean"):
             stand.call("artifact", "export", "--ref", reason_ref, "--output", reason)
             assert json.loads(reason.read_bytes()) == "Остановил владелец"
         records = [r for r in result["decision_ledger"] if r.get("owner_target") and r["definition_id"] == DECISION]
+        assert result["id"] == run_id
+        assert [r["value"] for r in records] == [True] * allowed_reviews + ([False] if stopped else [])
         assert [r["authorized_attempt_id"] for r in records if r["value"]] == accepted
-        assert len(accepted) == allowed_reviews and stand.call("run", "decisions", run_id)["pending"] is None
+        review_steps = [step for step in result["steps"].values() if step["definition_ref"]["id"] == "aif:step/review-commit"]
+        attempts = [attempt_id for step in review_steps for attempt_id in step["attempt_ids"]]
+        assert sorted(attempts) == sorted(accepted)
+        assert len(set(attempts)) == allowed_reviews
+        assert stand.call("run", "decisions", run_id)["pending"] is None
         print(f"Classic {case}: {run_id}, {len(accepted)} authorized reviews", flush=True)
         return evidence
     finally:
@@ -279,7 +297,7 @@ if __name__ == "__main__":
     parser.add_argument("--case", choices=("boundary", "review", "all"), default="all")
     args = parser.parse_args()
     if args.case in ("boundary", "all"):
-        for case, rounds in (("clean", 1), ("findings", 2), ("repair-clean", 1), ("stop", 1), ("wrong-report", 1), ("ninth", 1), ("blocked", 1), ("unchanged", 1), ("standing-answer", 1)):
+        for case, rounds in (("clean", 1), ("findings", 2), ("repair-clean", 8), ("stop", 1), ("wrong-report", 1), ("ninth", 1), ("blocked", 1), ("unchanged", 1), ("standing-answer", 1)):
             boundary(args.binary.resolve(), rounds, case=case)
             print(f"Classic: {case} after {rounds} round(s)", flush=True)
     if args.case in ("review", "all"):
