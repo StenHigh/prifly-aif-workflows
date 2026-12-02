@@ -7,10 +7,10 @@
 
 | Задача | Пример | Что нужно настроить |
 | --- | --- | --- |
-| Проверить версии перед выпуском и вывести старую сборку | [Compiled versions](compiled-versions/README.md) | Pri-Fly 0.13.102, полный checkout и PyYAML; сравнение compiled ID/version/SHA-256 и отдельный `package remove`. |
-| Настроить предел длинного task | [Task description limit](task-description-limit/README.md) | Classic или Fix из v1.61.0, Pri-Fly 0.13.102 и проектная настройка. |
+| Проверить версии перед выпуском и вывести старую сборку | [Compiled versions](compiled-versions/README.md) | Pri-Fly 0.13.106, полный checkout и PyYAML; сравнение compiled ID/version/SHA-256 и отдельный `package remove`. |
+| Настроить предел длинного task | [Task description limit](task-description-limit/README.md) | Classic или Fix из v1.62.0, Pri-Fly 0.13.106 и проектная настройка. |
 | Пройти полный цикл разработки | [Самостоятельный Classic](task-description-limit/README.md) | Task, AI Factory skills, project checks; prepare/start/continue и отдельное opt-in review/UI/UX. |
-| Проверить исправленный коммит после лимита ревью | [Одно ревью точного коммита](review-limit/README.md) | Classic 3.6.0, Pri-Fly 0.13.102. Решение в исходном Run и самостоятельный запуск. |
+| Проверить исправленный коммит после лимита ревью | [Одно ревью точного коммита](review-limit/README.md) | Classic 3.8.1, Pri-Fly 0.13.106. Решение в исходном Run и самостоятельный запуск. |
 | Запустить эпик Classic | [Classic с Codex и GitLab](classic-epic/README.md) | Pri-Fly 0.13.98, отдельный запуск, тестовый проект GitLab и чаты Codex. |
 | Проверить качество изменённых тестов | [OpenClaw test audit](test-audit/README.md) | Исходная база, patterns для Python/Node/monorepo; preview/start/continue. AI Factory skills не нужны. |
 | Вставить аудит тестов в свой маршрут | [Test audit через extend.yaml](test-audit-extension/README.md) | Собственный package/launch, producer typed request и evaluate; opt-in. |
@@ -21,7 +21,7 @@
 | Проверить объединённый результат | [Verified integration](verified-integration/README.md) | Точные source/target commits, команды приёмки, явно выбранный режим интеграции. |
 
 Каждый пример указывает опубликованный tag или проверенный source commit.
-Для текущих пакетов используйте v1.61.0. Адаптируйте данные
+Для текущих пакетов используйте v1.62.0. Адаптируйте данные
 под проект и просмотрите сводку prepare. Передайте её digest в start.
 
 - [Самостоятельные fanout/fix](fanout-fix/README.md): JSON-входы, preview/start и поддерживаемый fix continue.
@@ -39,5 +39,5 @@ applicability и optional configuration. UI/UX2.0.0 опубликован в v1
 ## Проектный предел task.description
 
 [Task description limit](task-description-limit/README.md) даёт owner config32000, Unicode task16557,
-полные команды install/compile/prepare/start и поддерживаемый continue для пакетов v1.61.0 на Pri-Fly 0.13.102.
+полные команды install/compile/prepare/start и поддерживаемый continue для пакетов v1.62.0 на Pri-Fly 0.13.106.
 Opt-in project consumers подключаются отдельно через schema_task.

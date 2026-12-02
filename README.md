@@ -1,6 +1,6 @@
 <h1 align="center">Pri-Fly workflows</h1>
 
-В v1.61.0 осталось семь workflow. Для полного цикла разработки используйте `aif-classic`. [Состав выпуска](docs/releases/v1.61.0.md).
+В v1.62.0 входят семь workflow. В `aif-classic@3.8.1` владелец может запрашивать ревью каждого нового исправления в том же Run. [Состав и установка](docs/releases/v1.62.0.md).
 [Руководство по переходу](docs/upgrade-workflows.md) помогает перенести настройки существующих проектов.
 
 <p align="center">
@@ -79,9 +79,9 @@ workflow или отдельная очередь не добавляются.
 связана с реализацией и повторяется после исправлений. Для браузерных проверок
 понадобится [контракт тестовой среды проекта](docs/product-review-environment.md).
 
-**Выпуск v1.61.0** содержит семь workflow. Полный цикл разработки выполняет `aif-classic@3.6.0` с профилями плана `fast`, `full` и `ultra`.
-После лимита одно согласие владельца открывает одно ревью исправленного коммита в исходном Run.
-Восьмой блокирующий отчёт пока завершает Run с `partial`. [Запуск и ответ владельца](examples/review-limit/README.md) · [Core №49](https://github.com/StenHigh/prifly/issues/49).
+**Выпуск v1.62.0** содержит `aif-classic@3.8.1` с профилями плана `fast`, `full` и `ultra`.
+После автоматических раундов одно согласие запускает одно ревью точного коммита. Если ревью потребовало нового исправления, владелец снова получает выбор в исходном Run.
+Повторная доставка сохраняет первое решение. Чистое ревью ведёт к `commit` и `done`. [Запуск и ответ владельца](examples/review-limit/README.md) · [Приёмка №24](https://github.com/StenHigh/prifly-aif-workflows/issues/24#issuecomment-7343786561)
 
 Последний опубликованный `aif-profiled@3.4.0` доступен по тегу `v1.60.0`. [Переход на Classic и архивная установка](docs/releases/v1.61.0.md).
 
@@ -167,7 +167,7 @@ AI Factory развиваются здесь.
 
 [Переход существующего проекта на новые версии](docs/upgrade-workflows.md) описывает обновление пакетов и настройку новых запусков.
 
-Для выпуска v1.61.0 используйте официальный Pri-Fly **0.13.102**.
+Набор v1.62.0 проверен на официальном Pri-Fly **0.13.106**. Для Classic требуется версия **0.13.103** или новее.
 
 ```sh
 prifly project workflows add aif-classic          # запись официального каталога
@@ -178,7 +178,7 @@ prifly project workflows add aif-ui-ux            # требуется общи�
 prifly project workflows add aif-feature          # небольшая новая фича
 prifly project workflows add openclaw-test-audit  # аудит тестов; без AI Factory skills
 # или напрямую из этого репозитория
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.61.0
+prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.62.0
 ```
 
 Команда копирует папку в `.prifly/workflows/aif-classic/`, объявляет package и
@@ -187,13 +187,13 @@ launch в `.prifly/project.yaml` и записывает `origin` с exact commi
 `prifly project start`.
 
 Для Classic, Fix и UI/UX установите общий пакет схем до compile и prepare.
-`WORKFLOW_SOURCE` — отдельный checkout v1.61.0.
+`WORKFLOW_SOURCE` — отдельный checkout v1.62.0.
 `PRIFLY_AUTHORITY` — существующая authority целевого проекта из его local settings.
 
 ```sh
-WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.61.0
+WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.62.0
 PRIFLY_AUTHORITY=/absolute/project-authority
-git clone --branch v1.61.0 --depth 1 \
+git clone --branch v1.62.0 --depth 1 \
   https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
 python3 "$WORKFLOW_SOURCE/tools/install_composition_contracts.py" \
   --binary "$(command -v prifly)" --project "$PRIFLY_AUTHORITY"
