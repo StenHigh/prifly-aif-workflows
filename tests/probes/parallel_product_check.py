@@ -41,6 +41,7 @@ CASES = ('pass', 'defect-repair', 'cancel-before', 'cancel-after-first', 'cancel
          'one-timeout', 'intervening-edit', 'stale-report-after-repair', 'wrong-origin',
          'shared-stand', 'ports', 'port-conflict', 'shared-context-refused', 'shared-identity-refused',
          'wrong-cleanup-owner', 'cleanup-interrupted', 'missing-browser')
+OWNER_EDIT = b'Owner edit after both reports, preserve it.\n'
 
 
 def submit(call, rid, task, values, *, raw=False):
@@ -298,7 +299,8 @@ class Fixture:
                     self.cleanup_environment(self.current)
                     return False
         assert p.w1.snapshot(self.tree, self.base) == before
-        if self.case == 'intervening-edit': (self.tree / 'owner.txt').write_text('Owner edit after both reports, preserve it.\n')
+        if self.case == 'intervening-edit':
+            (self.tree / 'owner.txt').write_bytes(OWNER_EDIT)
         return True
 
     def collect(self, rid, task):
@@ -393,15 +395,38 @@ class Fixture:
             verify.forget_authority(self.authority)
 
 
+def require_outcome(case, state, expected):
+    actual = state.get('outcome') or state['status']
+    if actual == expected:
+        return actual
+
+    fields = ('id', 'origin', 'severity', 'code', 'phase', 'category', 'message',
+              'cause_refs', 'attempt_id', 'stage_activation_id')
+    diagnostics = []
+    for item in state.get('diagnostics') or ():
+        attempt = (state.get('attempts') or {}).get(item.get('attempt_id')) or {}
+        activation_id = item.get('stage_activation_id') or attempt.get('stage_activation_id')
+        activation = (state.get('activations') or {}).get(activation_id) or {}
+        step_id = attempt.get('step_instance_id') or activation.get('step_instance_id')
+        step = (state.get('steps') or {}).get(step_id) or {}
+        ref = step.get('definition_ref') or {}
+        diagnostic = {key: item[key] for key in fields if key in item}
+        diagnostic.update(stage=activation.get('stage_id'), step=ref.get('id'), step_version=ref.get('version'),
+                          stop_reason=(attempt.get('process_outcome') or {}).get('stop_reason'),
+                          observed_utc=(item.get('observed') or {}).get('utc'))
+        diagnostics.append(diagnostic)
+    raise AssertionError({'case': case, 'run_id': state.get('id'), 'expected': expected, 'actual': actual,
+                          'diagnostics': diagnostics})
+
+
 def check(binary, case, library, host='codex-cli'):
     with tempfile.TemporaryDirectory(prefix='w5-browser-native-', dir=scratch_root()) as directory:
         f = Fixture(binary, Path(directory), case, library, host)
         try:
             state = f.drive(f.rid, 0)
-            first_outcome = state.get('outcome') or state['status']
             expected = 'cancelled' if f.cancelled else 'rejected' if case == 'one-timeout' else 'partial' if case in (
                 'defect-repair', 'stale-report-after-repair', 'wrong-origin', 'wrong-cleanup-owner', 'cleanup-interrupted', 'missing-browser', 'intervening-edit') else 'succeeded'
-            assert first_outcome == expected, (case, first_outcome, state.get('diagnostics'))
+            first_outcome = require_outcome(case, state, expected)
             gate = None
             if 'gate' in state.get('output_artifacts', {}):
                 gate = json.loads(export(f.call, f.root, state['output_artifacts']['gate'], 'first-gate'))
@@ -411,7 +436,7 @@ def check(binary, case, library, host='codex-cli'):
                     assert f.current.server is None and not f.current.lease.exists()
                     (f.tree / 'index.html').write_text(f.good_html)
                 rid = f.resume(f.rid); state = f.drive(rid, 1)
-                assert state['outcome'] == ('partial' if case == 'stale-report-after-repair' else 'succeeded'), state.get('diagnostics')
+                require_outcome(case, state, 'partial' if case == 'stale-report-after-repair' else 'succeeded')
                 assert len(f.rounds) == 2 and not set(f.rounds[0]['attempts']) & set(f.rounds[1]['attempts'])
                 assert f.rounds[0]['environment']['session'] != f.rounds[1]['environment']['session']
                 if case in ('defect-repair', 'stale-report-after-repair'):
@@ -425,7 +450,8 @@ def check(binary, case, library, host='codex-cli'):
                 f.envs.append(fresh); fresh.ensure()
                 f.cleanup_environment(fresh)
                 f.refusals[0]['external_lease_reacquired_after_owned_cleanup'] = True
-            if case == 'intervening-edit': assert (f.tree / 'owner.txt').read_text().startswith('Owner edit')
+            if case == 'intervening-edit':
+                assert (f.tree / 'owner.txt').read_bytes() == OWNER_EDIT, 'Owner edit changed after both reports'
             return {'case': case, 'host': host, 'first_outcome': first_outcome, 'final_outcome': state.get('outcome') or state['status'],
                 'scope': 'native graph / actual Chromium / deterministic reports; no LLM or independent-model attestation',
                 'gate': gate, 'rounds': f.rounds, 'provenance': f.provenance, 'refusals': f.refusals, 'cleaned': True}
