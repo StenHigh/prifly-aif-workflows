@@ -18,6 +18,9 @@ import evidence as w1
 from test_product_review import configuration, fixture
 from test_feature import task_input
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'probes'))
+from parallel_product_check import require_outcome
+
 
 def inputs(optional_policy='ignore'):
     config=configuration(optional_policy=optional_policy)
@@ -42,6 +45,34 @@ def inputs(optional_policy='ignore'):
 
 
 class FrontendParallelTest(unittest.TestCase):
+    def test_browser_probe_reports_the_failed_stage_and_step(self):
+        state = {
+            'id': 'run:test', 'status': 'failed',
+            'diagnostics': [{'code': 'control_observation_failed', 'attempt_id': 'attempt:1', 'cause_refs': [],
+                             'observed': {'utc': '2026-12-02T15:56:56Z'}, 'internal_note': 'private'}],
+            'attempts': {'attempt:1': {'stage_activation_id': 'activation:1', 'step_instance_id': 'step:1',
+                                       'token_hash': 'private', 'process_outcome': {'stop_reason': 'control_observation_failed'}}},
+            'activations': {'activation:1': {'stage_id': 'evaluate'}},
+            'steps': {'step:1': {'definition_ref': {'id': 'fixture:step/evaluate', 'version': '1.0.0'}}},
+        }
+        with self.assertRaises(AssertionError) as raised:
+            require_outcome('intervening-edit', state, 'partial')
+        failure = raised.exception.args[0]
+        self.assertEqual((failure['run_id'], failure['expected'], failure['actual']), ('run:test', 'partial', 'failed'))
+        diagnostic, = failure['diagnostics']
+        self.assertEqual((diagnostic['stage'], diagnostic['step'], diagnostic['step_version']),
+                         ('evaluate', 'fixture:step/evaluate', '1.0.0'))
+        self.assertEqual(diagnostic['stop_reason'], 'control_observation_failed')
+        self.assertEqual(diagnostic['observed_utc'], '2026-12-02T15:56:56Z')
+        self.assertEqual(diagnostic['cause_refs'], [])
+        self.assertNotIn('private', str(failure))
+
+    def test_browser_probe_handles_run_level_diagnostics_and_cancelled_runs(self):
+        with self.assertRaises(AssertionError) as raised:
+            require_outcome('pass', {'status': 'failed', 'diagnostics': [{'code': 'run_failed'}]}, 'succeeded')
+        self.assertEqual(raised.exception.args[0]['diagnostics'][0]['code'], 'run_failed')
+        self.assertEqual(require_outcome('cancel-before', {'status': 'cancelled'}, 'cancelled'), 'cancelled')
+
     def test_cli_error_keeps_actors_unknown_until_evidence_callback_completed(self):
         for callback_completed in (False,True):
             with self.subTest(callback_completed=callback_completed),tempfile.TemporaryDirectory() as directory:
@@ -87,7 +118,6 @@ class FrontendParallelTest(unittest.TestCase):
         with self.assertRaises(w1.Invalid):frontend_host.quality_limit(data)
 
     def test_fixture_cleanup_releases_current_round_after_historical_sessions(self):
-        sys.path.insert(0, str(Path(__file__).resolve().parent / 'probes'))
         from feature_uiux_check import UIUXHost
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);state_root=root/'environment-state';state_root.mkdir()
