@@ -2,7 +2,8 @@
 
 Проверка [№36](https://github.com/StenHigh/prifly-aif-workflows/issues/36#issuecomment-7679365488) прошла на Linux amd64.
 [Core 86e54bfa](https://github.com/StenHigh/prifly/commit/86e54bfac963aa64be2a0eb851b8c4b88a001a43) собран из Git-архива с Go 1.27.4.
-SHA-256 бинарника — `6d5ff9de6bb1469489b9edf7fba4e11fd59cd707f1ff308cd4e00fa9f52a7c8e`.
+Для повторной приёмки после ревью использовали сборку с SHA-256 `346102d87a754f1b7d26b23d8cdf91dcbd045ab2e589eb515c33635e41563e81`.
+Первая строка журнала относится к первоначальному запуску чистого проекта на сборке с SHA-256 `6d5ff9de6bb1469489b9edf7fba4e11fd59cd707f1ff308cd4e00fa9f52a7c8e`.
 [Журнал проверок](results.txt) содержит идентификаторы Run и ссылки на артефакты. Тестовая среда удалила временные проекты после экспорта.
 
 ## Что проверили
@@ -13,14 +14,15 @@ SHA-256 бинарника — `6d5ff9de6bb1469489b9edf7fba4e11fd59cd707f1ff308c
 
 | Сценарий | Наблюдение |
 | --- | --- |
-| Потеря ответа после приёма | Один `execute`, один `recover`. После повторного `drive` тот же Run дошёл до `verify` с `passed → pass`. |
-| Конкуренция за `heavy` | Первый Run держал ресурс на `verify`. Второй получил `heavy_busy` и `tests_failed → fail → rejected`. |
+| Потеря ответа после приёма | Один `execute` и один `recover` с одним идентификатором задания. После повторного `drive` тот же Run дошёл до `verify` с `passed → pass`. |
+| Конкуренция за `heavy` | Core применил лимит из подключённого слоя. Первый Run держал ресурс на `verify`. Второй получил `heavy_busy` и `tests_failed → fail → rejected`. |
 | Продолжение первого Run | После отказа `verify` план включил `tests` в `reused`. Новый Run начал с `verify`. Список вызовов CLI не изменился. |
 | Потеря ответа и сверки | Повторный `drive` вернул `recovery_required`. Core сохранил `uncertain` при `phase: stopping`. Подтверждение `stopped` сохранило `recovered_test_report` и завершило Run с `failed` без вердикта. Второго `execute` не было. |
+| Профиль ещё не опубликован | Core вернул `test_offload_profile_unavailable`. Попыток и вызовов провайдера не было. |
 | Нет запрета перерасхода | При `no_paid_overage: false` Core ограничился `probe`. |
 | Отказ до выделения сеанса | После `provider_declined` с нулевым резервом Core вернул `test_execution_unavailable`. При освобождении машины та же активация пошла локально. Неполный тестовый go.mod дал `local_failed → needs_revision`. |
 | Сбой провайдера | `cloud_failed → needs_revision → rejected`. Шаг `verify` не запускался. |
-| Неверный SHA | Проверка `head_commit` выдала `input_rejected`. После `probe` вызова `execute` не было. |
+| Неверный SHA | Проверка `head_commit` выдала `input_rejected`. Смена SHA в профиле и повторный `drive` сохранили исходный снимок активации. Обе попытки остановились после `probe`. |
 
 Отдельный локальный запуск исполнителя проверил настоящий `go-smoke` на архиве публичного коммита `86e54bfa`.
 Прошёл `TestConciseWorkflowYAMLCompilesToTheSameRevision`. [Отчёт исполнителя](local-smoke.json) получен с тестовым конвертом вне Run.
@@ -35,6 +37,27 @@ SHA-256 бинарника — `6d5ff9de6bb1469489b9edf7fba4e11fd59cd707f1ff308c
 Профили `fast`, `full`, `ultra` сохранили `implement → verify`.
 Verify проверил 7 пакетов, 120 компонентов и 82 шага. Compatibility проверил 5 запусков и 4 сборки.
 
+## Ревью версии `627cfdb`
+
+Две проверки установщика воспроизвели ошибки до исправления. Установщик терял лимит и этапы `heavy` из подключённого слоя.
+После ошибки записи профиля оставался каталог, который мешал повторной установке.
+Теперь установщик учитывает приоритет слоёв и отменяет установку при ошибке замены профиля.
+Все три [теста установщика](../../tests/test_classic_go_tests.py) прошли.
+
+## Standards
+
+1. По [правилам примеров](../../AGENTS.md) команда подготовки должна сохранять настройки проекта. Команда `jq` удаляла провайдеров, бюджет и пороги нагрузки. Проверили сохранение этих полей и отказ от перезаписи опубликованного профиля.
+2. Инструкция предлагала повторять `drive` после неверного SHA. Теперь она отдельно описывает восстановление архива и ошибку выбора снимка.
+3. По рекомендации ревью одна функция читает пары «команда, идентификатор задания» из журнала.
+4. Явный параметр `launch` в `Stand.options` заменил поиск имени запуска внутри списка аргументов. Для обычных проверок сохранён `aif-classic`.
+
+## Spec
+
+1. [№36](https://github.com/StenHigh/prifly-aif-workflows/issues/36) оставляет порядок провайдеров и расходы на машине. Исправленная команда меняет только `.snapshot` при создании профиля из шаблона.
+2. [Контракт Core](https://github.com/StenHigh/prifly/blob/86e54bfac963aa64be2a0eb851b8c4b88a001a43/openspec/changes/offload-heavy-go-tests-to-colab/design.md#L87-L88) закрепляет снимок за активацией. До утверждения снимка профиль остаётся неопубликованным. Проба проверяет поведение Core при повторном допуске с другим SHA.
+
+Standards — 2 нарушения и 2 рекомендации, основной риск — потеря настроек. Spec — 2 замечания, основной риск — повтор с неверным SHA. Все замечания исправлены.
+
 ## Повторить проверку
 
 Из корня этого репозитория задайте абсолютные пути. [Сборка Core и требования](README.md#1-подготовить-core-и-classic).
@@ -44,6 +67,7 @@ Verify проверил 7 пакетов, 120 компонентов и 82 ша�
 BIN=/absolute/path/to/prifly-86e54bfa
 CORE=/absolute/path/to/pinned-core
 STABLE=/absolute/path/to/prifly-0.13.116
+python3 -B tests/test_classic_go_tests.py
 python3 -B tests/fixture_environment.py python3 -B "$PWD/tests/probes/classic_go_tests.py" \
   --binary "$BIN" --core "$CORE" --stable "$STABLE"
 python3 -B tests/verify.py --binary "$STABLE"

@@ -25,8 +25,12 @@ def install(stand, core):
 
 
 def configure(stand, core, *, busy):
-    resources = "resources: {heavy: {limit: 1, stages: [verify]}}\n" if busy else ""
-    (stand.folder / "extend.yaml").write_text("authoring: prifly-extension/5\nexclude: [improve]\n" + resources)
+    base = "authoring: prifly-extension/5\nexclude: [improve]\n"
+    if busy:
+        (stand.repo / ".prifly/limits.yaml").write_text(
+            "authoring: prifly-extension/5\nresources: {heavy: {limit: 1, stages: [verify]}}\n")
+        base += "layers: [../../limits.yaml]\n"
+    (stand.folder / "extend.yaml").write_text(base)
     install(stand, core)
     stand.call("project", "local", "set", "--repository", stand.repo,
                "--allow-executable", "python=" + str(Path(sys.executable).resolve()))
@@ -43,8 +47,7 @@ def configure(stand, core, *, busy):
 
 def start(stand):
     task, _ = stand.taskfile(32)
-    options = list(stand.options(task)) + ["--allow-execution"]
-    options[options.index("aif-classic")] = LAUNCH
+    options = stand.options(task, launch=LAUNCH) + ("--allow-execution",)
     preview = stand.call("project", "questionnaire", *options, "--prepare")
     receipt = stand.call("project", "start", *options, "--expected-launch-digest", preview["review_digest"])
     rid = receipt["run_id"]
@@ -62,8 +65,18 @@ def start(stand):
     raise AssertionError("Did not reach implement")
 
 
+def provider_log(stand):
+    return [line.split() for line in (stand.root / "calls").read_text().splitlines()]
+
+
 def calls(stand):
-    return [line.split()[0] for line in (stand.root / "calls").read_text().splitlines()]
+    return [command for command, _ in provider_log(stand)]
+
+
+def check_single_dispatch(stand):
+    assert calls(stand) == ["probe", "execute", "recover"]
+    _, (_, executed), (_, recovered) = provider_log(stand)
+    assert executed == recovered
 
 
 def fixture(stand, mode):
@@ -75,8 +88,6 @@ def fixture(stand, mode):
                                        revision, "go.mod", "hello.txt"])
     (root / "source.tar").write_bytes(archive)
     pin = dict(revision=revision, suite="go-test", sha256=hashlib.sha256(archive).hexdigest())
-    if mode == "mismatch":
-        pin["revision"] = "a" * 40
     write(root / "source.json", pin)
     provider = dict(name="fake", profile="cpu", cli=str(root / "fake"), version="1",
                     auth_ref="fixture", timeout_seconds=120, budget_milliunits=40)
@@ -119,7 +130,7 @@ def recovery(stand):
     stand.call("run", "drive", rid)
     stand.call("run", "drive", rid)
     check_report(stand, rid, "passed", "pass", "memory_low")
-    assert calls(stand) == ["probe", "execute", "recover"]
+    check_single_dispatch(stand)
     # The first Run is waiting for a verify answer and still holds heavy.
     failed = fixture(stand, "tests_failed")
     stand.call("run", "drive", failed)
@@ -145,6 +156,13 @@ def recovery(stand):
 
 def unavailable(stand):
     rid = fixture(stand, "overage")
+    profile = stand.root / "profile.json"
+    pending = profile.with_suffix(".pending")
+    profile.rename(pending)
+    stand.refused("run", "drive", rid, code="test_offload_profile_unavailable")
+    assert not attempts(stand.state(rid)["run"]) and not (stand.root / "calls").exists()
+    pending.rename(profile)
+    print("no admission before profile publication", rid)
     stand.refused("run", "drive", rid, code="test_execution_unavailable")
     assert calls(stand) == ["probe"]
     (stand.root / "mode").write_text("decline")
@@ -153,7 +171,6 @@ def unavailable(stand):
     assert waiting["status"] == "ready" and not waiting["active_attempt_ids"]
     declined, = attempts(waiting)
     assert export(stand, declined["accepted"]["outputs"]["report"])["outcome"] == "provider_declined"
-    profile = stand.root / "profile.json"
     write(profile, {**json.loads(profile.read_bytes()), "min_available_memory_mib": 0})
     stand.call("run", "drive", rid)
     settled = attempts(stand.state(rid)["run"])
@@ -173,7 +190,7 @@ def uncertain(stand):
     run = stand.state(rid)["run"]
     assert run["status"] == "uncertain" and run["has_unresolved_effects"]
     attempt, = run["active_attempt_ids"]
-    job = (stand.root / "calls").read_text().splitlines()[-1].split()[1]
+    _, job = provider_log(stand)[-1]
     proof = stand.root / job
     options = ("run", "resolve", rid, "--attempt", attempt, "--outcome", "applied",
                "--reason", "Fixture confirms stopped session", "--test-report")
@@ -187,7 +204,7 @@ def uncertain(stand):
     recovered, = attempts(run)
     assert not recovered.get("accepted")
     assert export(stand, recovered["recovered_test_report"]) == json.loads(proof.read_bytes())
-    assert calls(stand) == ["probe", "execute", "recover"]
+    check_single_dispatch(stand)
     print("reconciled", rid, recovered["recovered_test_report"], calls(stand))
 
 
@@ -196,10 +213,25 @@ def negative(stand):
     stand.call("run", "drive", rid)
     check_report(stand, rid, "cloud_failed", "needs_revision", "memory_low")
     rid = fixture(stand, "mismatch")
+    profile = stand.root / "profile.json"
+    correct = json.loads(profile.read_bytes())
+    wrong = {**correct["snapshot"], "revision": "a" * 40}
+    write(profile, {**correct, "snapshot": wrong})
+    write(stand.root / "source.json", wrong)
     stand.refused("run", "drive", rid, code="test_execution_unavailable")
     assert calls(stand) == ["probe", "execute", "probe"]
     rejected, = attempts(stand.state(rid)["run"])
     assert export(stand, rejected["accepted"]["outputs"]["report"])["outcome"] == "input_rejected"
+    # An activation keeps the admitted SHA even if an operator changes the profile.
+    assert rejected["test_placement"]["snapshot"] == wrong
+    write(profile, correct)
+    write(stand.root / "source.json", correct["snapshot"])
+    stand.refused("run", "drive", rid, code="test_execution_unavailable")
+    retries = attempts(stand.state(rid)["run"])
+    assert len(retries) == 2
+    assert all(a["stage_activation_id"] == rejected["stage_activation_id"] and
+               a["test_placement"]["snapshot"] == rejected["test_placement"]["snapshot"] for a in retries)
+    assert calls(stand) == ["probe", "execute", "probe", "probe"]
     print("revision mismatch", rid, calls(stand))
 
 

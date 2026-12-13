@@ -58,7 +58,8 @@ git -C "$PROJECT" status --short
 Установщик добавляет пакет и запуск в блочные словари `packages` и `launches` файла `.prifly/project.yaml`.
 Он копирует три модуля из Git по фиксированному SHA. Повторная установка поверх существующего запуска запрещена.
 [Расширение](classic-go-tests/extend.yaml) использует `prifly-extension/3`. В Core этого SHA проверка `/5` отклоняет `offload_stages`.
-Установщик сохраняет лимит и список стадий `heavy` из `aif-classic/extend.yaml`. При изменении списка сверяйте оба файла.
+Установщик сохраняет лимит и стадии `heavy`. Сначала он ищет ресурс в `aif-classic/extend.yaml`, затем в подключённых файлах от последнего к первому.
+При изменении настроек Classic сверяйте список стадий и лимит в расширении пилота.
 Убедитесь, что переход `implement → verify` и имя `tests` свободны. Сохраните навыки хоста в Git.
 Проверьте изменения перед коммитом. Оставьте `local.yaml` вне Git.
 
@@ -80,12 +81,17 @@ git -C "$PROJECT" commit -m "Add optional Classic Go tests"
 ```
 
 Добавьте в `.prifly/local.yaml` одно поле `test_offload_profile: /absolute/path/to/private-pilot/profile.json`.
-Подставьте фактический путь `$PRIVATE/profile.json`. Для новой конфигурации создайте файл без провайдеров.
+Подставьте фактический путь `$PRIVATE/profile.json`. Этот путь должен оставаться свободным до подтверждения снимка.
+Если хост вызовет `drive` раньше, Core вернёт `test_offload_profile_unavailable` до создания попытки.
+Не используйте пустой профиль по этому пути. При первом локальном допуске Core закрепит отсутствие снимка.
+
+Создайте отдельный шаблон для локального запуска.
 
 ```bash
-(umask 077; set -C; echo '{"providers":[]}' > "$PRIVATE/profile.json")
+(umask 077; set -C; echo '{"providers":[]}' > "$PRIVATE/profile-template.json")
 ```
 
+Для разрешённого провайдера укажите настройки в `profile-template.json` до подтверждения снимка.
 Машинный профиль с провайдером настраивается [по контракту Core](https://github.com/StenHigh/prifly/blob/86e54bfac963aa64be2a0eb851b8c4b88a001a43/examples/operations/operations.md#L55-L169).
 Допустим только разрешённый CPU-профиль с `no_paid_overage: true`. Платный перерасход запрещён.
 CLI, аккаунт, порядок провайдеров, резерв, лимиты и журнал `profile.json.jobs` остаются на машине.
@@ -136,11 +142,22 @@ cat "$PRIVATE/snapshot/source.json"
 Сверьте SHA, SHA-256 архива и набор тестов с разрешением владельца. Для подтверждённого снимка выполните следующие команды.
 
 ```bash
-jq '{snapshot: ., providers: []}' "$PRIVATE/snapshot/source.json" > "$PRIVATE/profile.new" &&
-  mv "$PRIVATE/profile.new" "$PRIVATE/profile.json"
+(
+  set -eu
+  umask 077
+  pending=$(mktemp "$PRIVATE/profile.XXXXXX")
+  trap 'rm -f "$pending"' EXIT
+  jq -e --arg revision "$HEAD_COMMIT" --slurpfile pin "$PRIVATE/snapshot/source.json" '
+    select(($pin | length) == 1 and $pin[0].revision == $revision and $pin[0].suite == "go-test")
+    | .snapshot = $pin[0]
+  ' "$PRIVATE/profile-template.json" > "$pending"
+  ln "$pending" "$PRIVATE/profile.json"
+)
 ```
 
-Для нового снимка используйте новый каталог. Core закрепляет снимок при допуске.
+Команда сохраняет список провайдеров, бюджеты и пороги нагрузки. Она откажется заменить существующий профиль.
+Если команда завершилась ошибкой, остановитесь до выяснения причины. Для нового снимка используйте новый каталог до запуска Run.
+Core закрепляет снимок при первом допуске.
 [Проверка SHA](classic-go-tests/project/files/check_revision.py) отклоняет несовпадение с `implementation.head_commit` до `execute`.
 Старый отчёт о другом SHA не подтверждает текущую реализацию.
 
@@ -166,10 +183,13 @@ jq .outcome "$PRIVATE/report.json"
 
 ## 5. Восстановить выполнение
 
-1. При `test_execution_unavailable` проверьте причину. После подтверждённого отказа устраните причину и повторите `pilot_prifly run drive "$RUN"`.
-2. При потере ответа исполнитель один раз вызывает `recover` у выбранного провайдера. Сохраните журнал, профиль и Core с `core-state/47`.
-3. При `uncertain` не запускайте новое задание. Дождитесь подтверждения остановки, принадлежности сеанса и учёта расхода.
-4. Для ручной сверки используйте только подтверждённый отчёт этой попытки. Команда завершает Run как `failed` и сохраняет `recovered_test_report`.
+1. При `test_execution_unavailable` проверьте причину. После освобождения ресурса или подтверждённого отказа провайдера повторите `pilot_prifly run drive "$RUN"`.
+2. При `input_rejected` сравните `test_placement.snapshot` с принятым `head_commit`. Для правильной ревизии восстановите исходный архив и манифест с тем же SHA-256.
+3. Если Core закрепил другой SHA или пустой снимок, остановите повторы. Изменение профиля уже не изменит допуск этой активации.
+   Другой снимок требует отдельного решения владельца после проверки состояния Run. Не обходите ожидание новым запуском.
+4. При потере ответа исполнитель один раз вызывает `recover` у выбранного провайдера. Сохраните журнал, профиль и Core с `core-state/47`.
+5. При `uncertain` не запускайте новое задание. Дождитесь подтверждения остановки, принадлежности сеанса и учёта расхода.
+6. Для ручной сверки используйте только подтверждённый отчёт этой попытки. Команда завершает Run как `failed` и сохраняет `recovered_test_report`.
 
 ```bash
 PROOF=/absolute/path/to/confirmed-settlement.json

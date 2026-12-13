@@ -15,6 +15,28 @@ NAME = "classic-go-tests"
 SOURCE = Path(__file__).resolve().parent / NAME
 
 
+def classic_heavy(repository):
+    # Core replaces each named resource as a whole. The outer extension wins
+    # over its layers, and the last layer wins over earlier ones.
+    folder = repository / ".prifly/workflows/aif-classic"
+    extension = folder / "extend.yaml"
+    if not extension.exists():
+        return None
+    base = yaml.safe_load(extension.read_bytes()) or {}
+    heavy = base.get("resources", {}).get("heavy")
+    if heavy is not None:
+        return heavy
+    for name in reversed(base.get("layers", [])):
+        path = (folder / name).resolve()
+        if Path(name).is_absolute() or not path.is_relative_to(repository.resolve()):
+            raise ValueError(f"Layer outside the project: {name}")
+        layer = yaml.safe_load(path.read_bytes())
+        heavy = layer.get("resources", {}).get("heavy")
+        if heavy is not None:
+            return heavy
+    return None
+
+
 def setup(binary, repository, core):
     capabilities = json.loads(subprocess.check_output([binary, "capabilities", "--json"]))
     if not any("test_offload_admission" in p.get("capabilities", []) for p in capabilities.get("profiles", [])):
@@ -48,8 +70,7 @@ def setup(binary, repository, core):
     if yaml.safe_load(text) != profile:
         raise ValueError("Could not preserve the existing project profile")
 
-    base = yaml.safe_load((folder.parent / "aif-classic/extend.yaml").read_text())
-    heavy = (base or {}).get("resources", {}).get("heavy")
+    heavy = classic_heavy(repository)
     with tempfile.TemporaryDirectory(dir=folder.parent) as temp:
         target = Path(temp) / NAME
         shutil.copytree(SOURCE, target, ignore=shutil.ignore_patterns("__pycache__"))
@@ -66,8 +87,15 @@ def setup(binary, repository, core):
             data = subprocess.check_output(["git", "--no-replace-objects", "-C", core,
                                             "show", f"{CORE}:scripts/{name}"])
             (target / "project/files" / name).write_bytes(data)
+        staged = Path(temp) / "project.yaml"
+        staged.write_text(text)
+        shutil.copymode(project, staged)
         target.rename(folder)
-    project.write_text(text)
+        try:
+            staged.replace(project)
+        except OSError:
+            folder.rename(target)
+            raise
     print(folder)
 
 
