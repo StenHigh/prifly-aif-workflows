@@ -1,0 +1,194 @@
+# Отдельный запуск Classic с Go-тестами Core
+
+Обычный [aif-classic](../task-description-limit/README.md) сохраняет переход `implement → verify` для `fast`, `full` и `ultra`.
+Для пилота выберите отдельный запуск `classic-go-tests`. Он наследует Classic 3.8.1 и добавляет один корневой программный шаг.
+
+```text
+implement → tests ─┬─ passed → pass → verify → обычные проверки Classic
+                   ├─ tests_failed → fail → abandoned → rejected
+                   ├─ local_failed / cloud_failed → needs_revision → abandoned → rejected
+                   ├─ отказ до отправки → ожидание в том же Run
+                   └─ потеря ответа → recover → отчёт или uncertain
+```
+
+Core выбирает локальную машину, если ресурс `heavy` свободен и нагрузка допустима.
+При занятом ресурсе или перегрузке Core проверяет разрешённый снимок, профиль CPU, баланс и бюджет.
+Run, рабочая копия и управляющий агент остаются на исходной машине. Очередь пилот не поддерживает.
+Проверки GitHub `verify` и `qualify` сохраняют собственные результаты.
+
+## 1. Подготовить Core и Classic
+
+Нужны Bash, Git, Python 3.12 с PyYAML, jq, Go и навыки AI Factory для `codex-cli`.
+`SOURCE` указывает на этот репозиторий с примером. `PROJECT` указывает на целевой Git-проект Core.
+`CORE` и `PRIVATE` задают новые каталоги вне проекта и каталога состояния Pri-Fly.
+
+```bash
+SOURCE=/absolute/path/to/aif-workflows
+PROJECT=/absolute/path/to/target-prifly
+CORE=/absolute/path/to/pinned-core
+PRIVATE=/absolute/path/to/private-pilot
+SHA=86e54bfac963aa64be2a0eb851b8c4b88a001a43
+mkdir -m 700 "$PRIVATE"
+git init -q "$CORE"
+git -C "$CORE" fetch --depth=1 https://github.com/StenHigh/prifly.git "$SHA"
+git -C "$CORE" checkout --detach "$SHA"
+BIN="$PRIVATE/prifly"
+(cd "$CORE" && go build -o "$BIN" ./cmd/prifly)
+"$BIN" capabilities --json | jq -e 'any(.profiles[].capabilities[]; . == "test_offload_admission")'
+```
+
+[Контракт Core](https://github.com/StenHigh/prifly/pull/92) проверен на этом SHA.
+Без `test_offload_admission` установщик оставляет проект без изменений.
+Для Pri-Fly 0.13.116 используйте обычный Classic без настроек пилота.
+
+Пропустите `init` в существующем проекте. Пропустите `workflows add`, если Classic 3.8.1 уже установлен.
+
+```bash
+"$BIN" project init --repository "$PROJECT" --host codex-cli
+"$BIN" project workflows add "$SOURCE" --path aif-classic --name aif-classic \
+  --ref dc4f1fefb241689b401c24e82a1d5073c5b5a81b --repository "$PROJECT"
+AUTHORITY=/absolute/path/from-project-init
+python3 -B "$SOURCE/tools/install_composition_contracts.py" --binary "$BIN" --project "$AUTHORITY"
+python3 -B "$SOURCE/examples/classic-go-tests/setup.py" \
+  --binary "$BIN" --repository "$PROJECT" --core "$CORE"
+git -C "$PROJECT" status --short
+```
+
+`AUTHORITY` — значение `authority_root` из `.prifly/local.yaml`.
+Установщик добавляет пакет и запуск в блочные словари `packages` и `launches` файла `.prifly/project.yaml`.
+Он копирует три модуля из Git по фиксированному SHA. Повторная установка поверх существующего запуска запрещена.
+[Расширение](classic-go-tests/extend.yaml) использует `prifly-extension/3`. В Core этого SHA проверка `/5` отклоняет `offload_stages`.
+Установщик сохраняет лимит и список стадий `heavy` из `aif-classic/extend.yaml`. При изменении списка сверяйте оба файла.
+Убедитесь, что переход `implement → verify` и имя `tests` свободны. Сохраните навыки хоста в Git.
+Проверьте изменения перед коммитом. Оставьте `local.yaml` вне Git.
+
+```bash
+git -C "$PROJECT" add -- .prifly/project.yaml .prifly/workflows/aif-classic .prifly/workflows/classic-go-tests
+git -C "$PROJECT" diff --cached --stat
+git -C "$PROJECT" commit -m "Add optional Classic Go tests"
+```
+
+## 2. Подготовить машину без облачных вызовов
+
+Пример оставляет список провайдеров пустым. Для обоих маршрутов нужен утверждённый публичный снимок Core.
+Путь к нему задайте до запуска. Файлы снимка подготовьте до первого допуска `tests`.
+
+```bash
+"$BIN" project local set --repository "$PROJECT" \
+  --allow-executable "python=$(realpath "$(command -v python3)")" \
+  --env "PILOT_SOURCE_SNAPSHOT=$PRIVATE/snapshot"
+```
+
+Добавьте в `.prifly/local.yaml` одно поле `test_offload_profile: /absolute/path/to/private-pilot/profile.json`.
+Подставьте фактический путь `$PRIVATE/profile.json`. Для новой конфигурации создайте файл без провайдеров.
+
+```bash
+(umask 077; set -C; echo '{"providers":[]}' > "$PRIVATE/profile.json")
+```
+
+Машинный профиль с провайдером настраивается [по контракту Core](https://github.com/StenHigh/prifly/blob/86e54bfac963aa64be2a0eb851b8c4b88a001a43/examples/operations/operations.md#L55-L169).
+Допустим только разрешённый CPU-профиль с `no_paid_overage: true`. Платный перерасход запрещён.
+CLI, аккаунт, порядок провайдеров, резерв, лимиты и журнал `profile.json.jobs` остаются на машине.
+Оставьте время на сверку и остановку в пределах 3600 секунд шага. Для проверки без аккаунта используйте [поддельный провайдер](acceptance.md).
+
+## 3. Проверить и запустить
+
+`task.json` — пример задания для Core. Уточните задачу и локальную команду `gate_checks` до подготовки.
+При необходимости добавьте обязательный для проекта `--naming-input` в массив `args`.
+
+```bash
+pilot_prifly() { "$BIN" --project "$AUTHORITY" "$@"; }
+pilot_prifly project compile --repository "$PROJECT" --package classic-go-tests \
+  --package-profile fast --host codex-cli --output "$PRIVATE/compiled"
+args=(--repository "$PROJECT" --launch classic-go-tests --host codex-cli
+      --workspace worktree --package-profile fast --decision-policy attended
+      --input "task=$SOURCE/examples/classic-go-tests/task.json" --allow-execution
+      --preflight-answer plan_tests=true --preflight-answer 'gate_warnings="ignore"'
+      --preflight-answer 'gate_checks="go test ./internal/flow"'
+      --preflight-answer 'plan_constraints=""' --preflight-answer 'roadmap_linkage="skip"')
+pilot_prifly project questionnaire --prepare "${args[@]}" --json > "$PRIVATE/prepare.json"
+cat "$PRIVATE/prepare.json"
+```
+
+Проверьте список программ, разрешение внешних эффектов и включение `tests`. После проверки используйте точный `review_digest`.
+
+```bash
+pilot_prifly project start "${args[@]}" --expected-launch-digest "$(jq -r .review_digest "$PRIVATE/prepare.json")" \
+  --json > "$PRIVATE/start.json"
+RUN=$(jq -r .run_id "$PRIVATE/start.json")
+pilot_prifly run status "$RUN" --json
+```
+
+Core возвращает `project-start/12` с `core-read/47`. Хост отвечает за шаги с агентом.
+
+## 4. Подтвердить снимок и прочитать отчёт
+
+После `implement` остановите хост перед следующим `run drive`. Возьмите полный `head_commit` из принятого артефакта `implementation`.
+Допускайте только уже опубликованный и разрешённый коммит Core. Для неопубликованной разработки используйте обычный Classic.
+Скрипт Core берёт архив из публичного репозитория. Рабочее дерево и файлы проекта передавать нельзя.
+
+```bash
+HEAD_COMMIT=REPLACE_WITH_APPROVED_PUBLIC_IMPLEMENTATION_SHA
+python3 -B "$CORE/scripts/prifly_colab_snapshot.py" "$HEAD_COMMIT" go-test "$PRIVATE/snapshot"
+cat "$PRIVATE/snapshot/source.json"
+```
+
+Сверьте SHA, SHA-256 архива и набор тестов с разрешением владельца. Для подтверждённого снимка выполните следующие команды.
+
+```bash
+jq '{snapshot: ., providers: []}' "$PRIVATE/snapshot/source.json" > "$PRIVATE/profile.new" &&
+  mv "$PRIVATE/profile.new" "$PRIVATE/profile.json"
+```
+
+Для нового снимка используйте новый каталог. Core закрепляет снимок при допуске.
+[Проверка SHA](classic-go-tests/project/files/check_revision.py) отклоняет несовпадение с `implementation.head_commit` до `execute`.
+Старый отчёт о другом SHA не подтверждает текущую реализацию.
+
+Продолжите тот же Run.
+
+```bash
+pilot_prifly run drive "$RUN"
+pilot_prifly run status "$RUN" --json > "$PRIVATE/status.json"
+jq '.run.attempts[] | select(.test_placement) |
+    {id, test_placement, verdict: .accepted.verdict, report: (.accepted.outputs.report // .recovered_test_report)}' \
+  "$PRIVATE/status.json"
+```
+
+Выберите ID проверяемой попытки. Core сверяет вердикт с `outcome` в отчёте. Поле `summary` служит описанием.
+
+```bash
+ATTEMPT=REPLACE_WITH_ATTEMPT_ID
+jq -e --arg id "$ATTEMPT" '.run.attempts[$id] | .accepted.outputs.report // .recovered_test_report' \
+  "$PRIVATE/status.json" > "$PRIVATE/ref.json"
+pilot_prifly artifact export --ref "$PRIVATE/ref.json" --output "$PRIVATE/report.json"
+jq .outcome "$PRIVATE/report.json"
+```
+
+## 5. Восстановить выполнение
+
+1. При `test_execution_unavailable` проверьте причину. После подтверждённого отказа устраните причину и повторите `pilot_prifly run drive "$RUN"`.
+2. При потере ответа исполнитель один раз вызывает `recover` у выбранного провайдера. Сохраните журнал, профиль и Core с `core-state/47`.
+3. При `uncertain` не запускайте новое задание. Дождитесь подтверждения остановки, принадлежности сеанса и учёта расхода.
+4. Для ручной сверки используйте только подтверждённый отчёт этой попытки. Команда завершает Run как `failed` и сохраняет `recovered_test_report`.
+
+```bash
+PROOF=/absolute/path/to/confirmed-settlement.json
+pilot_prifly run resolve "$RUN" --attempt "$ATTEMPT" --outcome applied \
+  --reason "Owner confirmed stop and accounting for this job" --test-report "$PROOF"
+```
+
+### Продолжение после остановки на `verify`
+
+Если `tests` уже прошёл, а `verify` завершил Run с `rejected`, подготовьте продолжение. Оно создаёт дочерний Run.
+Проверьте `recovery.frontier_stage_id == "verify"` и присутствие `tests` в `recovery.reused`.
+Если план предлагает запустить `tests` снова, остановитесь. Такой запуск потребует отдельного допуска.
+
+```bash
+resume_args=(--repository "$PROJECT" --launch classic-go-tests --source-run "$RUN"
+             --host codex-cli --allow-execution)
+pilot_prifly project continue "${resume_args[@]}" --prepare --json > "$PRIVATE/continue.json"
+cat "$PRIVATE/continue.json"
+jq -e '.recovery | .frontier_stage_id == "verify" and any(.reused[]; .stage_id == "tests")' \
+  "$PRIVATE/continue.json" &&
+  pilot_prifly project continue "${resume_args[@]}" --expected-launch-digest "$(jq -r .review_digest "$PRIVATE/continue.json")"
+```

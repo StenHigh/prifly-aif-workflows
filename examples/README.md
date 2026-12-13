@@ -11,6 +11,7 @@
 | Настроить предел длинного task | [Task description limit](task-description-limit/README.md) | Classic или Fix из v1.62.0, Pri-Fly 0.13.106 и проектная настройка. |
 | Пройти полный цикл разработки | [Самостоятельный Classic](task-description-limit/README.md) | Task, AI Factory skills, project checks; prepare/start/continue и отдельное opt-in review/UI/UX. |
 | Проверить исправленный коммит после лимита ревью | [Одно ревью точного коммита](review-limit/README.md) | Classic 3.8.1, Pri-Fly 0.13.106. Решение в исходном Run и самостоятельный запуск. |
+| Проверить публичный коммит Core до verify | [Classic с Go-тестами](classic-go-tests/README.md) | Отдельный запуск, Core с `test_offload_admission`, утверждённый снимок и запрет платного перерасхода. |
 | Запустить эпик Classic | [Classic с Codex и GitLab](classic-epic/README.md) | Pri-Fly 0.13.98, отдельный запуск, тестовый проект GitLab и чаты Codex. |
 | Проверить качество изменённых тестов | [OpenClaw test audit](test-audit/README.md) | Исходная база, patterns для Python/Node/monorepo; preview/start/continue. AI Factory skills не нужны. |
 | Вставить аудит тестов в свой маршрут | [Test audit через extend.yaml](test-audit-extension/README.md) | Собственный package/launch, producer typed request и evaluate; opt-in. |

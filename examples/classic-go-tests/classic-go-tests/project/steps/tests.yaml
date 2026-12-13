@@ -1,0 +1,13 @@
+authoring: prifly-step/1
+id: aif-pilot:step/tests
+version: 1.0.0
+title: Test the approved public Core commit
+kind: worker
+inputs:
+  implementation: {schema_ref: "{{contract_schema_implementation}}"}
+executor: {adapter_ref: "{{git_process}}", operation: process}
+effects: {class: external_write, retry_class: reconcile_required}
+external_write: {system: colab, operations: [session.allocate, session.stop], target: cpu-test}
+result_schema_ref: "{{step_result_schema}}"
+outputs:
+  report: {format: blob, media_types: [application/json], required_for: [pass, fail, needs_revision]}

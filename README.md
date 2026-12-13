@@ -1,6 +1,9 @@
 <h1 align="center">Pri-Fly workflows</h1>
 
 В v1.62.0 входят семь workflow. В `aif-classic@3.8.1` владелец может запрашивать ревью каждого нового исправления в том же Run. [Состав и установка](docs/releases/v1.62.0.md).
+
+[Пилот Go-тестов Core](examples/classic-go-tests/README.md) добавляет отдельный запуск `classic-go-tests` для утверждённого публичного коммита. Нужна возможность `test_offload_admission`. Обычные профили Classic сохраняют локальный маршрут.
+
 [Руководство по переходу](docs/upgrade-workflows.md) помогает перенести настройки существующих проектов.
 
 <p align="center">

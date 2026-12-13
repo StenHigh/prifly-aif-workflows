@@ -1,0 +1,79 @@
+"""Install a separate Classic launch using the worker from the reviewed Core commit."""
+
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+import yaml
+
+
+CORE = "86e54bfac963aa64be2a0eb851b8c4b88a001a43"
+NAME = "classic-go-tests"
+SOURCE = Path(__file__).resolve().parent / NAME
+
+
+def setup(binary, repository, core):
+    capabilities = json.loads(subprocess.check_output([binary, "capabilities", "--json"]))
+    if not any("test_offload_admission" in p.get("capabilities", []) for p in capabilities.get("profiles", [])):
+        print("No test_offload_admission. Use the existing aif-classic launch.")
+        return
+    project = repository / ".prifly/project.yaml"
+    text = project.read_text()
+    profile = yaml.safe_load(text)
+    if "aif-classic" not in profile["packages"]:
+        raise ValueError("Install aif-classic first")
+    folder = project.parent / "workflows" / NAME
+    if folder.exists() or NAME in profile["packages"] or NAME in profile["launches"]:
+        raise ValueError(f"Refusing to overwrite {NAME}")
+    # Preserve existing project declarations and comments.
+    entries = {
+        "packages": {"source": f".prifly/workflows/{NAME}"},
+        "launches": {"kind": "workflow", "title": "Classic with Core Go tests",
+                     "description": "Test an approved public Core snapshot before verify.",
+                     "workflow": f".prifly/workflows/{NAME}/workflow.yaml"},
+    }
+    lines = text.splitlines(keepends=True)
+    for key, mapping in yaml.compose(text, Loader=yaml.SafeLoader).value:
+        if key.value in entries:
+            if mapping.flow_style:
+                raise ValueError(f"Expected a block mapping for {key.value} in project.yaml")
+            entry = entries[key.value]
+            profile[key.value][NAME] = entry
+            mark = mapping.start_mark
+            lines[mark.line] = " " * mark.column + f"{NAME}: {json.dumps(entry)}\n" + lines[mark.line]
+    text = "".join(lines)
+    if yaml.safe_load(text) != profile:
+        raise ValueError("Could not preserve the existing project profile")
+
+    base = yaml.safe_load((folder.parent / "aif-classic/extend.yaml").read_text())
+    heavy = (base or {}).get("resources", {}).get("heavy")
+    with tempfile.TemporaryDirectory(dir=folder.parent) as temp:
+        target = Path(temp) / NAME
+        shutil.copytree(SOURCE, target, ignore=shutil.ignore_patterns("__pycache__"))
+        if heavy:
+            extension = target / "extend.yaml"
+            options = yaml.safe_load(extension.read_text())
+            merged = {**heavy}
+            for key in ("stages", "offload_stages"):
+                merged[key] = list(dict.fromkeys([*heavy.get(key, []), "tests"]))
+            options["resources"]["heavy"] = merged
+            extension.write_text(yaml.safe_dump(options, sort_keys=False))
+        for module in ("worker", "remote", "snapshot"):
+            name = f"prifly_colab_{module}.py"
+            data = subprocess.check_output(["git", "--no-replace-objects", "-C", core,
+                                            "show", f"{CORE}:scripts/{name}"])
+            (target / "project/files" / name).write_bytes(data)
+        target.rename(folder)
+    project.write_text(text)
+    print(folder)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", required=True)
+    parser.add_argument("--repository", required=True, type=Path)
+    parser.add_argument("--core", required=True, type=Path)
+    setup(**vars(parser.parse_args()))

@@ -1,0 +1,25 @@
+["project-start/12","core-read/47","run:fa6d59e28b0271e193944ac6c50a8f15009097bbf416e625e62a52af5df35292"]
+lost run:6a5bc12d6df5e930158f228e3dd275d6d6ed8dfa5e675769e07460a24844443f
+passed pass memory_low {'artifact_id': 'artifact:457e468133f12ad8fde72f599a1bcb1d8e4740edf59106c9797b15914b7bc411', 'revision': 1, 'digest': 'sha256:0982e4cd9be8dfa82b395e156a9497d632424718aef6044695bbeb6d77f148ad'} ['probe', 'execute', 'recover']
+tests_failed run:c988d7554881825900c6c20f047c0dd04b27af54023055b247854e3721d90977
+tests_failed fail heavy_busy {'artifact_id': 'artifact:41b000150963553562081807451721e55162007fa53c6e83bd1e72b34bb63a3e', 'revision': 1, 'digest': 'sha256:e96e178cbe52fd976dddc79fcced626ce30487415cf64ccde3c86bdc53696a23'} ['probe', 'execute', 'recover', 'probe', 'execute']
+continued run:31fae596dd061d5193a463d53078c595e5e6b44cb15f9e8277577d6a1ec5056c verify ['probe', 'execute', 'recover', 'probe', 'execute']
+recovery PASS
+uncertain run:0c99468198b0ef2c13e4da95c4f7462cc647bc3085f3bf96a979baf98d0993e0
+reconciled run:0c99468198b0ef2c13e4da95c4f7462cc647bc3085f3bf96a979baf98d0993e0 {'artifact_id': 'artifact:431409711625895b0d6780541f33e7f7063c52c6b0ff15e2a4417c48a059facc', 'revision': 1, 'digest': 'sha256:b4ec848b92e5cf182bbd6092adf57903c8132e83f9448cb3d3b545edef5a8ffe'} ['probe', 'execute', 'recover']
+uncertain PASS
+overage run:3d72031d5f13453696bb09f6d8961f8dbfade19a5b1290be9b1fd887c9108c75
+declined then local_failed run:3d72031d5f13453696bb09f6d8961f8dbfade19a5b1290be9b1fd887c9108c75 ['probe', 'probe', 'execute']
+unavailable PASS
+cloud_failed run:d99211e1fce305d5deb8bc9fd327426d6aa64b48ea7067d4d9c1f73380ea6437
+cloud_failed needs_revision memory_low {'artifact_id': 'artifact:811c4fdb67c46586eb4e90d379a41c5610de9b41c11ec1ea5a38932138517009', 'revision': 1, 'digest': 'sha256:8603ee9f313495f1484437c99170eaec79ba9baa2581ed70b74d0ed4260944e4'} ['probe', 'execute']
+mismatch run:e1128b3ec927d285989747d78ac42cceb9d70786443a54b8987a33b5b162a7be
+revision mismatch run:e1128b3ec927d285989747d78ac42cceb9d70786443a54b8987a33b5b162a7be ['probe', 'execute', 'probe']
+negative PASS
+No test_offload_admission. Use the existing aif-classic launch.
+legacy fast
+legacy full
+legacy ultra
+legacy PASS
+{"outcome": "passed", "prifly": "0.13.116", "binary_sha256": "sha256:f74df6368450811be90dad206a51dcd74b4b9facce020366963b94cee50a645a", "platform": "linux/x86_64", "packages": ["aif-classic", "aif-fanout", "aif-feature", "aif-fix", "aif-review-evidence", "aif-ui-ux", "openclaw-test-audit"], "components_read": 120, "steps_read": 82, "registry_entries_removed": 1}
+{"outcome": "passed", "prifly": "0.13.116", "binary_sha256": "sha256:f74df6368450811be90dad206a51dcd74b4b9facce020366963b94cee50a645a", "platform": "linux/x86_64", "launches": 5, "distinct_builds": 4, "trusted_packages": 5, "boundary": "assisted handoff dispatched; no AI host answers it here", "registry_entries_removed": 1}

@@ -1,0 +1,10 @@
+authoring: prifly-project-workflow/3
+package:
+  id: aif-pilot:package/classic-go-tests
+  version: 1.0.0
+  description: Classic with an explicit Core Go test stage for approved public commits.
+  requires_core_protocol: "1"
+id: aif-pilot:workflow/classic-go-tests
+version: 1.0.0
+title: Classic with Core Go tests
+extends: [aif-classic]

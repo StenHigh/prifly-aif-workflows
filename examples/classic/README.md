@@ -78,6 +78,12 @@ Continue повторяет verify целиком, сохраняя warmup/plan/
 Счёт раундов начинается заново. Предыдущий gate остаётся в истории.
 Security, review и commit ждут успешного verify либо его явного выключения в настройках проекта.
 
+## Дополнительный шаг Go-тестов
+
+[Отдельный запуск classic-go-tests](../classic-go-tests/README.md) наследует Classic 3.8.1.
+Core с `test_offload_admission` выбирает место исполнения между `implement` и `verify`.
+Для обычного Classic сохраните прежние настройки и команду запуска.
+
 ## Opt-in review/UI/UX
 
 Самостоятельный запуск выше не добавляет сторонние readers в classic.
