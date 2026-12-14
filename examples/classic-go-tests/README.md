@@ -37,11 +37,11 @@ Run, рабочая копия и управляющий агент остают
 )
 ```
 
-`SOURCE` указывает на этот репозиторий с примером. `PROJECT` указывает на целевой Git-проект Core.
+`SOURCE` указывает на [выпуск v1.63.0](../../docs/releases/v1.63.0.md) этого репозитория с примером. `PROJECT` указывает на целевой Git-проект Core.
 `CORE` и `PRIVATE` задают новые каталоги вне проекта и каталога состояния Pri-Fly.
 
 ```bash
-SOURCE=/absolute/path/to/aif-workflows
+SOURCE=/absolute/path/to/aif-workflows-v1.63.0
 PROJECT=/absolute/path/to/target-prifly
 CORE=/absolute/path/to/pinned-core
 PRIVATE=/absolute/path/to/private-pilot
@@ -64,7 +64,7 @@ BIN="$PRIVATE/prifly"
 ```bash
 "$BIN" project init --repository "$PROJECT" --host codex-cli
 "$BIN" project workflows add "$SOURCE" --path aif-classic --name aif-classic \
-  --ref dc4f1fefb241689b401c24e82a1d5073c5b5a81b --repository "$PROJECT"
+  --ref "$(git -C "$SOURCE" rev-parse HEAD)" --repository "$PROJECT"
 AUTHORITY=/absolute/path/from-project-init
 python3 -B "$SOURCE/tools/install_composition_contracts.py" --binary "$BIN" --project "$AUTHORITY"
 python3 -B "$SOURCE/examples/classic-go-tests/setup.py" \
