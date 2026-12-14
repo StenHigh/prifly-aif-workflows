@@ -1,0 +1,27 @@
+authoring: prifly-extension/3
+profile: fast
+resources:
+  heavy:
+    stages: [tests]
+    offload_stages: [tests]
+execution_bindings:
+  steps:
+    tests:
+      executable: python
+      args: [-B, check_revision.py]
+      files:
+        check_revision.py: project/files/check_revision.py
+        prifly_colab_worker.py: project/files/prifly_colab_worker.py
+        prifly_colab_remote.py: project/files/prifly_colab_remote.py
+        prifly_colab_snapshot.py: project/files/prifly_colab_snapshot.py
+      timeout_ms: 3600000
+      grace_ms: 5000
+      max_output_bytes: 1048576
+extensions:
+  - id: tests
+    workflow: root
+    step: tests
+    between: {from: implement, to: verify}
+    input_bindings:
+      implementation: $stages.implement.implementation
+    'on': {pass: verify, fail: abandoned, needs_revision: abandoned, blocked: abandoned, no_work: abandoned}

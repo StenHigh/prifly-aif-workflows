@@ -6,7 +6,7 @@ categories:
 workflows:
   aif-classic:
     title: AI Factory classic development workflow
-    description: Classic 3.8.1. After the automatic limit, approve one review per repaired commit in the same Run. Requires Pri-Fly 0.13.103 or newer and composition-contracts 2.0.0.
+    description: Classic 3.8.1. After the automatic limit, approve one review per repaired commit in the same Run. Requires Pri-Fly 0.13.103 or newer and composition-contracts 2.0.0. The separate classic-go-tests example requires test_offload_admission.
     category: software-delivery
     repository: https://github.com/StenHigh/prifly-aif-workflows.git
     path: aif-classic

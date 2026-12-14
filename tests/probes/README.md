@@ -1,3 +1,8 @@
+[`classic_go_tests.py`](../../examples/classic-go-tests/acceptance.md) checks the opt-in Classic Go stage
+against pinned Core and the ordinary profiles against released Core. It uses only the local fake CPU provider.
+The probe checks recovery, continuation, report artifacts and the zero-overage requirement.
+Use `--case relocated` to verify that a custom Classic source retains its heavy limit and stages at launch.
+
 `parallel_check.py` qualifies W5's isolated backend graph with synthetic reports
 and real native Attempts, W1 evaluation, all-join, cancellation and crash replay.
 It is not an automatic parallel feature mode. `parallel_contract.py` compiles

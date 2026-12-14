@@ -81,8 +81,8 @@ class Stand:
         write(file, value)
         return file, value
 
-    def options(self, file, profile="fast"):
-        options = ("--repository", self.repo, "--launch", self.package, "--host", "codex-cli",
+    def options(self, file, profile="fast", *, launch=None):
+        options = ("--repository", self.repo, "--launch", launch or self.package, "--host", "codex-cli",
                    "--input", f"task={file}", "--workspace", "worktree", "--package-profile", profile)
         if self.package == "aif-fix":
             return options + ("--preflight-answer", 'short_checks=""', "--preflight-answer",

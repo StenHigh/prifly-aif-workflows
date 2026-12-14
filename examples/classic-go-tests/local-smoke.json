@@ -1,0 +1,22 @@
+{
+  "site": "local",
+  "outcome": "passed",
+  "report": {
+    "job": "local-smoke",
+    "snapshot": {
+      "revision": "86e54bfac963aa64be2a0eb851b8c4b88a001a43",
+      "suite": "go-smoke",
+      "sha256": "fa51f9fa6a70eb8b3342134d9e8ccde54191fe3cee6f4823b41e4d92c9d94760"
+    },
+    "outcome": "tests",
+    "exit_code": 0,
+    "cpu_count": 4,
+    "temporary_directory_mode": "0700",
+    "setup_seconds": 20.577,
+    "test_seconds": 63.32,
+    "test_uid": 1001,
+    "test_gid": 1001,
+    "stdout": "=== RUN   TestConciseWorkflowYAMLCompilesToTheSameRevision\n=== PAUSE TestConciseWorkflowYAMLCompilesToTheSameRevision\n=== CONT  TestConciseWorkflowYAMLCompilesToTheSameRevision\n--- PASS: TestConciseWorkflowYAMLCompilesToTheSameRevision (0.24s)\nPASS\nok  \tgithub.com/stenhigh/prifly/internal/flow\t0.436s\n",
+    "stderr": "go: downloading github.com/cyberphone/json-canonicalization v0.0.0-20241213102144-19d51d7fe467\ngo: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3\ngo: downloading go.yaml.in/yaml/v3 v3.0.5\ngo: downloading golang.org/x/text v0.44.0\n"
+  }
+}
