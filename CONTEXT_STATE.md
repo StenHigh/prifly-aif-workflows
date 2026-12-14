@@ -6,6 +6,12 @@
 движка 0.10–0.13.54, переход на AI Factory 2.19.0, WorkflowRevision v4) —
 в git: `git show d388b92:CONTEXT_STATE.md` (2330 строк, оглавление — `mdq tree`).
 
+## v1.63.0 · Go-тесты для Classic · 2026-12-14
+
+[Выпуск](docs/releases/v1.63.0.md) включает пример `classic-go-tests` из [PR №37](https://github.com/StenHigh/prifly-aif-workflows/pull/37).
+Семь пакетов и `composition-contracts@2.0.0` совпадают с v1.62.0. Каталог указывает на `d86723c`.
+Ворота выверены против выпущенного Pri-Fly `v0.13.116`. Пилот проверен на Core `86e54bfa` с поддельным провайдером.
+
 ## №36 · отдельный запуск classic-go-tests · 2026-12-14
 
 Ворота выверены против выпущенного Pri-Fly `v0.13.116`. SHA-256 архива Linux amd64 совпал с манифестом.

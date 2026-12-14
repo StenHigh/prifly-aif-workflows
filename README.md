@@ -1,6 +1,6 @@
 <h1 align="center">Pri-Fly workflows</h1>
 
-В v1.62.0 входят семь workflow. В `aif-classic@3.8.1` владелец может запрашивать ревью каждого нового исправления в том же Run. [Состав и установка](docs/releases/v1.62.0.md).
+В v1.63.0 входят семь workflow и новый пример Go-тестов для `aif-classic@3.8.1`. [Состав и установка](docs/releases/v1.63.0.md).
 
 [Пилот Go-тестов Core](examples/classic-go-tests/README.md) добавляет отдельный запуск `classic-go-tests` для утверждённого публичного коммита. Нужна возможность `test_offload_admission`. Обычные профили Classic сохраняют локальный маршрут.
 
@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://github.com/StenHigh/prifly-aif-workflows/actions/workflows/verify.yml"><img src="https://github.com/StenHigh/prifly-aif-workflows/actions/workflows/verify.yml/badge.svg" alt="verify"></a>
   <a href="https://github.com/StenHigh/prifly-aif-workflows/tags"><img src="https://img.shields.io/github/v/tag/StenHigh/prifly-aif-workflows?label=release&amp;color=1f6feb" alt="latest tag"></a>
-  <img src="https://img.shields.io/badge/pri--fly-tested%200.13.106-00ADD8" alt="Проверено на Pri-Fly 0.13.106">
+  <img src="https://img.shields.io/badge/pri--fly-tested%200.13.116-00ADD8" alt="Проверено на Pri-Fly 0.13.116">
   <img src="https://img.shields.io/badge/hosts-codex--cli%20%C2%B7%20codex--app%20%C2%B7%20claude--code-4b5563" alt="hosts">
 </p>
 
@@ -170,7 +170,7 @@ AI Factory развиваются здесь.
 
 [Переход существующего проекта на новые версии](docs/upgrade-workflows.md) описывает обновление пакетов и настройку новых запусков.
 
-Набор v1.62.0 проверен на официальном Pri-Fly **0.13.106**. Для Classic требуется версия **0.13.103** или новее.
+Набор v1.63.0 проверен на официальном Pri-Fly **0.13.116**. Для Classic требуется версия **0.13.103** или новее.
 
 ```sh
 prifly project workflows add aif-classic          # запись официального каталога
@@ -181,7 +181,7 @@ prifly project workflows add aif-ui-ux            # требуется общи�
 prifly project workflows add aif-feature          # небольшая новая фича
 prifly project workflows add openclaw-test-audit  # аудит тестов; без AI Factory skills
 # или напрямую из этого репозитория
-prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.62.0
+prifly project workflows add StenHigh/prifly-aif-workflows --path aif-feature --ref v1.63.0
 ```
 
 Команда копирует папку в `.prifly/workflows/aif-classic/`, объявляет package и
@@ -190,13 +190,13 @@ launch в `.prifly/project.yaml` и записывает `origin` с exact commi
 `prifly project start`.
 
 Для Classic, Fix и UI/UX установите общий пакет схем до compile и prepare.
-`WORKFLOW_SOURCE` — отдельный checkout v1.62.0.
+`WORKFLOW_SOURCE` — отдельный checkout v1.63.0.
 `PRIFLY_AUTHORITY` — существующая authority целевого проекта из его local settings.
 
 ```sh
-WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.62.0
+WORKFLOW_SOURCE=/absolute/prifly-aif-workflows-v1.63.0
 PRIFLY_AUTHORITY=/absolute/project-authority
-git clone --branch v1.62.0 --depth 1 \
+git clone --branch v1.63.0 --depth 1 \
   https://github.com/StenHigh/prifly-aif-workflows.git "$WORKFLOW_SOURCE"
 python3 "$WORKFLOW_SOURCE/tools/install_composition_contracts.py" \
   --binary "$(command -v prifly)" --project "$PRIFLY_AUTHORITY"

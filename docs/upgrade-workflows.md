@@ -1,6 +1,9 @@
 # Перейти на новые версии workflow
 
-Эта инструкция переводит существующий проект на [выпуск v1.62.0](releases/v1.62.0.md). Проверенная версия Pri-Fly — **0.13.106**. Для обычного обновления Pri-Fly сохраняет проектный `extend.yaml` и каталог `project/`. Вы переносите настройки в актуальный формат и создаёте новый Run.
+Эта инструкция переводит существующий проект на [выпуск v1.63.0](releases/v1.63.0.md). Проверенная версия Pri-Fly — **0.13.116**. Для обычного обновления Pri-Fly сохраняет проектный `extend.yaml` и каталог `project/`. Вы переносите настройки в актуальный формат и создаёте новый Run.
+
+В v1.63.0 версии семи пакетов и общих схем совпадают с v1.62.0. Для уже установленного v1.62.0 обновление пакетов не требуется.
+[Пилот Go-тестов](../examples/classic-go-tests/README.md) устанавливают отдельно на совместимом Core.
 
 ```text
 Выбрать выпуск → Выбрать каталог состояния → Обновить пакеты
@@ -12,7 +15,7 @@
 
 Завершите работу активных Run в текущем проекте. Сохраните изменения проекта в Git. Сохраните отдельно локальные настройки из `.prifly/local.yaml` и критерии из `PROJECT.md` вашего runner. Для клона зафиксируйте в Git действующий профиль и проектные расширения. Посмотрите `packages` и `launches` в `.prifly/project.yaml`. Запишите имена установленных пакетов, их `origin` и имена нужных запусков.
 
-Подставьте абсолютные пути. `AUTHORITY` — каталог состояния из `authority_root` в `.prifly/local.yaml`. `SOURCE` — отдельный checkout этого репозитория. `TARGET_REF` выбирает выпуск `v1.62.0`.
+Подставьте абсолютные пути. `AUTHORITY` — каталог состояния из `authority_root` в `.prifly/local.yaml`. `SOURCE` — отдельный checkout этого репозитория. `TARGET_REF` выбирает выпуск `v1.63.0`.
 
 ```bash
 BIN=/absolute/path/to/prifly
@@ -20,7 +23,7 @@ PROJECT=/absolute/path/to/project
 AUTHORITY=/absolute/path/to/project-authority
 SOURCE=/absolute/path/to/aif-workflows
 SCRATCH=/absolute/path/to/new-scratch
-TARGET_REF=v1.62.0
+TARGET_REF=v1.63.0
 HOST=codex-cli
 
 "$BIN" version --json

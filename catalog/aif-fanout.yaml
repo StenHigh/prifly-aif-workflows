@@ -7,10 +7,10 @@ categories:
 workflows:
   aif-fanout:
     title: AI Factory fan-out plan refinement
-    description: Fanout 2.0.0. Refine a JSON plan with parallel coverage and risk reviews. Tested on Pri-Fly 0.13.106.
+    description: Fanout 2.0.0. Refine a JSON plan with parallel coverage and risk reviews. Tested on Pri-Fly 0.13.116.
     category: software-delivery
     repository: https://github.com/StenHigh/prifly-aif-workflows.git
     path: aif-fanout
-    ref: e6f7d307bf115b7b3943593b75da92e6e516622d
-    commit: e6f7d307bf115b7b3943593b75da92e6e516622d
+    ref: d86723c50e2c289c6dae285fd24acd65c7d815f1
+    commit: d86723c50e2c289c6dae285fd24acd65c7d815f1
     tags: [ai-factory, codex-cli, codex-app, claude-code]
