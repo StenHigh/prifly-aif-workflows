@@ -1,21 +1,23 @@
-["project-start/12","core-read/47","run:fa6d59e28b0271e193944ac6c50a8f15009097bbf416e625e62a52af5df35292"]
-lost run:1c12edde2d21b0834b169fe643c3467b3dffcf5260735b6e3ded339bd55ab841
-passed pass memory_low {'artifact_id': 'artifact:a557a87e23eedf39cd47002195007cfa34bc1289d9c2176e54840c053634ab05', 'revision': 1, 'digest': 'sha256:1f8ee6053b86309ddfb5646b0caa54147ba7c59b84b6dbd80eca020e29e97ac7'} ['probe', 'execute', 'recover']
-tests_failed run:3755b38e1276366b49f9594600ef9b41f1bf6227a3f431c33126bc9ff000ca79
-tests_failed fail heavy_busy {'artifact_id': 'artifact:0ad40061bb04caa0cda67bb8d9bf0cdbbad6f98ccab7d38e04b457a8034611b4', 'revision': 1, 'digest': 'sha256:9d3c2419215349a34f473ea1bcffb38b143b17366653e79b0fe5c5e92eecc6ae'} ['probe', 'execute', 'recover', 'probe', 'execute']
-continued run:ec427bd3b1599b759d8aea5d732e4c42b12b79434d3f249784a1bf35723be403 verify ['probe', 'execute', 'recover', 'probe', 'execute']
+["project-start/12", "core-read/47", "run:b76f7c09bfdb63289dc9e25bc52033ced7a0ad6df7cc4290cba8ca270954fc5e"]
+relocated run:ec18b68f214ce9ee30904c52af4b8987b31f54253e94d7ee89e98cb428153014 {'heavy': 2} {'tests': ['heavy'], 'verify': ['heavy']} ['tests']
+relocated PASS
+lost run:82e6d858d3bea0e66623bfd30dbbf5fff5ee0ad921481c54e28f8bdde08d6ae9
+passed pass memory_low {'artifact_id': 'artifact:19c48360586f988c7ca577d45fb3030f5ce543a32add8efe10fdec68c30b8489', 'revision': 1, 'digest': 'sha256:fdaa74e5ee24d1c4350571f64dfbea3fb030c56faca78514b024fb9f99b94db8'} ['probe', 'execute', 'recover']
+tests_failed run:4361607b100888e9001f0149758cb8e7d1d5638f6a09a578a5e853dffd481a7a
+tests_failed fail heavy_busy {'artifact_id': 'artifact:bf6729250d6211a288b8d10ec871a859f8c10cf4ec3f7b211a7655ec2e186072', 'revision': 1, 'digest': 'sha256:acbb8515f40c46769f328aa814283b2ecef2d889b8747cc75838b67365d81419'} ['probe', 'execute', 'recover', 'probe', 'execute']
+continued run:b2f9599e6260be515e49040dad01ffe4cfd1ceca1d6b215c2ae328a268e5ae47 verify ['probe', 'execute', 'recover', 'probe', 'execute']
 recovery PASS
-uncertain run:b671d0dfd9a848ca2aa7200e204a4ec5210e916d7132209636ea7a432bebc04e
-reconciled run:b671d0dfd9a848ca2aa7200e204a4ec5210e916d7132209636ea7a432bebc04e {'artifact_id': 'artifact:b8aeb9aabd17b9f78292bb40e42536ba75376113ac722e1041323187ac0a5490', 'revision': 1, 'digest': 'sha256:0462c7fe399330b05f5bc00026b805f541dbc39a11fcd4a774171209af03f6ab'} ['probe', 'execute', 'recover']
+uncertain run:36ea2e072eba6f0b02fcca900b02fc8e9054807a7078a5a03ac62d85709bda6a
+reconciled run:36ea2e072eba6f0b02fcca900b02fc8e9054807a7078a5a03ac62d85709bda6a {'artifact_id': 'artifact:d76c991ce06ef6c69e3a64e5097b1b350901fe751183a5008610c898c0edcc3d', 'revision': 1, 'digest': 'sha256:27204fd4f1a4b59a501da96ffbaee879223eb73bf39d5b21441ac73d9743414b'} ['probe', 'execute', 'recover']
 uncertain PASS
-overage run:4e7dc8bebeed27c16763065bf413073091c08e18af6c8be0d3b86d4cc038aaa3
-no admission before profile publication run:4e7dc8bebeed27c16763065bf413073091c08e18af6c8be0d3b86d4cc038aaa3
-declined then local_failed run:4e7dc8bebeed27c16763065bf413073091c08e18af6c8be0d3b86d4cc038aaa3 ['probe', 'probe', 'execute']
+overage run:74cc518fba489cccc62298cbc656c66bb872c6daae152469b3846da57ebb696b
+no admission before profile publication run:74cc518fba489cccc62298cbc656c66bb872c6daae152469b3846da57ebb696b
+declined then local_failed run:74cc518fba489cccc62298cbc656c66bb872c6daae152469b3846da57ebb696b ['probe', 'probe', 'execute']
 unavailable PASS
-cloud_failed run:e0306a0c3ca1694f150f718c291bd41215fa71b50212ff0d91211896ba88ba2b
-cloud_failed needs_revision memory_low {'artifact_id': 'artifact:2169965f6c1bb90191a39687f2d9eb152a76f003e615d01de78f502213d6ede2', 'revision': 1, 'digest': 'sha256:4d0e6636b2c63bfb1b438641255a59db14aff4dfa443921f4a7510129a2f4a31'} ['probe', 'execute']
-mismatch run:f800ca8b95fc7bf21a6f4a3f9bf69d5202109bb0b45fb175bfd81cbdd581afdb
-revision mismatch run:f800ca8b95fc7bf21a6f4a3f9bf69d5202109bb0b45fb175bfd81cbdd581afdb ['probe', 'execute', 'probe', 'probe']
+cloud_failed run:0cd3f7298efdaf4d624b20a6ee87bea8dcdb0f2304d3966429f280e399acd924
+cloud_failed needs_revision memory_low {'artifact_id': 'artifact:a6f3c78bec26c3f23e795238a8298b9cf71335b9bd394d00a2b771b366dd8c3a', 'revision': 1, 'digest': 'sha256:cbb5b80f0cd57f1d1bc1bb6e5bf868a5c00843811b545e0b93db55328beff6f2'} ['probe', 'execute']
+mismatch run:f5c8b9bd21a6a4e2b3e77216be61e29dc7b3ef9cf4348b250c86f2855c51b91a
+revision mismatch run:f5c8b9bd21a6a4e2b3e77216be61e29dc7b3ef9cf4348b250c86f2855c51b91a ['probe', 'execute', 'probe', 'probe']
 negative PASS
 No test_offload_admission. Use the existing aif-classic launch.
 legacy fast

@@ -40,6 +40,39 @@ launches:
         ]):
             pilot.setup("prifly", self.repo, self.repo)
 
+    def installed_heavy(self):
+        return yaml.safe_load((self.target / "extend.yaml").read_text())["resources"]["heavy"]
+
+    def set_source(self, source):
+        self.project.write_text(self.project.read_text().replace(".prifly/workflows/aif-classic", source))
+
+    def test_uses_declared_classic_folder_and_its_relative_layers(self):
+        source = ".prifly/owned/classic-custom"
+        owned = self.repo / source
+        owned.mkdir(parents=True)
+        self.set_source(source)
+        (self.base / "extend.yaml").write_text(
+            "authoring: prifly-extension/5\nresources: {heavy: {limit: 3, stages: [implement]}}\n")
+        (owned / "extend.yaml").write_text("authoring: prifly-extension/5\nlayers: [limits.yaml]\n")
+        (owned / "limits.yaml").write_text(
+            "authoring: prifly-extension/5\nresources: {heavy: {limit: 2, stages: [verify]}}\n")
+        self.install()
+        self.assertEqual(self.installed_heavy(),
+                         {"limit": 2, "stages": ["verify", "tests"], "offload_stages": ["tests"]})
+        profile = yaml.safe_load(self.project.read_text())
+        self.assertEqual(profile["packages"]["aif-classic"]["source"], source)
+
+    def test_invalid_classic_source_does_not_install(self):
+        for source in (".prifly/missing", ".prifly/..", str(self.base)):
+            with self.subTest(source=source):
+                self.project.write_bytes(self.original)
+                self.set_source(source)
+                before = self.project.read_bytes()
+                with self.assertRaises(ValueError):
+                    self.install()
+                self.assertFalse(self.target.exists())
+                self.assertEqual(self.project.read_bytes(), before)
+
     def test_last_layer_supplies_heavy_when_extend_has_no_override(self):
         layers = self.project.parent / "layers"
         layers.mkdir()
@@ -49,8 +82,7 @@ launches:
         (self.base / "extend.yaml").write_text(
             "authoring: prifly-extension/5\nlayers: [../../layers/first.yaml, ../../layers/last.yaml]\n")
         self.install()
-        heavy = yaml.safe_load((self.target / "extend.yaml").read_text())["resources"]["heavy"]
-        self.assertEqual(heavy, {"limit": 2, "stages": ["verify", "tests"], "offload_stages": ["tests"]})
+        self.assertEqual(self.installed_heavy(), {"limit": 2, "stages": ["verify", "tests"], "offload_stages": ["tests"]})
 
     def test_extend_overrides_earlier_heavy_without_combining_limits(self):
         (self.base / "layer.yaml").write_text(
@@ -58,8 +90,7 @@ launches:
         (self.base / "extend.yaml").write_text(
             "authoring: prifly-extension/5\nlayers: [layer.yaml]\nresources: {heavy: {stages: [implement]}}\n")
         self.install()
-        heavy = yaml.safe_load((self.target / "extend.yaml").read_text())["resources"]["heavy"]
-        self.assertEqual(heavy, {"stages": ["implement", "tests"], "offload_stages": ["tests"]})
+        self.assertEqual(self.installed_heavy(), {"stages": ["implement", "tests"], "offload_stages": ["tests"]})
 
     def test_profile_write_failure_leaves_install_retryable(self):
         with patch.object(Path, "replace", side_effect=OSError("profile write failed")):

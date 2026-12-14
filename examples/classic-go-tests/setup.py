@@ -15,10 +15,14 @@ NAME = "classic-go-tests"
 SOURCE = Path(__file__).resolve().parent / NAME
 
 
-def classic_heavy(repository):
+def classic_heavy(repository, source):
     # Core replaces each named resource as a whole. The outer extension wins
     # over its layers, and the last layer wins over earlier ones.
-    folder = repository / ".prifly/workflows/aif-classic"
+    if not isinstance(source, str) or not source or Path(source).is_absolute():
+        raise ValueError("Expected a relative packages.aif-classic.source")
+    folder = (repository / source).resolve()
+    if not folder.is_relative_to((repository / ".prifly").resolve()) or not folder.is_dir():
+        raise ValueError(f"Expected a Classic folder inside .prifly: {source}")
     extension = folder / "extend.yaml"
     if not extension.exists():
         return None
@@ -70,7 +74,8 @@ def setup(binary, repository, core):
     if yaml.safe_load(text) != profile:
         raise ValueError("Could not preserve the existing project profile")
 
-    heavy = classic_heavy(repository)
+    heavy = classic_heavy(repository, profile["packages"]["aif-classic"].get("source"))
+    folder.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder.parent) as temp:
         target = Path(temp) / NAME
         shutil.copytree(SOURCE, target, ignore=shutil.ignore_patterns("__pycache__"))

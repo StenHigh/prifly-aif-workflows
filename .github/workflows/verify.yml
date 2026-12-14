@@ -31,6 +31,8 @@ jobs:
           python3 -B tools/build_composition_contracts.py --check
           python3 -B tests/test_composition_contracts.py
           python3 -B -m unittest discover -s tests -p test_change_applicability.py
+      - name: Classic Go test installer preserves project settings offline
+        run: python3 -B tests/test_classic_go_tests.py
       - name: Static folder contract
         run: python3 -B tests/test_folders.py
       - name: Compiled identities stay immutable across releases and dependency changes

@@ -24,12 +24,15 @@ def install(stand, core):
                     "--binary", stand.binary, "--core", core], check=True, env=verify.cli_environment())
 
 
-def configure(stand, core, *, busy):
+def configure(stand, core, case):
     base = "authoring: prifly-extension/5\nexclude: [improve]\n"
-    if busy:
+    if case == "recovery":
         (stand.repo / ".prifly/limits.yaml").write_text(
             "authoring: prifly-extension/5\nresources: {heavy: {limit: 1, stages: [verify]}}\n")
         base += "layers: [../../limits.yaml]\n"
+    if case == "relocated":
+        relocate_classic(stand)
+        base += "layers: [limits.yaml]\n"
     (stand.folder / "extend.yaml").write_text(base)
     install(stand, core)
     stand.call("project", "local", "set", "--repository", stand.repo,
@@ -45,7 +48,7 @@ def configure(stand, core, *, busy):
     stand.commit()
 
 
-def start(stand):
+def launch_run(stand):
     task, _ = stand.taskfile(32)
     options = stand.options(task, launch=LAUNCH) + ("--allow-execution",)
     preview = stand.call("project", "questionnaire", *options, "--prepare")
@@ -54,6 +57,11 @@ def start(stand):
     stand.runs.append(rid)
     assert receipt["schema_version"] == "project-start/12"
     assert receipt["run"]["schema_version"] == "core-read/47"
+    return rid
+
+
+def reach_implementation(stand):
+    rid = launch_run(stand)
     for _ in range(5):
         stand.call("run", "drive", rid)
         task = stand.task(rid)
@@ -79,11 +87,11 @@ def check_single_dispatch(stand):
     assert executed == recovered
 
 
-def fixture(stand, mode):
-    rid, revision = start(stand)
+def start_snapshot_run(stand, mode):
+    rid, revision = reach_implementation(stand)
     root = stand.root
     (root / "mode").write_text(mode)
-    # An intentionally unsupported Go version makes local setup fail offline.
+    # An intentionally incomplete go.mod makes local setup fail offline.
     archive = subprocess.check_output(["git", "-C", stand.repo, "archive", "--prefix=prifly/",
                                        revision, "go.mod", "hello.txt"])
     (root / "source.tar").write_bytes(archive)
@@ -126,13 +134,13 @@ def check_report(stand, rid, expected, verdict, reason):
 
 
 def recovery(stand):
-    rid = fixture(stand, "lost")
+    rid = start_snapshot_run(stand, "lost")
     stand.call("run", "drive", rid)
     stand.call("run", "drive", rid)
     check_report(stand, rid, "passed", "pass", "memory_low")
     check_single_dispatch(stand)
     # The first Run is waiting for a verify answer and still holds heavy.
-    failed = fixture(stand, "tests_failed")
+    failed = start_snapshot_run(stand, "tests_failed")
     stand.call("run", "drive", failed)
     check_report(stand, failed, "tests_failed", "fail", "heavy_busy")
     before = calls(stand)
@@ -155,7 +163,7 @@ def recovery(stand):
 
 
 def unavailable(stand):
-    rid = fixture(stand, "overage")
+    rid = start_snapshot_run(stand, "overage")
     profile = stand.root / "profile.json"
     pending = profile.with_suffix(".pending")
     profile.rename(pending)
@@ -184,7 +192,7 @@ def unavailable(stand):
 
 
 def uncertain(stand):
-    rid = fixture(stand, "uncertain")
+    rid = start_snapshot_run(stand, "uncertain")
     stand.refused("run", "drive", rid)
     stand.refused("run", "drive", rid, code="recovery_required")
     run = stand.state(rid)["run"]
@@ -208,11 +216,11 @@ def uncertain(stand):
     print("reconciled", rid, recovered["recovered_test_report"], calls(stand))
 
 
-def negative(stand):
-    rid = fixture(stand, "cloud_failed")
+def check_cloud_failure_and_revision_mismatch(stand):
+    rid = start_snapshot_run(stand, "cloud_failed")
     stand.call("run", "drive", rid)
     check_report(stand, rid, "cloud_failed", "needs_revision", "memory_low")
-    rid = fixture(stand, "mismatch")
+    rid = start_snapshot_run(stand, "mismatch")
     profile = stand.root / "profile.json"
     correct = json.loads(profile.read_bytes())
     wrong = {**correct["snapshot"], "revision": "a" * 40}
@@ -235,6 +243,28 @@ def negative(stand):
     print("revision mismatch", rid, calls(stand))
 
 
+def relocate_classic(stand):
+    # Classic embeds paths to the decision catalog and the verify instructions.
+    original = stand.folder.relative_to(stand.repo).as_posix()
+    source = ".prifly/workflows/classic-owned"
+    stand.folder = stand.folder.rename(stand.repo / source)
+    for path in (stand.repo / ".prifly/project.yaml", stand.folder / "workflow.yaml",
+                 stand.folder / "contexts/aif-verify-bridge.yaml"):
+        path.write_text(path.read_text().replace(original, source))
+    (stand.folder / "limits.yaml").write_text(
+        "authoring: prifly-extension/5\nresources: {heavy: {limit: 2, stages: [verify]}}\n")
+
+
+def relocated(stand):
+    rid = launch_run(stand)
+    run = stand.state(rid)["run"]
+    assert run["resource_limits"]["heavy"] == 2
+    assert run["stage_resources"] == {"verify": ["heavy"], "tests": ["heavy"]}
+    assert run["test_offload"]["stages"] == ["tests"]
+    assert not (stand.root / "calls").exists()
+    print("relocated", rid, run["resource_limits"], run["stage_resources"], run["test_offload"]["stages"])
+
+
 def legacy(stand, core):
     before = stand.snapshot()
     install(stand, core)
@@ -249,7 +279,8 @@ def legacy(stand, core):
 
 
 def main():
-    cases = {case.__name__: case for case in (recovery, uncertain, unavailable, negative, legacy)}
+    cases = {"recovery": recovery, "uncertain": uncertain, "unavailable": unavailable,
+             "negative": check_cloud_failure_and_revision_mismatch, "relocated": relocated, "legacy": legacy}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--core", type=Path, required=True)
     parser.add_argument("--binary", type=Path, required=True)
@@ -263,7 +294,7 @@ def main():
                 legacy(stand, args.core)
             else:
                 (stand.repo / "go.mod").write_text("module example.invalid/fixture\n")
-                configure(stand, args.core, busy=name == "recovery")
+                configure(stand, args.core, name)
                 cases[name](stand)
         finally:
             stand.close()

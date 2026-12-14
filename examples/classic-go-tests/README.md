@@ -19,6 +19,24 @@ Run, рабочая копия и управляющий агент остают
 ## 1. Подготовить Core и Classic
 
 Нужны Bash, Git, Python 3.12 с PyYAML, jq, Go и навыки AI Factory для `codex-cli`.
+Локальный исполнитель требует Linux amd64, компилятор C (`cc`) и `make`.
+Он загружает Go для версии из `go.mod` с `go.dev` и запускает `make test` с пустым кешем.
+Нужен сетевой доступ к загрузкам Go и зависимостям модулей. Для снимка нужен доступ к GitHub.
+До подготовки проверьте платформу и команды. Если проверка завершилась ошибкой, устраните причину до запуска.
+
+```bash
+(
+  set -eu
+  test "$(uname -s)" = Linux
+  test "$(uname -m)" = x86_64
+  for tool in git python3 jq go; do command -v "$tool"; done
+  python3 -B -c 'import yaml'
+  PATH=/usr/bin:/bin
+  command -v cc
+  command -v make
+)
+```
+
 `SOURCE` указывает на этот репозиторий с примером. `PROJECT` указывает на целевой Git-проект Core.
 `CORE` и `PRIVATE` задают новые каталоги вне проекта и каталога состояния Pri-Fly.
 
@@ -58,13 +76,23 @@ git -C "$PROJECT" status --short
 Установщик добавляет пакет и запуск в блочные словари `packages` и `launches` файла `.prifly/project.yaml`.
 Он копирует три модуля из Git по фиксированному SHA. Повторная установка поверх существующего запуска запрещена.
 [Расширение](classic-go-tests/extend.yaml) использует `prifly-extension/3`. В Core этого SHA проверка `/5` отклоняет `offload_stages`.
-Установщик сохраняет лимит и стадии `heavy`. Сначала он ищет ресурс в `aif-classic/extend.yaml`, затем в подключённых файлах от последнего к первому.
+Установщик читает каталог Classic из `packages.aif-classic.source` в `.prifly/project.yaml`. Путь задают относительно корня проекта внутри `.prifly`.
+Для перенесённого Classic заранее проверьте пути к каталогу решений в `workflow.yaml` и к инструкции в `contexts/aif-verify-bridge.yaml`.
+Установщик сохраняет лимит и стадии `heavy`. Сначала он ищет ресурс в `extend.yaml` выбранного каталога, затем в подключённых файлах от последнего к первому.
 При изменении настроек Classic сверяйте список стадий и лимит в расширении пилота.
 Убедитесь, что переход `implement → verify` и имя `tests` свободны. Сохраните навыки хоста в Git.
 Проверьте изменения перед коммитом. Оставьте `local.yaml` вне Git.
 
+Только для новой установки Classic по команде `workflows add` выше добавьте файлы базового пакета.
+
 ```bash
-git -C "$PROJECT" add -- .prifly/project.yaml .prifly/workflows/aif-classic .prifly/workflows/classic-go-tests
+git -C "$PROJECT" add -- .prifly/workflows/aif-classic
+```
+
+Для обоих вариантов добавьте профиль проекта и пилот. Существующий Classic установщик не изменяет.
+
+```bash
+git -C "$PROJECT" add -- .prifly/project.yaml .prifly/workflows/classic-go-tests
 git -C "$PROJECT" diff --cached --stat
 git -C "$PROJECT" commit -m "Add optional Classic Go tests"
 ```
